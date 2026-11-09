@@ -1,0 +1,348 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+b4_entropy_candidate_tiebreak,42,abbey,1,4,won,soare canal adept abbey,00101 01000 20100 22222,68 4 1 1,457.598 127.104 123.849 0.022
+b4_entropy_candidate_tiebreak,42,adage,1,3,won,soare glitz adage,00202 10000 22222,28 2 1,393.058 125.717 121.160
+b4_entropy_candidate_tiebreak,42,admit,1,3,won,soare clint admit,00100 00102 22222,138 3 1,411.102 131.526 121.605
+b4_entropy_candidate_tiebreak,42,after,1,3,won,soare talar after,00111 11002 22222,61 1 1,395.875 124.604 0.015
+b4_entropy_candidate_tiebreak,42,agape,1,4,won,soare glitz adage agape,00202 10000 20212 22222,28 2 1 1,374.477 122.897 121.820 0.013
+b4_entropy_candidate_tiebreak,42,agile,1,3,won,soare gault agile,00102 11020 22222,40 2 1,389.283 127.621 120.690
+b4_entropy_candidate_tiebreak,42,alarm,1,3,won,soare dhuti alarm,00220 00000 22222,13 1 1,406.666 123.332 0.013
+b4_entropy_candidate_tiebreak,42,alley,1,4,won,soare canal abled alley,00101 01001 20220 22222,68 4 1 1,379.992 124.404 121.072 0.014
+b4_entropy_candidate_tiebreak,42,allow,1,3,won,soare cloot allow,01100 02020 22222,44 2 1,380.037 127.412 121.280
+b4_entropy_candidate_tiebreak,42,alloy,1,4,won,soare cloot allow alloy,01100 02020 22220 22222,44 2 1 1,383.364 126.884 121.448 0.014
+b4_entropy_candidate_tiebreak,42,amity,1,3,won,soare clint amity,00100 00201 22222,138 2 1,390.160 127.670 120.608
+b4_entropy_candidate_tiebreak,42,ankle,1,4,won,soare gault ample ankle,00102 01020 20022 22222,40 4 1 1,382.582 122.123 120.487 0.013
+b4_entropy_candidate_tiebreak,42,aorta,1,3,won,soare balmy aorta,02110 01000 22222,8 1 1,380.980 122.769 0.013
+b4_entropy_candidate_tiebreak,42,argue,1,3,won,soare barca argue,00112 01100 22222,7 1 1,389.504 145.678 0.014
+b4_entropy_candidate_tiebreak,42,arose,1,2,won,soare arose,11112 22222,1 1,382.017 0.014
+b4_entropy_candidate_tiebreak,42,ashen,1,3,won,soare ajwan ashen,10101 20002 22222,5 1 1,397.136 121.224 0.013
+b4_entropy_candidate_tiebreak,42,attic,1,3,won,soare clint attic,00100 10101 22222,138 1 1,374.048 130.230 0.013
+b4_entropy_candidate_tiebreak,42,augur,1,4,won,soare riyal karma augur,00110 10010 01100 22222,42 4 1 1,381.430 126.633 121.283 0.014
+b4_entropy_candidate_tiebreak,42,axial,1,4,won,soare clint daily axial,00100 01200 01210 22222,138 3 1 1,412.335 130.338 120.956 0.015
+b4_entropy_candidate_tiebreak,42,baggy,1,4,won,soare clint podgy baggy,00100 00000 00022 22222,138 15 1 1,397.666 128.188 121.527 0.013
+b4_entropy_candidate_tiebreak,42,basal,1,3,won,soare linty basal,10100 10000 22222,23 2 1,412.511 122.902 121.131
+b4_entropy_candidate_tiebreak,42,basil,1,3,won,soare linty basil,10100 11000 22222,23 1 1,382.105 122.391 0.013
+b4_entropy_candidate_tiebreak,42,batch,1,4,won,soare clint bumph batch,00100 10001 20002 22222,138 6 1 1,395.882 132.448 121.506 0.013
+b4_entropy_candidate_tiebreak,42,bathe,1,3,won,soare gault bathe,00102 02001 22222,40 1 1,386.066 124.312 0.014
+b4_entropy_candidate_tiebreak,42,batty,1,4,won,soare clint baffy batty,00100 00001 22002 22222,138 7 1 1,383.660 131.190 121.683 0.012
+b4_entropy_candidate_tiebreak,42,bawdy,1,4,won,soare clint podgy bawdy,00100 00000 00102 22222,138 15 1 1,392.228 130.260 123.073 0.014
+b4_entropy_candidate_tiebreak,42,bayou,1,4,won,soare cloot annoy bayou,01100 00020 10021 22222,44 5 1 1,399.030 122.902 121.292 0.014
+b4_entropy_candidate_tiebreak,42,bench,1,3,won,soare denet bench,00001 02200 22222,120 3 1,389.286 126.863 122.050
+b4_entropy_candidate_tiebreak,42,betel,1,3,won,soare denet betel,00001 02021 22222,120 1 1,382.933 124.123 0.013
+b4_entropy_candidate_tiebreak,42,bevel,1,3,won,soare denet bevel,00001 02020 22222,120 4 1,379.991 127.533 121.259
+b4_entropy_candidate_tiebreak,42,bezel,1,4,won,soare denet bevel bezel,00001 02020 22022 22222,120 4 1 1,404.610 126.713 122.390 0.014
+b4_entropy_candidate_tiebreak,42,bigot,1,3,won,soare clint bigot,01000 00102 22222,56 2 1,384.192 124.322 120.766
+b4_entropy_candidate_tiebreak,42,black,1,3,won,soare clink black,00200 12002 22222,40 2 1,382.127 123.091 121.790
+b4_entropy_candidate_tiebreak,42,blade,1,4,won,soare glitz abamp blade,00202 02000 01200 22222,28 6 1 1,375.953 122.730 121.840 0.014
+b4_entropy_candidate_tiebreak,42,bland,1,3,won,soare clink bland,00200 02020 22222,40 3 1,378.395 123.408 121.123
+b4_entropy_candidate_tiebreak,42,blaze,1,3,won,soare glitz blaze,00202 02001 22222,28 1 1,381.876 122.564 0.014
+b4_entropy_candidate_tiebreak,42,blond,1,3,won,soare clint blond,01000 02020 22222,56 1 1,374.056 122.978 0.014
+b4_entropy_candidate_tiebreak,42,bloom,1,4,won,soare clint blood bloom,01000 02000 22220 22222,56 4 1 1,390.180 122.766 121.376 0.013
+b4_entropy_candidate_tiebreak,42,bongo,1,4,won,soare culty doing bongo,02000 00000 02011 22222,87 3 1 1,377.701 125.900 121.827 0.012
+b4_entropy_candidate_tiebreak,42,bossy,1,3,won,soare thumb bossy,12000 00001 22222,15 1 1,374.313 120.793 0.013
+b4_entropy_candidate_tiebreak,42,bound,1,4,won,soare culty bumph bound,02000 01000 21000 22222,87 8 1 1,373.065 125.691 122.525 0.014
+b4_entropy_candidate_tiebreak,42,brake,1,4,won,soare diact grave brake,00212 00200 02202 22222,19 6 2 1,379.947 123.087 122.200 121.455
+b4_entropy_candidate_tiebreak,42,brave,1,4,won,soare diact grave brave,00212 00200 02222 22222,19 6 1 1,390.632 122.927 122.508 0.013
+b4_entropy_candidate_tiebreak,42,bravo,1,2,won,soare bravo,01210 22222,1 1,388.421 0.017
+b4_entropy_candidate_tiebreak,42,breed,1,4,won,soare direr befog breed,00011 10120 21000 22222,117 4 1 1,386.662 130.544 121.989 0.014
+b4_entropy_candidate_tiebreak,42,briny,1,4,won,soare glint brink briny,00010 00220 22220 22222,57 3 1 1,408.500 123.713 121.536 0.014
+b4_entropy_candidate_tiebreak,42,broom,1,5,won,soare cutin gloop adeem broom,01010 00000 00220 00002 22222,59 12 3 1 1,385.641 125.781 119.901 120.990 0.012
+b4_entropy_candidate_tiebreak,42,broth,1,4,won,soare cutin ablow broth,01010 00100 01010 22222,59 6 1 1,383.194 123.896 121.638 0.014
+b4_entropy_candidate_tiebreak,42,bunny,1,3,won,soare clint bunny,00000 00020 22222,183 2 1,390.640 134.029 122.452
+b4_entropy_candidate_tiebreak,42,cavil,1,3,won,soare clint cavil,00100 21100 22222,138 1 1,382.477 129.461 0.014
+b4_entropy_candidate_tiebreak,42,chain,1,3,won,soare clink chain,00200 20110 22222,40 1 1,421.520 122.873 0.015
+b4_entropy_candidate_tiebreak,42,charm,1,3,won,soare dhuti charm,00220 02000 22222,13 2 1,404.188 124.156 129.690
+b4_entropy_candidate_tiebreak,42,chili,1,4,won,soare clint aduki chili,00000 21200 00002 22222,183 3 1 1,382.632 134.203 121.697 0.013
+b4_entropy_candidate_tiebreak,42,chuck,1,3,won,soare clint chuck,00000 20000 22222,183 2 1,382.162 134.915 122.959
+b4_entropy_candidate_tiebreak,42,chunk,1,3,won,soare clint chunk,00000 20020 22222,183 1 1,385.038 133.671 0.013
+b4_entropy_candidate_tiebreak,42,clang,1,3,won,soare clink clang,00200 22020 22222,40 1 1,393.823 121.965 0.013
+b4_entropy_candidate_tiebreak,42,clank,1,3,won,soare clink clank,00200 22022 22222,40 1 1,375.155 123.472 0.012
+b4_entropy_candidate_tiebreak,42,class,1,3,won,soare chals class,10200 20212 22222,14 1 1,387.253 122.304 0.014
+b4_entropy_candidate_tiebreak,42,clear,1,3,won,soare talar clear,00111 00122 22222,61 1 1,374.950 123.779 0.013
+b4_entropy_candidate_tiebreak,42,cleat,1,3,won,soare canal cleat,00101 20021 22222,68 1 1,381.778 126.096 0.013
+b4_entropy_candidate_tiebreak,42,cliff,1,4,won,soare clint abaca cliff,00000 22200 00010 22222,183 3 1 1,378.455 137.026 121.462 0.014
+b4_entropy_candidate_tiebreak,42,clink,1,4,won,soare clint cling clink,00000 22220 22220 22222,183 2 1 1,386.677 139.322 121.940 0.013
+b4_entropy_candidate_tiebreak,42,cloth,1,3,won,soare clint cloth,01000 22001 22222,56 1 1,378.946 123.541 0.014
+b4_entropy_candidate_tiebreak,42,could,1,3,won,soare culty could,02000 21100 22222,87 1 1,376.823 127.574 0.014
+b4_entropy_candidate_tiebreak,42,crank,1,3,won,soare clint crank,00210 20020 22222,40 1 1,444.767 124.585 0.017
+b4_entropy_candidate_tiebreak,42,crate,1,3,won,soare diact crate,00212 00211 22222,19 1 1,437.034 132.278 0.014
+b4_entropy_candidate_tiebreak,42,crawl,1,3,won,soare clint crawl,00210 21000 22222,40 1 1,385.601 124.279 0.016
+b4_entropy_candidate_tiebreak,42,crick,1,4,won,soare glint crimp crick,00010 00200 22200 22222,57 5 1 1,458.762 123.555 120.759 0.012
+b4_entropy_candidate_tiebreak,42,crime,1,3,won,soare pudic crime,00012 00011 22222,39 2 1,425.760 123.297 122.157
+b4_entropy_candidate_tiebreak,42,crimp,1,3,won,soare glint crimp,00010 00200 22222,57 5 1,429.043 126.953 121.385
+b4_entropy_candidate_tiebreak,42,crone,1,3,won,soare pownd crone,01012 01020 22222,14 1 1,393.576 154.364 0.029
+b4_entropy_candidate_tiebreak,42,crook,1,4,won,soare cutin crock crook,01010 20000 22202 22222,59 3 1 1,421.021 124.395 119.873 0.015
+b4_entropy_candidate_tiebreak,42,crump,1,4,won,soare glint crumb crump,00010 00000 22220 22222,57 5 1 1,380.831 120.791 122.245 0.016
+b4_entropy_candidate_tiebreak,42,curly,1,4,won,soare glint bardy curly,00010 01000 00202 22222,57 5 1 1,387.113 124.254 122.225 0.013
+b4_entropy_candidate_tiebreak,42,daddy,1,4,won,soare clint podgy daddy,00100 00000 00202 22222,138 15 1 1,387.170 126.624 123.673 0.013
+b4_entropy_candidate_tiebreak,42,debut,1,4,won,soare denet debit debut,00001 22002 22202 22222,120 2 1 1,390.180 130.839 124.575 0.014
+b4_entropy_candidate_tiebreak,42,decal,1,3,won,soare canal decal,00101 10022 22222,68 2 1,436.231 126.818 126.731
+b4_entropy_candidate_tiebreak,42,denim,1,3,won,soare denet denim,00001 22200 22222,120 1 1,388.225 124.987 0.013
+b4_entropy_candidate_tiebreak,42,deter,1,4,won,soare direr defer deter,00011 20022 22022 22222,117 2 1 1,378.537 126.074 122.162 0.013
+b4_entropy_candidate_tiebreak,42,disco,1,3,won,soare agloo disco,11000 00002 22222,7 1 1,386.777 122.154 0.018
+b4_entropy_candidate_tiebreak,42,ditch,1,4,won,soare clint howdy ditch,00000 10101 10010 22222,183 5 1 1,386.579 136.114 131.081 0.014
+b4_entropy_candidate_tiebreak,42,ditto,1,3,won,soare clint ditto,01000 00101 22222,56 1 1,378.334 123.446 0.015
+b4_entropy_candidate_tiebreak,42,dizzy,1,4,won,soare clint fudgy dizzy,00000 00100 00102 22222,183 10 1 1,386.734 134.429 122.065 0.014
+b4_entropy_candidate_tiebreak,42,doing,1,3,won,soare culty doing,02000 00000 22222,87 3 1,385.782 124.320 121.788
+b4_entropy_candidate_tiebreak,42,dolly,1,4,won,soare culty defog dolly,02000 00202 20010 22222,87 6 1 1,399.877 125.405 122.311 0.014
+b4_entropy_candidate_tiebreak,42,doubt,1,4,won,soare culty donut doubt,02000 01010 22012 22222,87 4 1 1,392.554 125.495 119.311 0.013
+b4_entropy_candidate_tiebreak,42,dough,1,4,won,soare culty bumph dough,02000 01000 01002 22222,87 8 1 1,384.763 129.697 124.385 0.014
+b4_entropy_candidate_tiebreak,42,dowdy,1,4,won,soare culty goody dowdy,02000 00002 02022 22222,87 15 2 1,382.679 125.580 121.646 121.982
+b4_entropy_candidate_tiebreak,42,dowel,1,4,won,soare meynt advew dowel,02001 01000 01021 22222,26 4 1 1,375.839 122.527 121.916 0.014
+b4_entropy_candidate_tiebreak,42,drama,1,4,won,soare clint aahed drama,00210 00000 11001 22222,40 4 1 1,376.331 123.125 121.578 0.015
+b4_entropy_candidate_tiebreak,42,dread,1,4,won,soare talar becke dread,00111 00021 01000 22222,61 11 2 1,395.154 123.714 121.745 120.765
+b4_entropy_candidate_tiebreak,42,dream,1,5,won,soare talar becke dread dream,00111 00021 01000 22220 22222,61 11 2 1 1,374.531 123.032 121.942 121.876 0.014
+b4_entropy_candidate_tiebreak,42,dried,1,3,won,soare direr dried,00011 21120 22222,117 1 1,374.853 125.989 0.017
+b4_entropy_candidate_tiebreak,42,drive,1,4,won,soare pudic bride drive,00012 00110 02212 22222,39 3 1 1,386.421 123.541 121.946 0.013
+b4_entropy_candidate_tiebreak,42,drown,1,4,won,soare cutin badge drown,01010 00002 00100 22222,59 4 1 1,405.807 126.256 120.500 0.014
+b4_entropy_candidate_tiebreak,42,dully,1,4,won,soare clint badly dully,00000 01000 00122 22222,183 8 1 1,382.430 136.660 121.989 0.014
+b4_entropy_candidate_tiebreak,42,dumpy,1,4,won,soare clint gymps dumpy,00000 00000 01220 22222,183 15 2 1,388.242 134.858 122.804 121.943
+b4_entropy_candidate_tiebreak,42,dusty,1,4,won,soare hists algid dusty,10000 00220 00001 22222,33 4 1 1,375.970 121.927 121.289 0.014
+b4_entropy_candidate_tiebreak,42,dwell,1,3,won,soare denet dwell,00001 21000 22222,120 1 1,402.182 125.876 0.015
+b4_entropy_candidate_tiebreak,42,dying,1,3,won,soare clint dying,00000 00220 22222,183 3 1,385.121 129.233 120.508
+b4_entropy_candidate_tiebreak,42,eager,1,4,won,soare talar pygmy eager,00111 02002 00200 22222,61 15 2 1,381.279 123.503 123.064 122.451
+b4_entropy_candidate_tiebreak,42,eagle,1,3,won,soare gault eagle,00102 12020 22222,40 1 1,434.103 125.168 0.014
+b4_entropy_candidate_tiebreak,42,egret,1,4,won,soare direr beret egret,00011 00220 01222 22222,117 3 1 1,400.242 125.936 121.795 0.013
+b4_entropy_candidate_tiebreak,42,eject,1,3,won,soare denet eject,00001 01012 22222,120 2 1,380.860 125.880 121.268
+b4_entropy_candidate_tiebreak,42,elfin,1,4,won,soare denet eking elfin,00001 01100 20110 22222,120 3 1 1,384.648 126.275 121.366 0.014
+b4_entropy_candidate_tiebreak,42,elide,1,3,won,soare guilt elide,00002 00210 22222,79 1 1,374.117 122.841 0.014
+b4_entropy_candidate_tiebreak,42,elite,1,3,won,soare guilt elite,00002 00211 22222,79 1 1,376.651 125.880 0.012
+b4_entropy_candidate_tiebreak,42,embed,1,4,won,soare denet bleed embed,00001 11020 10122 22222,120 2 1 1,376.627 125.583 120.896 0.014
+b4_entropy_candidate_tiebreak,42,emcee,1,4,won,soare guilt chief emcee,00002 00000 10020 22222,79 6 1 1,376.893 124.006 121.838 0.013
+b4_entropy_candidate_tiebreak,42,epoxy,1,4,won,soare lento epoch epoxy,01001 01001 22200 22222,25 2 1 1,394.260 122.557 121.453 0.013
+b4_entropy_candidate_tiebreak,42,equip,1,4,won,soare denet check equip,00001 01000 00100 22222,120 5 1 1,386.535 125.991 120.794 0.013
+b4_entropy_candidate_tiebreak,42,erase,1,2,won,soare erase,10212 22222,1 1,384.013 0.014
+b4_entropy_candidate_tiebreak,42,erode,1,4,won,soare pownd drove erode,01012 01001 12202 22222,14 2 1 1,374.986 120.826 118.838 0.013
+b4_entropy_candidate_tiebreak,42,expel,1,4,won,soare denet bleep expel,00001 01020 01121 22222,120 5 1 1,377.296 125.046 121.362 0.013
+b4_entropy_candidate_tiebreak,42,favor,1,4,won,soare maron valor favor,01110 02120 12022 22222,27 5 1 1,378.128 123.312 121.818 0.014
+b4_entropy_candidate_tiebreak,42,fella,1,4,won,soare canal abled fella,00101 01001 10210 22222,68 4 1 1,374.705 123.371 121.126 0.013
+b4_entropy_candidate_tiebreak,42,femme,1,4,won,soare guilt chief femme,00002 00000 00011 22222,79 6 1 1,380.952 123.887 121.710 0.014
+b4_entropy_candidate_tiebreak,42,fiber,1,4,won,soare direr fling fiber,00011 02022 20100 22222,117 13 2 1,376.045 124.947 121.892 121.292
+b4_entropy_candidate_tiebreak,42,final,1,4,won,soare clint anvil final,00100 01110 11012 22222,138 3 1 1,379.069 126.092 121.359 0.013
+b4_entropy_candidate_tiebreak,42,finch,1,4,won,soare clint awful finch,00000 10110 00100 22222,183 3 1 1,419.027 130.347 125.572 0.013
+b4_entropy_candidate_tiebreak,42,flare,1,3,won,soare abaft flare,00222 00210 22222,4 1 1,382.984 120.818 0.016
+b4_entropy_candidate_tiebreak,42,fleet,1,3,won,soare denet fleet,00001 01022 22222,120 2 1,387.024 125.747 121.742
+b4_entropy_candidate_tiebreak,42,flirt,1,3,won,soare fitch flirt,00020 21100 22222,13 1 1,378.611 121.951 0.014
+b4_entropy_candidate_tiebreak,42,fluff,1,4,won,soare clint bluff fluff,00000 02000 02222 22222,183 5 1 1,384.686 133.261 122.006 0.013
+b4_entropy_candidate_tiebreak,42,flyer,1,4,won,soare direr butyl flyer,00011 00022 00011 22222,117 21 1 1,391.188 125.416 122.474 0.014
+b4_entropy_candidate_tiebreak,42,foist,1,3,won,soare thumb foist,12000 10000 22222,15 3 1,385.460 121.707 121.433
+b4_entropy_candidate_tiebreak,42,force,1,3,won,soare fight force,02012 20000 22222,9 1 1,389.449 121.719 0.014
+b4_entropy_candidate_tiebreak,42,forte,1,3,won,soare fight forte,02012 20001 22222,9 1 1,398.577 122.096 0.013
+b4_entropy_candidate_tiebreak,42,frame,1,5,won,soare diact grave brake frame,00212 00200 02202 02202 22222,19 6 2 1 1,375.453 123.385 121.425 121.199 0.014
+b4_entropy_candidate_tiebreak,42,fresh,1,3,won,soare richt fresh,10011 10010 22222,15 2 1,383.282 122.001 123.483
+b4_entropy_candidate_tiebreak,42,frock,1,3,won,soare cutin frock,01010 10000 22222,59 1 1,376.144 123.560 0.013
+b4_entropy_candidate_tiebreak,42,front,1,3,won,soare cutin front,01010 00101 22222,59 1 1,376.190 124.880 0.014
+b4_entropy_candidate_tiebreak,42,fungi,1,4,won,soare clint dampy fungi,00000 00110 00000 22222,183 8 1 1,381.334 134.330 121.239 0.014
+b4_entropy_candidate_tiebreak,42,funky,1,3,won,soare clint funky,00000 00010 22222,183 3 1,377.101 134.526 119.979
+b4_entropy_candidate_tiebreak,42,funny,1,4,won,soare clint bunny funny,00000 00020 02222 22222,183 2 1 1,379.984 131.354 121.245 0.014
+b4_entropy_candidate_tiebreak,42,gaily,1,4,won,soare clint daily gaily,00100 01200 02222 22222,138 3 1 1,377.940 126.185 120.368 0.014
+b4_entropy_candidate_tiebreak,42,gamma,1,4,won,soare clint podgy gamma,00100 00000 00010 22222,138 15 2 1,375.116 125.998 122.368 121.460
+b4_entropy_candidate_tiebreak,42,genie,1,3,won,soare guilt genie,00002 20100 22222,79 1 1,380.905 123.990 0.014
+b4_entropy_candidate_tiebreak,42,girth,1,3,won,soare glint girth,00010 20101 22222,57 1 1,374.369 123.168 0.013
+b4_entropy_candidate_tiebreak,42,globe,1,3,won,soare bling globe,01002 12001 22222,20 1 1,383.245 122.443 0.014
+b4_entropy_candidate_tiebreak,42,goose,1,3,won,soare pilum goose,12002 00000 22222,11 2 1,375.342 122.360 121.157
+b4_entropy_candidate_tiebreak,42,gorge,1,3,won,soare fight gorge,02012 00100 22222,9 2 1,382.821 121.780 121.177
+b4_entropy_candidate_tiebreak,42,grass,1,3,won,soare bachs grass,10210 01002 22222,7 1 1,375.773 121.423 0.013
+b4_entropy_candidate_tiebreak,42,grave,1,3,won,soare diact grave,00212 00200 22222,19 6 1,382.920 123.035 121.614
+b4_entropy_candidate_tiebreak,42,gravy,1,4,won,soare clint aahed gravy,00210 00000 10000 22222,40 4 1 1,398.604 123.268 120.966 0.013
+b4_entropy_candidate_tiebreak,42,grief,1,4,won,soare direr brief grief,00011 01120 02222 22222,117 2 1 1,382.902 125.360 121.086 0.014
+b4_entropy_candidate_tiebreak,42,groan,1,3,won,soare maron groan,01110 01112 22222,27 2 1,383.171 122.755 121.181
+b4_entropy_candidate_tiebreak,42,groom,1,4,won,soare cutin gloop groom,01010 00000 20220 22222,59 12 1 1,387.967 122.456 122.031 0.014
+b4_entropy_candidate_tiebreak,42,grout,1,3,won,soare cutin grout,01010 01100 22222,59 2 1,379.016 123.578 121.503
+b4_entropy_candidate_tiebreak,42,grown,1,4,won,soare cutin badge grown,01010 00002 00010 22222,59 4 1 1,387.898 122.988 121.233 0.014
+b4_entropy_candidate_tiebreak,42,guard,1,3,won,soare dhuti guard,00220 10100 22222,13 1 1,385.349 122.698 0.014
+b4_entropy_candidate_tiebreak,42,guess,1,3,won,soare uneth guess,10001 10200 22222,19 1 1,390.627 121.585 0.013
+b4_entropy_candidate_tiebreak,42,guest,1,3,won,soare uneth guest,10001 10210 22222,19 2 1,436.241 123.732 122.441
+b4_entropy_candidate_tiebreak,42,gusto,1,3,won,soare agloo gusto,11000 01002 22222,7 1 1,378.122 121.550 0.015
+b4_entropy_candidate_tiebreak,42,harem,1,3,won,soare talar harem,00111 02001 22222,61 3 1,379.576 123.347 121.302
+b4_entropy_candidate_tiebreak,42,havoc,1,4,won,soare cloot bacon havoc,01100 10020 02120 22222,44 2 1 1,382.639 122.445 121.300 0.014
+b4_entropy_candidate_tiebreak,42,heard,1,3,won,soare lathy heard,00221 01010 22222,9 1 1,380.004 122.530 0.014
+b4_entropy_candidate_tiebreak,42,hobby,1,5,won,soare culty goody bobby hobby,02000 00002 02002 02222 22222,87 15 3 1 1,374.174 124.991 123.041 120.980 0.018
+b4_entropy_candidate_tiebreak,42,honor,1,4,won,soare cyton donor honor,02010 00021 02222 22222,26 2 1 1,384.602 122.658 121.151 0.013
+b4_entropy_candidate_tiebreak,42,horde,1,3,won,soare fight horde,02012 00010 22222,9 1 1,387.022 121.881 0.014
+b4_entropy_candidate_tiebreak,42,house,1,3,won,soare pilum house,12002 00010 22222,11 1 1,375.705 121.885 0.014
+b4_entropy_candidate_tiebreak,42,human,1,4,won,soare clint addax human,00100 00010 00020 22222,138 6 1 1,396.452 126.977 122.907 0.014
+b4_entropy_candidate_tiebreak,42,humor,1,4,won,soare cutin furor humor,01010 02000 02022 22222,59 4 1 1,429.747 127.039 121.902 0.014
+b4_entropy_candidate_tiebreak,42,hunky,1,4,won,soare clint funky hunky,00000 00010 02222 22222,183 3 1 1,443.085 134.707 121.790 0.013
+b4_entropy_candidate_tiebreak,42,husky,1,3,won,soare hists husky,10000 20200 22222,33 1 1,409.238 121.434 0.013
+b4_entropy_candidate_tiebreak,42,icily,1,3,won,soare clint icily,00000 11200 22222,183 1 1,382.547 133.557 0.014
+b4_entropy_candidate_tiebreak,42,idiot,1,3,won,soare clint idiot,01000 00202 22222,56 1 1,391.149 123.963 0.017
+b4_entropy_candidate_tiebreak,42,idler,1,3,won,soare direr idler,00011 11022 22222,117 1 1,411.767 145.946 0.013
+b4_entropy_candidate_tiebreak,42,iliac,1,3,won,soare clint iliac,00100 12200 22222,138 1 1,403.702 125.949 0.014
+b4_entropy_candidate_tiebreak,42,inept,1,3,won,soare denet inept,00001 01102 22222,120 2 1,376.582 124.516 120.801
+b4_entropy_candidate_tiebreak,42,jazzy,1,4,won,soare clint podgy jazzy,00100 00000 00002 22222,138 15 2 1,375.782 126.391 122.037 120.333
+b4_entropy_candidate_tiebreak,42,joist,1,4,won,soare thumb foist joist,12000 10000 02222 22222,15 3 1 1,400.017 124.919 123.775 0.014
+b4_entropy_candidate_tiebreak,42,jumbo,1,4,won,soare clint gumbo jumbo,01000 00000 02222 22222,56 4 1 1,466.710 127.230 125.545 0.014
+b4_entropy_candidate_tiebreak,42,juror,1,4,won,soare cutin furor juror,01010 02000 02222 22222,59 4 1 1,395.511 124.579 122.165 0.014
+b4_entropy_candidate_tiebreak,42,kinky,1,4,won,soare clint dampy kinky,00000 00110 00002 22222,183 8 1 1,415.041 134.637 121.524 0.013
+b4_entropy_candidate_tiebreak,42,knelt,1,4,won,soare denet inept knelt,00001 01102 02202 22222,120 2 1 1,383.520 124.665 121.385 0.013
+b4_entropy_candidate_tiebreak,42,known,1,3,won,soare clint known,01000 00010 22222,56 1 1,390.625 123.992 0.015
+b4_entropy_candidate_tiebreak,42,koala,1,3,won,soare loamy koala,02200 12200 22222,5 1 1,451.775 121.355 0.013
+b4_entropy_candidate_tiebreak,42,ladle,1,4,won,soare gault becap ladle,00102 02020 01010 22222,40 4 1 1,380.281 123.363 121.285 0.016
+b4_entropy_candidate_tiebreak,42,lance,1,4,won,soare gault halve lance,00102 02010 02102 22222,40 3 1 1,387.049 124.144 121.831 0.013
+b4_entropy_candidate_tiebreak,42,lanky,1,3,won,soare clint lanky,00100 01010 22222,138 5 1,411.127 139.402 123.036
+b4_entropy_candidate_tiebreak,42,leash,1,3,won,soare bufty leash,10201 00000 22222,5 1 1,383.595 121.792 0.014
+b4_entropy_candidate_tiebreak,42,leery,1,3,won,soare feted leery,00021 02010 22222,14 1 1,383.773 121.590 0.014
+b4_entropy_candidate_tiebreak,42,lunge,1,4,won,soare guilt bulge lunge,00002 12010 02122 22222,79 2 1 1,379.332 123.301 120.721 0.014
+b4_entropy_candidate_tiebreak,42,macro,1,3,won,soare acted macro,01120 11000 22222,6 1 1,380.983 121.424 0.014
+b4_entropy_candidate_tiebreak,42,mange,1,4,won,soare gault badge mange,00102 12000 02022 22222,40 2 1 1,377.133 123.083 121.195 0.014
+b4_entropy_candidate_tiebreak,42,manic,1,3,won,soare clint manic,00100 10110 22222,138 2 1,401.941 128.857 121.053
+b4_entropy_candidate_tiebreak,42,manor,1,3,won,soare maron manor,01110 22121 22222,27 1 1,390.644 122.372 0.015
+b4_entropy_candidate_tiebreak,42,march,1,4,won,soare riyal karma march,00110 10010 02210 22222,42 4 1 1,406.763 124.928 121.497 0.015
+b4_entropy_candidate_tiebreak,42,marry,1,3,won,soare humic marry,00120 00100 22222,11 1 1,410.317 121.122 0.017
+b4_entropy_candidate_tiebreak,42,matey,1,3,won,soare canal matey,00101 02000 22222,68 1 1,412.780 126.860 0.022
+b4_entropy_candidate_tiebreak,42,medal,1,4,won,soare canal dempt medal,00101 00022 12100 22222,68 8 1 1,469.051 135.796 125.958 0.014
+b4_entropy_candidate_tiebreak,42,melee,1,4,won,soare guilt delve melee,00002 00010 02202 22222,79 2 1 1,413.597 132.200 122.111 0.014
+b4_entropy_candidate_tiebreak,42,midge,1,4,won,soare guilt binge midge,00002 10100 02022 22222,79 3 1 1,382.277 123.393 121.277 0.014
+b4_entropy_candidate_tiebreak,42,mimic,1,3,won,soare clint mimic,00000 10100 22222,183 3 1,396.698 136.710 121.782
+b4_entropy_candidate_tiebreak,42,mince,1,3,won,soare guilt mince,00002 00100 22222,79 6 1,392.930 122.838 121.321
+b4_entropy_candidate_tiebreak,42,miner,1,4,won,soare direr fling miner,00011 02022 00110 22222,117 13 2 1,380.049 127.015 121.836 121.293
+b4_entropy_candidate_tiebreak,42,mirth,1,4,won,soare glint birth mirth,00010 00101 02222 22222,57 3 1 1,427.381 125.616 129.223 0.015
+b4_entropy_candidate_tiebreak,42,moldy,1,4,won,soare culty defog moldy,02000 00202 10010 22222,87 6 1 1,438.641 126.240 120.897 0.014
+b4_entropy_candidate_tiebreak,42,motif,1,4,won,soare culty joint motif,02000 00010 02101 22222,87 5 1 1,376.632 124.659 121.352 0.013
+b4_entropy_candidate_tiebreak,42,music,1,3,won,soare hists music,10000 01200 22222,33 1 1,389.253 122.080 0.013
+b4_entropy_candidate_tiebreak,42,musty,1,4,won,soare hists algid musty,10000 00220 00000 22222,33 4 1 1,396.403 123.280 122.057 0.013
+b4_entropy_candidate_tiebreak,42,newly,1,4,won,soare denet begin newly,00001 02100 02001 22222,120 6 1 1,380.137 126.052 121.915 0.013
+b4_entropy_candidate_tiebreak,42,nicer,1,5,won,soare direr fling miner nicer,00011 02022 00110 02122 22222,117 13 2 1 1,381.883 126.423 121.734 120.842 0.013
+b4_entropy_candidate_tiebreak,42,north,1,3,won,soare cyton north,02010 00111 22222,26 1 1,379.634 122.920 0.015
+b4_entropy_candidate_tiebreak,42,obese,1,3,won,soare aitch obese,11002 00000 22222,5 1 1,377.406 120.894 0.013
+b4_entropy_candidate_tiebreak,42,optic,1,3,won,soare clint optic,01000 10101 22222,56 1 1,377.984 124.425 0.015
+b4_entropy_candidate_tiebreak,42,otter,1,4,won,soare trued other otter,01011 11020 22022 22222,13 2 1 1,380.359 121.895 121.427 0.013
+b4_entropy_candidate_tiebreak,42,ounce,1,3,won,soare bling ounce,01002 00010 22222,20 1 1,380.487 121.450 0.015
+b4_entropy_candidate_tiebreak,42,paddy,1,4,won,soare clint podgy paddy,00100 00000 20202 22222,138 15 1 1,384.542 128.486 122.025 0.013
+b4_entropy_candidate_tiebreak,42,pasty,1,4,won,soare linty aheap pasty,10100 00022 10001 22222,23 3 1 1,383.349 121.960 121.787 0.015
+b4_entropy_candidate_tiebreak,42,patio,1,3,won,soare cloot patio,01100 00101 22222,44 2 1,374.004 122.897 121.072
+b4_entropy_candidate_tiebreak,42,photo,1,4,won,soare clint outdo photo,01000 00001 10102 22222,56 4 1 1,378.775 123.690 120.729 0.014
+b4_entropy_candidate_tiebreak,42,piety,1,4,won,soare denet empty piety,00001 01001 10122 22222,120 3 1 1,377.334 126.420 121.171 0.013
+b4_entropy_candidate_tiebreak,42,piper,1,4,won,soare direr fling piper,00011 02022 00100 22222,117 13 3 1,377.761 126.691 122.872 121.269
+b4_entropy_candidate_tiebreak,42,pizza,1,4,won,soare clint maxim pizza,00100 00100 01010 22222,138 6 1 1,379.021 127.462 121.829 0.013
+b4_entropy_candidate_tiebreak,42,plead,1,4,won,soare canal bated plead,00101 00021 01012 22222,68 6 1 1,386.282 126.891 120.737 0.015
+b4_entropy_candidate_tiebreak,42,plied,1,4,won,soare denet clued plied,00001 10020 02022 22222,120 2 1 1,389.015 127.813 121.232 0.013
+b4_entropy_candidate_tiebreak,42,plumb,1,4,won,soare clint bluff plumb,00000 02000 12200 22222,183 5 1 1,385.315 136.902 121.277 0.014
+b4_entropy_candidate_tiebreak,42,poise,1,3,won,soare pilum poise,12002 21000 22222,11 1 1,382.883 121.131 0.016
+b4_entropy_candidate_tiebreak,42,polar,1,3,won,soare balmy polar,02110 01200 22222,8 1 1,391.246 121.767 0.013
+b4_entropy_candidate_tiebreak,42,price,1,3,won,soare pudic price,00012 20011 22222,39 1 1,385.379 123.710 0.013
+b4_entropy_candidate_tiebreak,42,prong,1,3,won,soare cutin prong,01010 00001 22222,59 3 1,384.928 126.980 118.679
+b4_entropy_candidate_tiebreak,42,prose,1,2,won,soare prose,11012 22222,1 1,385.521 0.014
+b4_entropy_candidate_tiebreak,42,proxy,1,4,won,soare cutin gloop proxy,01010 00000 00201 22222,59 12 1 1,375.725 123.900 121.844 0.014
+b4_entropy_candidate_tiebreak,42,punch,1,4,won,soare clint abamp punch,00000 10010 00001 22222,183 4 1 1,397.209 135.388 122.048 0.015
+b4_entropy_candidate_tiebreak,42,query,1,4,won,soare feted clerk query,00021 01000 00220 22222,14 2 1 1,390.983 122.283 121.481 0.015
+b4_entropy_candidate_tiebreak,42,radii,1,4,won,soare riyal rabbi radii,00110 21010 22002 22222,42 4 1 1,379.659 122.583 121.426 0.015
+b4_entropy_candidate_tiebreak,42,rayon,1,3,won,soare maron rayon,01110 02122 22222,27 1 1,389.738 122.556 0.015
+b4_entropy_candidate_tiebreak,42,razor,1,4,won,soare maron valor razor,01110 02120 02022 22222,27 5 1 1,381.145 122.137 121.140 0.014
+b4_entropy_candidate_tiebreak,42,rebel,1,4,won,soare direr pence rebel,00011 00120 02001 22222,117 11 2 1,383.666 125.196 121.692 121.895
+b4_entropy_candidate_tiebreak,42,relay,1,4,won,soare talar relax relay,00111 00221 22220 22222,61 2 1 1,375.540 128.145 120.009 0.013
+b4_entropy_candidate_tiebreak,42,reply,1,4,won,soare direr crept reply,00011 00110 01110 22222,117 8 1 1,376.320 125.683 121.779 0.017
+b4_entropy_candidate_tiebreak,42,reset,1,3,won,soare richt reset,10011 20002 22222,15 1 1,384.276 121.878 0.015
+b4_entropy_candidate_tiebreak,42,resin,1,3,won,soare richt resin,10011 21000 22222,15 1 1,373.792 121.913 0.014
+b4_entropy_candidate_tiebreak,42,revel,1,5,won,soare direr pence rebel revel,00011 00120 02001 22022 22222,117 11 2 1 1,395.915 125.339 120.491 121.200 0.013
+b4_entropy_candidate_tiebreak,42,rinse,1,3,won,soare centu rinse,10012 01200 22222,7 1 1,373.393 122.260 0.013
+b4_entropy_candidate_tiebreak,42,riper,1,3,won,soare direr riper,00011 02122 22222,117 2 1,376.108 125.555 121.934
+b4_entropy_candidate_tiebreak,42,roach,1,2,won,soare roach,02210 22222,1 1,384.856 0.015
+b4_entropy_candidate_tiebreak,42,roast,1,2,won,soare roast,12210 22222,1 1,377.376 0.014
+b4_entropy_candidate_tiebreak,42,round,1,3,won,soare cyton round,02010 00011 22222,26 1 1,374.370 122.748 0.015
+b4_entropy_candidate_tiebreak,42,sappy,1,4,won,soare dault apish sappy,20100 02000 11010 22222,19 3 1 1,385.132 128.090 123.140 0.013
+b4_entropy_candidate_tiebreak,42,sassy,1,4,won,soare dault apish sassy,20100 02000 10020 22222,19 3 1 1,378.639 120.668 121.639 0.013
+b4_entropy_candidate_tiebreak,42,scorn,1,3,won,soare chant scorn,21020 10010 22222,10 1 1,376.528 122.346 0.014
+b4_entropy_candidate_tiebreak,42,sedan,1,3,won,soare dempt sedan,20101 12000 22222,9 1 1,380.652 121.518 0.014
+b4_entropy_candidate_tiebreak,42,setup,1,3,won,soare clipt setup,20001 00011 22222,35 2 1,375.554 123.448 121.230
+b4_entropy_candidate_tiebreak,42,shale,1,3,won,soare thilk shale,20202 02020 22222,19 1 1,381.900 122.863 0.014
+b4_entropy_candidate_tiebreak,42,shape,1,4,won,soare thilk amped shape,20202 02000 10110 22222,19 4 1 1,373.087 122.947 120.438 0.013
+b4_entropy_candidate_tiebreak,42,shard,1,3,won,soare chapt shard,20220 02200 22222,11 2 1,384.527 122.534 121.132
+b4_entropy_candidate_tiebreak,42,sheen,1,4,won,soare clipt semen sheen,20001 00000 21022 22222,35 4 1 1,378.007 122.557 120.954 0.014
+b4_entropy_candidate_tiebreak,42,sheep,1,3,won,soare clipt sheep,20001 00010 22222,35 4 1,424.598 123.495 130.735
+b4_entropy_candidate_tiebreak,42,sheet,1,3,won,soare clipt sheet,20001 00002 22222,35 2 1,401.641 123.095 121.360
+b4_entropy_candidate_tiebreak,42,shied,1,3,won,soare clipt shied,20001 00200 22222,35 1 1,386.491 122.861 0.016
+b4_entropy_candidate_tiebreak,42,shiny,1,3,won,soare thilk shiny,20000 02200 22222,63 1 1,377.852 124.543 0.015
+b4_entropy_candidate_tiebreak,42,shire,1,2,won,soare shire,20022 22222,2 1,375.836 121.503
+b4_entropy_candidate_tiebreak,42,shirk,1,3,won,soare filth shirk,20020 01001 22222,8 1 1,378.751 121.963 0.015
+b4_entropy_candidate_tiebreak,42,shirt,1,3,won,soare filth shirt,20020 01011 22222,8 1 1,375.384 123.771 0.018
+b4_entropy_candidate_tiebreak,42,shoal,1,3,won,soare salon shoal,21100 21110 22222,4 1 1,380.367 121.690 0.015
+b4_entropy_candidate_tiebreak,42,shone,1,4,won,soare knelt scone shone,21002 01100 20222 22222,12 2 1 1,373.064 122.036 118.952 0.012
+b4_entropy_candidate_tiebreak,42,shook,1,4,won,soare cloot knosp shook,21000 00220 10210 22222,37 7 1 1,377.711 121.500 122.425 0.015
+b4_entropy_candidate_tiebreak,42,shore,1,3,won,soare chant shore,21022 02000 22222,6 1 1,387.400 121.862 0.014
+b4_entropy_candidate_tiebreak,42,shown,1,3,won,soare cloot shown,21000 00200 22222,37 4 1,376.101 123.875 121.917
+b4_entropy_candidate_tiebreak,42,shrub,1,3,won,soare butch shrub,20010 11001 22222,9 1 1,393.488 121.566 0.014
+b4_entropy_candidate_tiebreak,42,shrug,1,3,won,soare butch shrug,20010 01001 22222,9 1 1,393.112 121.115 0.014
+b4_entropy_candidate_tiebreak,42,shush,1,3,won,soare thilk shush,20000 02000 22222,63 1 1,460.858 124.226 0.014
+b4_entropy_candidate_tiebreak,42,shyly,1,3,won,soare thilk shyly,20000 02020 22222,63 1 1,375.408 124.490 0.015
+b4_entropy_candidate_tiebreak,42,siege,1,3,won,soare pling siege,20002 00101 22222,23 1 1,377.864 122.124 0.014
+b4_entropy_candidate_tiebreak,42,since,1,3,won,soare pling since,20002 00110 22222,23 1 1,373.467 121.970 0.015
+b4_entropy_candidate_tiebreak,42,sinew,1,4,won,soare clipt sheik sinew,20001 00100 20110 22222,35 2 1 1,377.336 122.583 121.158 0.013
+b4_entropy_candidate_tiebreak,42,singe,1,3,won,soare pling singe,20002 00111 22222,23 1 1,378.840 121.329 0.013
+b4_entropy_candidate_tiebreak,42,sloth,1,3,won,soare cloot sloth,21000 02201 22222,37 1 1,376.265 124.480 0.014
+b4_entropy_candidate_tiebreak,42,slump,1,3,won,soare thilk slump,20000 00010 22222,63 2 1,382.086 122.642 120.638
+b4_entropy_candidate_tiebreak,42,smart,1,3,won,soare chapt smart,20220 00202 22222,11 2 1,375.594 120.879 121.459
+b4_entropy_candidate_tiebreak,42,snake,1,3,won,soare thilk snake,20202 00001 22222,19 1 1,387.424 122.269 0.014
+b4_entropy_candidate_tiebreak,42,sneak,1,3,won,soare dempt sneak,20101 01000 22222,9 1 1,375.990 121.274 0.015
+b4_entropy_candidate_tiebreak,42,snore,1,3,won,soare chant snore,21022 00010 22222,6 1 1,394.411 121.536 0.014
+b4_entropy_candidate_tiebreak,42,south,1,3,won,soare atony south,22000 01100 22222,7 1 1,394.715 121.739 0.014
+b4_entropy_candidate_tiebreak,42,sower,1,3,won,soare sober sower,22011 22022 22222,2 1 1,395.906 121.030 0.012
+b4_entropy_candidate_tiebreak,42,spark,1,3,won,soare chapt spark,20220 00210 22222,11 1 1,374.866 122.656 0.013
+b4_entropy_candidate_tiebreak,42,spear,1,4,won,soare enmew shear spear,20111 10000 20222 22222,6 2 1 1,382.980 120.882 121.064 0.013
+b4_entropy_candidate_tiebreak,42,spoil,1,3,won,soare cloot spoil,21000 01200 22222,37 1 1,416.389 122.534 0.013
+b4_entropy_candidate_tiebreak,42,spunk,1,4,won,soare thilk skunk spunk,20000 00002 20222 22222,63 3 1 1,399.861 123.580 121.428 0.014
+b4_entropy_candidate_tiebreak,42,stack,1,3,won,soare thilk stack,20200 10002 22222,41 2 1,383.910 124.173 121.624
+b4_entropy_candidate_tiebreak,42,stand,1,4,won,soare thilk adapt stand,20200 10000 01201 22222,41 4 1 1,377.121 123.268 121.410 0.015
+b4_entropy_candidate_tiebreak,42,steal,1,4,won,soare dempt steak steal,20101 01001 22220 22222,9 2 1 1,383.671 121.370 117.871 0.013
+b4_entropy_candidate_tiebreak,42,steel,1,3,won,soare clipt steel,20001 01001 22222,35 1 1,377.941 122.497 0.014
+b4_entropy_candidate_tiebreak,42,steep,1,4,won,soare clipt setup steep,20001 00011 21102 22222,35 2 1 1,377.436 123.792 121.374 0.014
+b4_entropy_candidate_tiebreak,42,stein,1,3,won,soare clipt stein,20001 00101 22222,35 1 1,383.312 122.672 0.014
+b4_entropy_candidate_tiebreak,42,stilt,1,4,won,soare thilk spilt stilt,20000 10220 20222 22222,63 3 1 1,407.219 124.364 121.181 0.014
+b4_entropy_candidate_tiebreak,42,stoop,1,4,won,soare cloot stood stoop,21000 00221 22220 22222,37 2 1 1,385.089 123.060 120.682 0.013
+b4_entropy_candidate_tiebreak,42,stout,1,4,won,soare cloot ethne stout,21000 00202 02000 22222,37 4 1 1,374.312 122.899 120.966 0.014
+b4_entropy_candidate_tiebreak,42,suite,1,4,won,soare pling smite suite,20002 00200 20222 22222,23 3 1 1,385.956 122.373 121.104 0.015
+b4_entropy_candidate_tiebreak,42,sweep,1,4,won,soare clipt sheep sweep,20001 00010 20222 22222,35 4 1 1,392.003 123.029 121.233 0.014
+b4_entropy_candidate_tiebreak,42,swell,1,4,won,soare clipt fehme swell,20001 01000 01000 22222,35 4 1 1,377.066 122.793 121.195 0.015
+b4_entropy_candidate_tiebreak,42,swine,1,4,won,soare pling shine swine,20002 00220 20222 22222,23 2 1 1,383.491 122.054 122.940 0.014
+b4_entropy_candidate_tiebreak,42,swoop,1,4,won,soare cloot knosp swoop,21000 00220 00212 22222,37 7 1 1,393.361 123.326 122.200 0.013
+b4_entropy_candidate_tiebreak,42,tardy,1,4,won,soare riyal party tardy,00110 10110 02212 22222,42 5 1 1,380.508 123.588 121.503 0.014
+b4_entropy_candidate_tiebreak,42,taste,1,3,won,soare thump taste,10102 20000 22222,15 1 1,396.685 122.611 0.013
+b4_entropy_candidate_tiebreak,42,tatty,1,5,won,soare clint baffy patty tatty,00100 00001 02002 02222 22222,138 7 2 1 1,394.913 125.857 121.509 121.245 0.015
+b4_entropy_candidate_tiebreak,42,teach,1,3,won,soare depth teach,00201 02012 22222,21 1 1,387.721 122.551 0.014
+b4_entropy_candidate_tiebreak,42,teddy,1,4,won,soare denet fetid teddy,00001 12001 02101 22222,120 3 1 1,397.679 125.266 120.591 0.016
+b4_entropy_candidate_tiebreak,42,tenor,1,3,won,soare trued tenor,01011 21010 22222,13 1 1,401.328 122.095 0.015
+b4_entropy_candidate_tiebreak,42,theme,1,4,won,soare guilt tepee theme,00002 00001 21002 22222,79 3 1 1,435.012 124.003 120.672 0.014
+b4_entropy_candidate_tiebreak,42,these,1,3,won,soare cunit these,10002 00001 22222,8 1 1,388.016 120.583 0.014
+b4_entropy_candidate_tiebreak,42,toast,1,3,won,soare abaca toast,12200 00200 22222,3 1 1,379.127 121.383 0.015
+b4_entropy_candidate_tiebreak,42,torso,1,3,won,soare roost torso,12010 12121 22222,4 1 1,390.121 121.099 0.014
+b4_entropy_candidate_tiebreak,42,totem,1,3,won,soare meynt totem,02001 11001 22222,26 1 1,382.574 122.526 0.014
+b4_entropy_candidate_tiebreak,42,toxic,1,4,won,soare culty apian toxic,02000 10010 00100 22222,87 5 1 1,382.977 125.337 121.257 0.015
+b4_entropy_candidate_tiebreak,42,train,1,3,won,soare clint train,00210 00111 22222,40 1 1,381.808 123.424 0.014
+b4_entropy_candidate_tiebreak,42,treat,1,4,won,soare talar tread treat,00111 20021 22220 22222,61 2 1 1,397.959 123.461 122.623 0.014
+b4_entropy_candidate_tiebreak,42,triad,1,4,won,soare riyal briar triad,00110 11020 02220 22222,42 3 1 1,380.826 122.660 121.128 0.016
+b4_entropy_candidate_tiebreak,42,trice,1,4,won,soare pudic crime trice,00012 00011 12202 22222,39 2 1 1,382.192 123.976 121.366 0.014
+b4_entropy_candidate_tiebreak,42,trite,1,4,won,soare pudic tribe trite,00012 00010 22202 22222,39 7 1 1,396.481 123.484 121.114 0.014
+b4_entropy_candidate_tiebreak,42,tuber,1,4,won,soare direr butyl tuber,00011 00022 12100 22222,117 21 1 1,397.007 131.350 130.402 0.015
+b4_entropy_candidate_tiebreak,42,tulip,1,4,won,soare clint filth tulip,00000 01101 01210 22222,183 2 1 1,407.556 132.669 120.895 0.020
+b4_entropy_candidate_tiebreak,42,tunic,1,3,won,soare clint tunic,00000 10111 22222,183 1 1,414.602 132.932 0.014
+b4_entropy_candidate_tiebreak,42,ulcer,1,4,won,soare direr butyl ulcer,00011 00022 01001 22222,117 21 1 1,393.942 127.792 122.637 0.014
+b4_entropy_candidate_tiebreak,42,under,1,4,won,soare direr udder under,00011 10022 20222 22222,117 3 1 1,393.545 125.929 121.326 0.013
+b4_entropy_candidate_tiebreak,42,unfed,1,3,won,soare denet unfed,00001 10120 22222,120 4 1,375.928 125.248 122.576
+b4_entropy_candidate_tiebreak,42,union,1,4,won,soare clint onion union,01000 00210 02222 22222,56 2 1 1,377.183 123.542 120.978 0.014
+b4_entropy_candidate_tiebreak,42,until,1,3,won,soare clint until,00000 01111 22222,183 1 1,379.203 134.220 0.014
+b4_entropy_candidate_tiebreak,42,unzip,1,4,won,soare clint dampy unzip,00000 00110 00010 22222,183 8 1 1,375.317 132.376 121.710 0.014
+b4_entropy_candidate_tiebreak,42,urine,1,3,won,soare pudic urine,00012 01010 22222,39 1 1,383.840 121.070 0.014
+b4_entropy_candidate_tiebreak,42,usual,1,4,won,soare linty basal usual,10100 10000 00122 22222,23 2 1 1,378.281 122.091 144.086 0.015
+b4_entropy_candidate_tiebreak,42,utile,1,3,won,soare guilt utile,00002 01221 22222,79 1 1,401.473 124.506 0.014
+b4_entropy_candidate_tiebreak,42,venue,1,4,won,soare guilt deuce venue,00002 01000 02102 22222,79 3 1 1,394.601 129.149 121.085 0.014
+b4_entropy_candidate_tiebreak,42,verge,1,4,won,soare pudic nerve verge,00012 00000 02212 22222,39 6 1 1,394.709 124.638 121.676 0.014
+b4_entropy_candidate_tiebreak,42,verso,1,2,won,soare verso,11011 22222,1 1,385.380 0.014
+b4_entropy_candidate_tiebreak,42,viper,1,5,won,soare direr fling piper viper,00011 02022 00100 02222 22222,117 13 3 1 1,423.051 125.783 122.546 121.002 0.015
+b4_entropy_candidate_tiebreak,42,viral,1,3,won,soare riyal viral,00110 12022 22222,42 1 1,383.459 122.163 0.014
+b4_entropy_candidate_tiebreak,42,visor,1,3,won,soare acids visor,11010 00101 22222,5 1 1,376.198 121.743 0.021
+b4_entropy_candidate_tiebreak,42,vivid,1,4,won,soare clint fudgy vivid,00000 00100 00100 22222,183 10 1 1,380.688 132.100 121.598 0.014
+b4_entropy_candidate_tiebreak,42,vomit,1,4,won,soare culty joint vomit,02000 00010 02102 22222,87 5 1 1,378.979 124.753 121.618 0.014
+b4_entropy_candidate_tiebreak,42,vouch,1,4,won,soare culty pouch vouch,02000 11000 02222 22222,87 2 1 1,376.105 123.880 121.858 0.013
+b4_entropy_candidate_tiebreak,42,watch,1,5,won,soare clint bumph hatch watch,00100 10001 00002 02222 22222,138 6 2 1 1,399.611 125.762 121.235 118.797 0.013
+b4_entropy_candidate_tiebreak,42,whack,1,4,won,soare clink aahed whack,00200 10002 10100 22222,40 3 1 1,386.662 122.410 120.712 0.013
+b4_entropy_candidate_tiebreak,42,whirl,1,3,won,soare fitch whirl,00020 01001 22222,13 1 1,377.898 123.267 0.015
+b4_entropy_candidate_tiebreak,42,whose,1,3,won,soare aitch whose,11002 00001 22222,5 1 1,419.946 120.433 0.013
+b4_entropy_candidate_tiebreak,42,wield,1,4,won,soare denet edify wield,00001 11000 11100 22222,120 4 1 1,377.943 124.974 121.449 0.014
+b4_entropy_candidate_tiebreak,42,wince,1,4,won,soare guilt mince wince,00002 00100 02222 22222,79 6 1 1,413.335 123.900 121.467 0.014
+b4_entropy_candidate_tiebreak,42,windy,1,4,won,soare clint dampy windy,00000 00110 10002 22222,183 8 1 1,385.594 134.728 121.449 0.016
+b4_entropy_candidate_tiebreak,42,women,1,3,won,soare meynt women,02001 11010 22222,26 1 1,400.011 123.974 0.018
+b4_entropy_candidate_tiebreak,42,wordy,1,4,won,soare cyton roomy wordy,02010 01010 12002 22222,26 3 1 1,401.070 122.631 121.416 0.013
+b4_entropy_candidate_tiebreak,42,wring,1,4,won,soare glint bring wring,00010 10220 02222 22222,57 2 1 1,375.999 123.028 120.478 0.014
+b4_entropy_candidate_tiebreak,42,wryly,1,4,won,soare glint bardy wryly,00010 01000 00102 22222,57 5 1 1,375.389 123.133 122.028 0.014
+b4_entropy_candidate_tiebreak,42,youth,1,3,won,soare culty youth,02000 01021 22222,87 1 1,384.979 124.618 0.013
+b4_entropy_candidate_tiebreak,42,zesty,1,4,won,soare uneth testy zesty,10001 00120 02222 22222,19 2 1 1,377.467 120.266 118.702 0.013

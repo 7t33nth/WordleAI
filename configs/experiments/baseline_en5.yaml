@@ -1,0 +1,16 @@
+# Baseline evaluation for the classic English five-letter Normal Mode game.
+name: baseline_en5
+game: configs/games/en_5_normal.yaml
+split:
+  seed: 42
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+solvers:
+  - b0_random_guess
+  - b1_random_candidate
+  - b2_frequency
+  - b3_greedy_entropy
+  - b4_entropy_candidate_tiebreak
+seeds: [42]
+output: results/baselines/en_5_normal

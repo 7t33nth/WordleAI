@@ -1,0 +1,9 @@
+# English language policy.
+#
+# Normalization order: Unicode NFC -> lowercase -> letter variants -> NFC.
+# The alphabet is the set of game units accepted after normalization.
+language_id: en
+alphabet: abcdefghijklmnopqrstuvwxyz
+case_policy: lower
+tokenizer: grapheme
+letter_variants: {}

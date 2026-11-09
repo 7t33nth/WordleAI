@@ -1,0 +1,12 @@
+# Classic English five-letter game, Normal Mode.
+# All relative paths are resolved against the repository root.
+name: en_5_normal
+language: configs/languages/en.yaml
+word_length: 5
+max_attempts: 6
+mode: normal
+rule_set: classic_v1
+allow_repeat_guesses: false
+dictionary_version: classic_2022_v1
+manifest: data/en/classic_2022_v1/manifest.yaml
+answer_prior: null

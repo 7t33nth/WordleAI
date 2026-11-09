@@ -16,10 +16,15 @@ htmlcov/
 
 # Caches and large generated artifacts
 data/cache/
+data/bc/
 models/*.zip
 models/*.pt
 models/*.pth
 models/*.ckpt
+models/**/*.zip
+models/**/*.pt
+models/**/*.pth
+models/**/*.ckpt
 results/**/tmp/
 
 # Local environment

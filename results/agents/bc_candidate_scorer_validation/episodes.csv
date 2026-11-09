@@ -1,0 +1,348 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,abbey,1,4,won,soare canal adept abbey,00101 01000 20100 22222,68 4 1 1,33.722 26.727 26.819 26.575
+bc_candidate_scorer,42,adage,1,3,won,soare glitz adage,00202 10000 22222,28 2 1,32.067 27.533 25.430
+bc_candidate_scorer,42,admit,1,3,won,soare clint admit,00100 00102 22222,138 3 1,26.934 26.447 27.125
+bc_candidate_scorer,42,after,1,3,won,soare talar after,00111 11002 22222,61 1 1,27.714 27.045 30.228
+bc_candidate_scorer,42,agape,1,4,won,soare glitz adage agape,00202 10000 20212 22222,28 2 1 1,29.774 27.267 27.088 28.031
+bc_candidate_scorer,42,agile,1,3,won,soare gault agile,00102 11020 22222,40 2 1,29.797 27.920 30.969
+bc_candidate_scorer,42,alarm,1,3,won,soare dhuti alarm,00220 00000 22222,13 1 1,29.017 27.830 28.112
+bc_candidate_scorer,42,alley,1,4,won,soare canal abled alley,00101 01001 20220 22222,68 4 1 1,27.641 26.488 21.676 28.373
+bc_candidate_scorer,42,allow,1,4,won,soare cloot alloy allow,01100 02020 22220 22222,44 2 1 1,30.405 26.539 27.032 25.589
+bc_candidate_scorer,42,alloy,1,3,won,soare cloot alloy,01100 02020 22222,44 2 1,26.961 26.035 25.665
+bc_candidate_scorer,42,amity,1,3,won,soare clint amity,00100 00201 22222,138 2 1,32.019 26.358 26.815
+bc_candidate_scorer,42,ankle,1,4,won,soare gault ample ankle,00102 01020 20022 22222,40 4 1 1,27.538 23.944 26.269 25.679
+bc_candidate_scorer,42,aorta,1,3,won,soare balmy aorta,02110 01000 22222,8 1 1,26.755 30.578 27.621
+bc_candidate_scorer,42,argue,1,3,won,soare barca argue,00112 01100 22222,7 1 1,29.114 27.505 26.870
+bc_candidate_scorer,42,arose,1,2,won,soare arose,11112 22222,1 1,28.832 26.975
+bc_candidate_scorer,42,ashen,1,3,won,soare ajwan ashen,10101 20002 22222,5 1 1,28.870 24.932 27.487
+bc_candidate_scorer,42,attic,1,3,won,soare clint attic,00100 10101 22222,138 1 1,28.797 26.982 25.687
+bc_candidate_scorer,42,augur,1,4,won,soare riyal karma augur,00110 10010 01100 22222,42 4 1 1,26.337 25.141 31.348 27.805
+bc_candidate_scorer,42,axial,1,4,won,soare clint daily axial,00100 01200 01210 22222,138 3 1 1,29.127 26.345 26.342 25.578
+bc_candidate_scorer,42,baggy,1,4,won,soare clint podgy baggy,00100 00000 00022 22222,138 15 1 1,26.423 28.255 28.713 26.434
+bc_candidate_scorer,42,basal,1,3,won,soare linty basal,10100 10000 22222,23 2 1,28.591 25.782 24.676
+bc_candidate_scorer,42,basil,1,3,won,soare linty basil,10100 11000 22222,23 1 1,27.170 27.045 29.276
+bc_candidate_scorer,42,batch,1,4,won,soare clint bumph batch,00100 10001 20002 22222,138 6 1 1,26.377 25.032 25.651 28.724
+bc_candidate_scorer,42,bathe,1,3,won,soare gault bathe,00102 02001 22222,40 1 1,24.371 25.495 27.833
+bc_candidate_scorer,42,batty,1,4,won,soare clint baffy batty,00100 00001 22002 22222,138 7 1 1,26.326 27.412 27.032 26.495
+bc_candidate_scorer,42,bawdy,1,4,won,soare clint podgy bawdy,00100 00000 00102 22222,138 15 1 1,29.891 26.181 25.754 23.411
+bc_candidate_scorer,42,bayou,1,4,won,soare cloot annoy bayou,01100 00020 10021 22222,44 5 1 1,29.794 26.601 26.353 26.010
+bc_candidate_scorer,42,bench,1,3,won,soare denet bench,00001 02200 22222,120 3 1,32.408 26.962 30.137
+bc_candidate_scorer,42,betel,1,3,won,soare denet betel,00001 02021 22222,120 1 1,26.534 25.552 26.001
+bc_candidate_scorer,42,bevel,1,3,won,soare denet bevel,00001 02020 22222,120 4 1,22.954 21.998 28.854
+bc_candidate_scorer,42,bezel,1,4,won,soare denet bevel bezel,00001 02020 22022 22222,120 4 1 1,25.782 20.916 25.765 25.648
+bc_candidate_scorer,42,bigot,1,3,won,soare clint bigot,01000 00102 22222,56 2 1,28.486 27.192 26.500
+bc_candidate_scorer,42,black,1,3,won,soare clink black,00200 12002 22222,40 2 1,30.232 24.861 25.918
+bc_candidate_scorer,42,blade,1,4,won,soare glitz abamp blade,00202 02000 01200 22222,28 6 1 1,26.207 29.066 25.888 27.129
+bc_candidate_scorer,42,bland,1,3,won,soare clink bland,00200 02020 22222,40 3 1,27.942 29.653 25.518
+bc_candidate_scorer,42,blaze,1,3,won,soare glitz blaze,00202 02001 22222,28 1 1,24.316 26.057 29.941
+bc_candidate_scorer,42,blond,1,3,won,soare clint blond,01000 02020 22222,56 1 1,27.903 27.398 27.062
+bc_candidate_scorer,42,bloom,1,4,won,soare clint blood bloom,01000 02000 22220 22222,56 4 1 1,26.631 25.893 25.734 26.057
+bc_candidate_scorer,42,bongo,1,4,won,soare culty doing bongo,02000 00000 02011 22222,87 3 1 1,30.049 26.457 26.398 27.378
+bc_candidate_scorer,42,bossy,1,3,won,soare thumb bossy,12000 00001 22222,15 1 1,27.186 26.856 27.026
+bc_candidate_scorer,42,bound,1,4,won,soare culty bumph bound,02000 01000 21000 22222,87 8 1 1,31.843 23.860 25.573 26.916
+bc_candidate_scorer,42,brake,1,5,won,soare diact grave frame brake,00212 00200 02202 02202 22222,19 6 2 1 1,29.645 26.976 26.001 25.470 24.978
+bc_candidate_scorer,42,brave,1,4,won,soare diact grave brave,00212 00200 02222 22222,19 6 1 1,25.786 26.795 25.932 31.139
+bc_candidate_scorer,42,bravo,1,3,won,soare aband bravo,01210 01200 22222,1 1 1,27.527 26.561 25.706
+bc_candidate_scorer,42,breed,1,4,won,soare direr befog breed,00011 10120 21000 22222,117 4 1 1,31.088 26.145 24.180 21.990
+bc_candidate_scorer,42,briny,1,4,won,soare glint brink briny,00010 00220 22220 22222,57 3 1 1,30.399 26.042 25.595 26.131
+bc_candidate_scorer,42,broom,1,5,won,soare cutin gloop adeem broom,01010 00000 00220 00002 22222,59 12 3 1 1,30.489 26.127 24.703 27.121 30.716
+bc_candidate_scorer,42,broth,1,4,won,soare cutin ablow broth,01010 00100 01010 22222,59 6 1 1,27.967 26.796 25.761 28.835
+bc_candidate_scorer,42,bunny,1,4,won,soare clint funny bunny,00000 00020 02222 22222,183 2 1 1,27.076 26.807 26.119 30.631
+bc_candidate_scorer,42,cavil,1,3,won,soare clint cavil,00100 21100 22222,138 1 1,27.791 25.520 25.783
+bc_candidate_scorer,42,chain,1,3,won,soare clink chain,00200 20110 22222,40 1 1,30.739 26.318 25.774
+bc_candidate_scorer,42,charm,1,3,won,soare dhuti charm,00220 02000 22222,13 2 1,27.238 30.354 27.095
+bc_candidate_scorer,42,chili,1,4,won,soare clint aduki chili,00000 21200 00002 22222,183 3 1 1,27.140 25.901 30.201 25.973
+bc_candidate_scorer,42,chuck,1,3,won,soare clint chuck,00000 20000 22222,183 2 1,27.996 26.813 28.278
+bc_candidate_scorer,42,chunk,1,3,won,soare clint chunk,00000 20020 22222,183 1 1,28.150 25.674 22.788
+bc_candidate_scorer,42,clang,1,3,won,soare clink clang,00200 22020 22222,40 1 1,30.512 26.219 22.397
+bc_candidate_scorer,42,clank,1,3,won,soare clink clank,00200 22022 22222,40 1 1,26.890 30.396 26.495
+bc_candidate_scorer,42,class,1,3,won,soare chals class,10200 20212 22222,14 1 1,28.322 26.925 24.357
+bc_candidate_scorer,42,clear,1,3,won,soare talar clear,00111 00122 22222,61 1 1,26.783 25.373 27.973
+bc_candidate_scorer,42,cleat,1,3,won,soare canal cleat,00101 20021 22222,68 1 1,30.309 27.318 27.309
+bc_candidate_scorer,42,cliff,1,4,won,soare clint abaca cliff,00000 22200 00010 22222,183 3 1 1,26.611 26.130 25.812 26.549
+bc_candidate_scorer,42,clink,1,4,won,soare clint cling clink,00000 22220 22220 22222,183 2 1 1,30.329 26.375 26.231 26.592
+bc_candidate_scorer,42,cloth,1,3,won,soare clint cloth,01000 22001 22222,56 1 1,29.780 25.753 24.364
+bc_candidate_scorer,42,could,1,3,won,soare culty could,02000 21100 22222,87 1 1,26.933 30.268 26.727
+bc_candidate_scorer,42,crank,1,3,won,soare clint crank,00210 20020 22222,40 1 1,28.219 25.677 30.896
+bc_candidate_scorer,42,crate,1,3,won,soare diact crate,00212 00211 22222,19 1 1,30.100 24.245 21.350
+bc_candidate_scorer,42,crawl,1,3,won,soare clint crawl,00210 21000 22222,40 1 1,30.347 26.337 25.374
+bc_candidate_scorer,42,crick,1,4,won,soare glint crimp crick,00010 00200 22200 22222,57 5 1 1,26.712 30.229 25.984 25.666
+bc_candidate_scorer,42,crime,1,4,won,soare pudic trice crime,00012 00011 02212 22222,39 2 1 1,26.651 31.179 27.459 26.354
+bc_candidate_scorer,42,crimp,1,3,won,soare glint crimp,00010 00200 22222,57 5 1,26.561 29.812 26.065
+bc_candidate_scorer,42,crone,1,3,won,soare pownd crone,01012 01020 22222,14 1 1,25.937 25.624 29.341
+bc_candidate_scorer,42,crook,1,4,won,soare cutin crock crook,01010 20000 22202 22222,59 3 1 1,28.941 26.691 37.352 39.075
+bc_candidate_scorer,42,crump,1,4,won,soare glint crumb crump,00010 00000 22220 22222,57 5 1 1,27.845 25.874 25.882 26.818
+bc_candidate_scorer,42,curly,1,4,won,soare glint bardy curly,00010 01000 00202 22222,57 5 1 1,27.840 26.821 30.288 26.253
+bc_candidate_scorer,42,daddy,1,4,won,soare clint podgy daddy,00100 00000 00202 22222,138 15 1 1,27.027 26.161 30.747 26.279
+bc_candidate_scorer,42,debut,1,4,won,soare denet debit debut,00001 22002 22202 22222,120 2 1 1,28.987 27.266 21.939 25.472
+bc_candidate_scorer,42,decal,1,3,won,soare canal decal,00101 10022 22222,68 2 1,26.903 27.915 29.129
+bc_candidate_scorer,42,denim,1,3,won,soare denet denim,00001 22200 22222,120 1 1,28.152 26.503 25.548
+bc_candidate_scorer,42,deter,1,4,won,soare direr defer deter,00011 20022 22022 22222,117 2 1 1,52.170 25.671 30.508 23.652
+bc_candidate_scorer,42,disco,1,3,won,soare agloo disco,11000 00002 22222,7 1 1,27.980 25.687 29.381
+bc_candidate_scorer,42,ditch,1,4,won,soare clint howdy ditch,00000 10101 10010 22222,183 5 1 1,26.781 25.680 25.935 32.268
+bc_candidate_scorer,42,ditto,1,3,won,soare clint ditto,01000 00101 22222,56 1 1,26.980 25.661 26.319
+bc_candidate_scorer,42,dizzy,1,4,won,soare clint fudgy dizzy,00000 00100 00102 22222,183 10 1 1,29.357 25.882 25.478 26.961
+bc_candidate_scorer,42,doing,1,3,won,soare culty doing,02000 00000 22222,87 3 1,32.332 26.591 26.844
+bc_candidate_scorer,42,dolly,1,4,won,soare culty defog dolly,02000 00202 20010 22222,87 6 1 1,26.739 29.390 25.484 25.740
+bc_candidate_scorer,42,doubt,1,4,won,soare culty donut doubt,02000 01010 22012 22222,87 4 1 1,26.867 30.026 26.304 26.701
+bc_candidate_scorer,42,dough,1,4,won,soare culty bumph dough,02000 01000 01002 22222,87 8 1 1,26.637 29.723 26.396 27.600
+bc_candidate_scorer,42,dowdy,1,4,won,soare culty goody dowdy,02000 00002 02022 22222,87 15 2 1,27.764 25.436 23.375 25.558
+bc_candidate_scorer,42,dowel,1,4,won,soare meynt advew dowel,02001 01000 01021 22222,26 4 1 1,29.403 29.116 26.249 25.790
+bc_candidate_scorer,42,drama,1,4,won,soare clint aahed drama,00210 00000 11001 22222,40 4 1 1,26.845 21.595 25.607 25.965
+bc_candidate_scorer,42,dread,1,5,won,soare talar becke dream dread,00111 00021 01000 22220 22222,61 11 2 1 1,32.830 27.517 25.885 25.557 29.239
+bc_candidate_scorer,42,dream,1,4,won,soare talar becke dream,00111 00021 01000 22222,61 11 2 1,27.381 25.881 25.073 29.262
+bc_candidate_scorer,42,dried,1,3,won,soare direr dried,00011 21120 22222,117 1 1,25.814 25.933 26.680
+bc_candidate_scorer,42,drive,1,4,won,soare pudic bride drive,00012 00110 02212 22222,39 3 1 1,31.932 27.077 22.203 25.768
+bc_candidate_scorer,42,drown,1,4,won,soare cutin badge drown,01010 00002 00100 22222,59 4 1 1,32.975 27.683 25.691 26.148
+bc_candidate_scorer,42,dully,1,4,won,soare clint badly dully,00000 01000 00122 22222,183 8 1 1,31.868 26.781 25.624 26.398
+bc_candidate_scorer,42,dumpy,1,4,won,soare clint gymps dumpy,00000 00000 01220 22222,183 15 2 1,30.753 26.197 25.535 25.832
+bc_candidate_scorer,42,dusty,1,4,won,soare hists algid dusty,10000 00220 00001 22222,33 4 1 1,32.683 25.816 27.181 26.920
+bc_candidate_scorer,42,dwell,1,3,won,soare denet dwell,00001 21000 22222,120 1 1,30.520 22.145 20.678
+bc_candidate_scorer,42,dying,1,3,won,soare clint dying,00000 00220 22222,183 3 1,24.904 25.800 27.354
+bc_candidate_scorer,42,eager,1,5,won,soare talar pygmy wager eager,00111 02002 00200 02222 22222,61 15 2 1 1,34.993 21.840 29.646 26.831 25.932
+bc_candidate_scorer,42,eagle,1,3,won,soare gault eagle,00102 12020 22222,40 1 1,26.917 27.761 26.536
+bc_candidate_scorer,42,egret,1,4,won,soare direr beret egret,00011 00220 01222 22222,117 3 1 1,26.895 24.114 30.048 26.740
+bc_candidate_scorer,42,eject,1,3,won,soare denet eject,00001 01012 22222,120 2 1,28.172 25.005 27.407
+bc_candidate_scorer,42,elfin,1,4,won,soare denet eking elfin,00001 01100 20110 22222,120 3 1 1,26.802 21.896 25.797 25.547
+bc_candidate_scorer,42,elide,1,3,won,soare guilt elide,00002 00210 22222,79 1 1,26.782 27.266 22.517
+bc_candidate_scorer,42,elite,1,3,won,soare guilt elite,00002 00211 22222,79 1 1,29.166 26.988 22.561
+bc_candidate_scorer,42,embed,1,4,won,soare denet bleed embed,00001 11020 10122 22222,120 2 1 1,26.490 30.060 27.413 22.488
+bc_candidate_scorer,42,emcee,1,4,won,soare guilt chief emcee,00002 00000 10020 22222,79 6 1 1,26.878 29.043 25.916 25.913
+bc_candidate_scorer,42,epoxy,1,4,won,soare lento epoch epoxy,01001 01001 22200 22222,25 2 1 1,27.228 29.143 26.357 25.875
+bc_candidate_scorer,42,equip,1,4,won,soare denet check equip,00001 01000 00100 22222,120 5 1 1,30.222 26.287 25.662 25.715
+bc_candidate_scorer,42,erase,1,2,won,soare erase,10212 22222,1 1,29.252 27.596
+bc_candidate_scorer,42,erode,1,3,won,soare pownd erode,01012 01001 22222,14 2 1,26.773 26.785 25.618
+bc_candidate_scorer,42,expel,1,4,won,soare denet bleep expel,00001 01020 01121 22222,120 5 1 1,27.513 25.905 26.781 28.807
+bc_candidate_scorer,42,favor,1,4,won,soare maron valor favor,01110 02120 12022 22222,27 5 1 1,31.221 25.536 27.202 25.291
+bc_candidate_scorer,42,fella,1,4,won,soare canal abled fella,00101 01001 10210 22222,68 4 1 1,26.902 24.178 27.058 31.275
+bc_candidate_scorer,42,femme,1,4,won,soare guilt chief femme,00002 00000 00011 22222,79 6 1 1,24.941 26.064 26.405 29.595
+bc_candidate_scorer,42,fiber,1,4,won,soare direr fling fiber,00011 02022 20100 22222,117 13 2 1,28.560 25.767 25.508 27.706
+bc_candidate_scorer,42,final,1,4,won,soare clint anvil final,00100 01110 11012 22222,138 3 1 1,27.280 26.096 25.601 29.309
+bc_candidate_scorer,42,finch,1,4,won,soare clint awful finch,00000 10110 00100 22222,183 3 1 1,27.411 25.757 26.436 31.475
+bc_candidate_scorer,42,flare,1,3,won,soare abaft flare,00222 00210 22222,4 1 1,29.122 22.384 26.614
+bc_candidate_scorer,42,fleet,1,3,won,soare denet fleet,00001 01022 22222,120 2 1,29.705 25.772 25.718
+bc_candidate_scorer,42,flirt,1,3,won,soare fitch flirt,00020 21100 22222,13 1 1,26.768 29.495 21.341
+bc_candidate_scorer,42,fluff,1,4,won,soare clint bluff fluff,00000 02000 02222 22222,183 5 1 1,26.339 26.842 29.234 27.707
+bc_candidate_scorer,42,flyer,1,4,won,soare direr butyl flyer,00011 00022 00011 22222,117 21 1 1,27.471 26.889 25.821 26.767
+bc_candidate_scorer,42,foist,1,3,won,soare thumb foist,12000 10000 22222,15 3 1,27.066 28.331 29.033
+bc_candidate_scorer,42,force,1,3,won,soare fight force,02012 20000 22222,9 1 1,24.999 25.569 26.016
+bc_candidate_scorer,42,forte,1,3,won,soare fight forte,02012 20001 22222,9 1 1,26.773 27.190 26.639
+bc_candidate_scorer,42,frame,1,4,won,soare diact grave frame,00212 00200 02202 22222,19 6 2 1,29.278 30.145 26.315 28.116
+bc_candidate_scorer,42,fresh,1,3,won,soare richt fresh,10011 10010 22222,15 2 1,27.530 26.171 23.382
+bc_candidate_scorer,42,frock,1,3,won,soare cutin frock,01010 10000 22222,59 1 1,27.529 30.778 26.086
+bc_candidate_scorer,42,front,1,3,won,soare cutin front,01010 00101 22222,59 1 1,28.957 26.073 30.485
+bc_candidate_scorer,42,fungi,1,4,won,soare clint dampy fungi,00000 00110 00000 22222,183 8 1 1,25.073 24.029 25.737 29.320
+bc_candidate_scorer,42,funky,1,3,won,soare clint funky,00000 00010 22222,183 3 1,27.418 26.624 26.032
+bc_candidate_scorer,42,funny,1,3,won,soare clint funny,00000 00020 22222,183 2 1,30.268 27.451 26.248
+bc_candidate_scorer,42,gaily,1,4,won,soare clint daily gaily,00100 01200 02222 22222,138 3 1 1,27.343 30.316 26.961 27.055
+bc_candidate_scorer,42,gamma,1,4,won,soare clint podgy gamma,00100 00000 00010 22222,138 15 2 1,28.292 25.609 27.245 24.963
+bc_candidate_scorer,42,genie,1,3,won,soare guilt genie,00002 20100 22222,79 1 1,29.040 29.057 26.620
+bc_candidate_scorer,42,girth,1,3,won,soare glint girth,00010 20101 22222,57 1 1,26.590 26.857 26.448
+bc_candidate_scorer,42,globe,1,3,won,soare bling globe,01002 12001 22222,20 1 1,28.342 26.794 29.317
+bc_candidate_scorer,42,goose,1,3,won,soare pilum goose,12002 00000 22222,11 2 1,26.975 26.821 25.872
+bc_candidate_scorer,42,gorge,1,3,won,soare fight gorge,02012 00100 22222,9 2 1,30.199 22.939 26.946
+bc_candidate_scorer,42,grass,1,3,won,soare bachs grass,10210 01002 22222,7 1 1,27.788 30.691 27.173
+bc_candidate_scorer,42,grave,1,3,won,soare diact grave,00212 00200 22222,19 6 1,27.652 25.754 28.260
+bc_candidate_scorer,42,gravy,1,4,won,soare clint aahed gravy,00210 00000 10000 22222,40 4 1 1,26.341 25.485 25.723 28.919
+bc_candidate_scorer,42,grief,1,4,won,soare direr brief grief,00011 01120 02222 22222,117 2 1 1,27.255 25.881 27.099 27.753
+bc_candidate_scorer,42,groan,1,3,won,soare maron groan,01110 01112 22222,27 2 1,27.832 26.877 27.054
+bc_candidate_scorer,42,groom,1,4,won,soare cutin gloop groom,01010 00000 20220 22222,59 12 1 1,30.929 27.552 26.802 25.879
+bc_candidate_scorer,42,grout,1,3,won,soare cutin grout,01010 01100 22222,59 2 1,32.192 25.689 26.391
+bc_candidate_scorer,42,grown,1,4,won,soare cutin badge grown,01010 00002 00010 22222,59 4 1 1,24.845 29.434 27.505 25.534
+bc_candidate_scorer,42,guard,1,3,won,soare dhuti guard,00220 10100 22222,13 1 1,27.938 31.023 26.366
+bc_candidate_scorer,42,guess,1,3,won,soare uneth guess,10001 10200 22222,19 1 1,26.805 25.707 29.473
+bc_candidate_scorer,42,guest,1,3,won,soare uneth guest,10001 10210 22222,19 2 1,27.296 22.709 25.698
+bc_candidate_scorer,42,gusto,1,3,won,soare agloo gusto,11000 01002 22222,7 1 1,33.922 24.849 25.490
+bc_candidate_scorer,42,harem,1,3,won,soare talar harem,00111 02001 22222,61 3 1,26.261 28.505 26.722
+bc_candidate_scorer,42,havoc,1,4,won,soare cloot bacon havoc,01100 10020 02120 22222,44 2 1 1,26.341 26.970 29.195 27.074
+bc_candidate_scorer,42,heard,1,3,won,soare lathy heard,00221 01010 22222,9 1 1,27.505 25.551 26.011
+bc_candidate_scorer,42,hobby,1,5,won,soare culty goody bobby hobby,02000 00002 02002 02222 22222,87 15 3 1 1,26.223 25.567 25.944 29.872 26.158
+bc_candidate_scorer,42,honor,1,4,won,soare cyton donor honor,02010 00021 02222 22222,26 2 1 1,27.010 25.631 30.196 26.594
+bc_candidate_scorer,42,horde,1,3,won,soare fight horde,02012 00010 22222,9 1 1,26.727 25.559 29.568
+bc_candidate_scorer,42,house,1,3,won,soare pilum house,12002 00010 22222,11 1 1,28.993 26.660 24.927
+bc_candidate_scorer,42,human,1,4,won,soare clint addax human,00100 00010 00020 22222,138 6 1 1,30.409 25.446 26.479 29.057
+bc_candidate_scorer,42,humor,1,4,won,soare cutin furor humor,01010 02000 02022 22222,59 4 1 1,34.408 27.881 27.466 25.859
+bc_candidate_scorer,42,hunky,1,4,won,soare clint funky hunky,00000 00010 02222 22222,183 3 1 1,30.465 26.220 27.300 27.161
+bc_candidate_scorer,42,husky,1,3,won,soare hists husky,10000 20200 22222,33 1 1,27.195 26.308 27.152
+bc_candidate_scorer,42,icily,1,3,won,soare clint icily,00000 11200 22222,183 1 1,26.582 26.784 26.689
+bc_candidate_scorer,42,idiot,1,3,won,soare clint idiot,01000 00202 22222,56 1 1,28.648 31.317 27.052
+bc_candidate_scorer,42,idler,1,3,won,soare direr idler,00011 11022 22222,117 1 1,27.407 23.060 29.163
+bc_candidate_scorer,42,iliac,1,4,won,soare clint alcid iliac,00100 12200 12110 22222,138 1 1 1,29.126 27.152 26.882 25.923
+bc_candidate_scorer,42,inept,1,4,won,soare denet knelt inept,00001 01102 02202 22222,120 2 1 1,26.464 26.321 29.980 29.805
+bc_candidate_scorer,42,jazzy,1,4,won,soare clint podgy jazzy,00100 00000 00002 22222,138 15 2 1,28.461 26.277 25.965 26.471
+bc_candidate_scorer,42,joist,1,4,won,soare thumb foist joist,12000 10000 02222 22222,15 3 1 1,26.995 26.362 29.883 23.463
+bc_candidate_scorer,42,jumbo,1,4,won,soare clint gumbo jumbo,01000 00000 02222 22222,56 4 1 1,27.848 28.254 30.870 26.658
+bc_candidate_scorer,42,juror,1,4,won,soare cutin furor juror,01010 02000 02222 22222,59 4 1 1,29.487 26.352 27.113 26.708
+bc_candidate_scorer,42,kinky,1,4,won,soare clint dampy kinky,00000 00110 00002 22222,183 8 1 1,26.923 27.671 28.117 26.254
+bc_candidate_scorer,42,knelt,1,3,won,soare denet knelt,00001 01102 22222,120 2 1,27.328 26.883 27.022
+bc_candidate_scorer,42,known,1,3,won,soare clint known,01000 00010 22222,56 1 1,27.887 25.794 30.404
+bc_candidate_scorer,42,koala,1,3,won,soare loamy koala,02200 12200 22222,5 1 1,27.374 26.853 28.018
+bc_candidate_scorer,42,ladle,1,4,won,soare gault becap ladle,00102 02020 01010 22222,40 4 1 1,27.404 25.953 26.520 29.160
+bc_candidate_scorer,42,lance,1,4,won,soare gault halve lance,00102 02010 02102 22222,40 3 1 1,31.345 27.926 31.643 26.645
+bc_candidate_scorer,42,lanky,1,3,won,soare clint lanky,00100 01010 22222,138 5 1,26.542 26.024 26.861
+bc_candidate_scorer,42,leash,1,3,won,soare bufty leash,10201 00000 22222,5 1 1,30.813 26.946 26.246
+bc_candidate_scorer,42,leery,1,3,won,soare feted leery,00021 02010 22222,14 1 1,28.168 27.331 25.335
+bc_candidate_scorer,42,lunge,1,4,won,soare guilt bulge lunge,00002 12010 02122 22222,79 2 1 1,27.915 28.444 31.729 26.764
+bc_candidate_scorer,42,macro,1,3,won,soare acted macro,01120 11000 22222,6 1 1,26.125 25.166 25.592
+bc_candidate_scorer,42,mange,1,4,won,soare gault badge mange,00102 12000 02022 22222,40 2 1 1,28.912 26.255 29.247 25.196
+bc_candidate_scorer,42,manic,1,3,won,soare clint manic,00100 10110 22222,138 2 1,26.980 26.293 28.306
+bc_candidate_scorer,42,manor,1,3,won,soare maron manor,01110 22121 22222,27 1 1,26.367 26.070 26.775
+bc_candidate_scorer,42,march,1,4,won,soare riyal karma march,00110 10010 02210 22222,42 4 1 1,32.359 27.404 27.067 27.088
+bc_candidate_scorer,42,marry,1,3,won,soare humic marry,00120 00100 22222,11 1 1,28.654 25.963 21.992
+bc_candidate_scorer,42,matey,1,3,won,soare canal matey,00101 02000 22222,68 1 1,29.379 30.037 26.497
+bc_candidate_scorer,42,medal,1,4,won,soare canal dempt medal,00101 00022 12100 22222,68 8 1 1,28.905 25.664 26.040 27.246
+bc_candidate_scorer,42,melee,1,4,won,soare guilt delve melee,00002 00010 02202 22222,79 2 1 1,31.005 31.383 29.617 28.632
+bc_candidate_scorer,42,midge,1,4,won,soare guilt binge midge,00002 10100 02022 22222,79 3 1 1,31.514 31.751 29.104 29.145
+bc_candidate_scorer,42,mimic,1,3,won,soare clint mimic,00000 10100 22222,183 3 1,26.960 27.113 26.878
+bc_candidate_scorer,42,mince,1,3,won,soare guilt mince,00002 00100 22222,79 6 1,28.035 30.719 26.190
+bc_candidate_scorer,42,miner,1,5,won,soare direr fling nicer miner,00011 02022 00110 12022 22222,117 13 2 1 1,28.884 26.633 29.712 27.512 28.107
+bc_candidate_scorer,42,mirth,1,4,won,soare glint birth mirth,00010 00101 02222 22222,57 3 1 1,27.667 28.053 27.277 26.217
+bc_candidate_scorer,42,moldy,1,4,won,soare culty defog moldy,02000 00202 10010 22222,87 6 1 1,30.375 24.676 26.686 27.097
+bc_candidate_scorer,42,motif,1,4,won,soare culty joint motif,02000 00010 02101 22222,87 5 1 1,26.697 27.132 22.673 26.060
+bc_candidate_scorer,42,music,1,3,won,soare hists music,10000 01200 22222,33 1 1,30.722 29.337 28.190
+bc_candidate_scorer,42,musty,1,4,won,soare hists algid musty,10000 00220 00000 22222,33 4 1 1,28.812 27.406 26.830 27.055
+bc_candidate_scorer,42,newly,1,4,won,soare denet begin newly,00001 02100 02001 22222,120 6 1 1,26.775 29.265 25.825 26.890
+bc_candidate_scorer,42,nicer,1,4,won,soare direr fling nicer,00011 02022 00110 22222,117 13 2 1,27.458 29.894 26.955 26.215
+bc_candidate_scorer,42,north,1,3,won,soare cyton north,02010 00111 22222,26 1 1,26.056 28.288 25.567
+bc_candidate_scorer,42,obese,1,3,won,soare aitch obese,11002 00000 22222,5 1 1,26.689 25.994 30.346
+bc_candidate_scorer,42,optic,1,3,won,soare clint optic,01000 10101 22222,56 1 1,26.390 26.251 25.148
+bc_candidate_scorer,42,otter,1,4,won,soare trued other otter,01011 11020 22022 22222,13 2 1 1,31.977 27.937 27.357 27.730
+bc_candidate_scorer,42,ounce,1,3,won,soare bling ounce,01002 00010 22222,20 1 1,27.138 27.892 29.636
+bc_candidate_scorer,42,paddy,1,4,won,soare clint podgy paddy,00100 00000 20202 22222,138 15 1 1,34.177 28.248 26.709 27.280
+bc_candidate_scorer,42,pasty,1,4,won,soare linty aheap pasty,10100 00022 10001 22222,23 3 1 1,28.624 26.557 26.463 29.778
+bc_candidate_scorer,42,patio,1,3,won,soare cloot patio,01100 00101 22222,44 2 1,31.997 27.342 26.551
+bc_candidate_scorer,42,photo,1,4,won,soare clint outdo photo,01000 00001 10102 22222,56 4 1 1,24.617 26.654 28.086 27.855
+bc_candidate_scorer,42,piety,1,4,won,soare denet empty piety,00001 01001 10122 22222,120 3 1 1,29.936 30.207 25.465 25.827
+bc_candidate_scorer,42,piper,1,4,won,soare direr fling piper,00011 02022 00100 22222,117 13 3 1,29.547 25.115 25.438 25.779
+bc_candidate_scorer,42,pizza,1,4,won,soare clint maxim pizza,00100 00100 01010 22222,138 6 1 1,30.975 25.258 26.921 26.603
+bc_candidate_scorer,42,plead,1,4,won,soare canal bated plead,00101 00021 01012 22222,68 6 1 1,31.898 27.156 26.847 26.196
+bc_candidate_scorer,42,plied,1,4,won,soare denet clued plied,00001 10020 02022 22222,120 2 1 1,39.183 27.740 26.890 26.364
+bc_candidate_scorer,42,plumb,1,4,won,soare clint bluff plumb,00000 02000 12200 22222,183 5 1 1,28.776 28.694 28.720 28.012
+bc_candidate_scorer,42,poise,1,3,won,soare pilum poise,12002 21000 22222,11 1 1,26.717 28.170 28.740
+bc_candidate_scorer,42,polar,1,3,won,soare balmy polar,02110 01200 22222,8 1 1,32.594 27.643 25.998
+bc_candidate_scorer,42,price,1,3,won,soare pudic price,00012 20011 22222,39 1 1,26.877 29.981 26.546
+bc_candidate_scorer,42,prong,1,3,won,soare cutin prong,01010 00001 22222,59 3 1,26.549 23.837 28.690
+bc_candidate_scorer,42,prose,1,3,won,soare pudic prose,11012 20000 22222,1 1 1,27.018 27.592 25.254
+bc_candidate_scorer,42,proxy,1,4,won,soare cutin gloop proxy,01010 00000 00201 22222,59 12 1 1,31.319 27.423 25.372 25.782
+bc_candidate_scorer,42,punch,1,4,won,soare clint abamp punch,00000 10010 00001 22222,183 4 1 1,29.881 26.915 25.611 26.623
+bc_candidate_scorer,42,query,1,4,won,soare feted clerk query,00021 01000 00220 22222,14 2 1 1,29.952 24.055 26.019 25.795
+bc_candidate_scorer,42,radii,1,4,won,soare riyal rabbi radii,00110 21010 22002 22222,42 4 1 1,27.289 26.857 28.443 28.264
+bc_candidate_scorer,42,rayon,1,3,won,soare maron rayon,01110 02122 22222,27 1 1,31.840 28.817 28.363
+bc_candidate_scorer,42,razor,1,4,won,soare maron valor razor,01110 02120 02022 22222,27 5 1 1,27.577 26.794 27.575 27.461
+bc_candidate_scorer,42,rebel,1,4,won,soare direr pence rebel,00011 00120 02001 22222,117 11 2 1,31.094 28.347 26.978 25.843
+bc_candidate_scorer,42,relay,1,4,won,soare talar relax relay,00111 00221 22220 22222,61 2 1 1,28.544 26.185 25.645 26.924
+bc_candidate_scorer,42,reply,1,4,won,soare direr crept reply,00011 00110 01110 22222,117 8 1 1,32.277 26.082 28.607 25.866
+bc_candidate_scorer,42,reset,1,3,won,soare richt reset,10011 20002 22222,15 1 1,29.953 23.610 25.985
+bc_candidate_scorer,42,resin,1,3,won,soare richt resin,10011 21000 22222,15 1 1,27.223 28.745 26.566
+bc_candidate_scorer,42,revel,1,5,won,soare direr pence rebel revel,00011 00120 02001 22022 22222,117 11 2 1 1,28.785 26.160 29.738 25.838 27.303
+bc_candidate_scorer,42,rinse,1,3,won,soare centu rinse,10012 01200 22222,7 1 1,27.109 26.338 27.272
+bc_candidate_scorer,42,riper,1,3,won,soare direr riper,00011 02122 22222,117 2 1,26.811 25.312 29.548
+bc_candidate_scorer,42,roach,1,2,won,soare roach,02210 22222,1 1,24.542 22.473
+bc_candidate_scorer,42,roast,1,2,won,soare roast,12210 22222,1 1,28.311 29.209
+bc_candidate_scorer,42,round,1,3,won,soare cyton round,02010 00011 22222,26 1 1,29.144 23.377 27.378
+bc_candidate_scorer,42,sappy,1,4,won,soare dault apish sappy,20100 02000 11010 22222,19 3 1 1,31.548 27.206 26.355 26.283
+bc_candidate_scorer,42,sassy,1,4,won,soare dault apish sassy,20100 02000 10020 22222,19 3 1 1,30.813 26.080 27.671 27.798
+bc_candidate_scorer,42,scorn,1,3,won,soare chant scorn,21020 10010 22222,10 1 1,31.132 27.066 27.929
+bc_candidate_scorer,42,sedan,1,3,won,soare dempt sedan,20101 12000 22222,9 1 1,33.975 29.899 27.234
+bc_candidate_scorer,42,setup,1,3,won,soare clipt setup,20001 00011 22222,35 2 1,29.405 27.410 26.752
+bc_candidate_scorer,42,shale,1,3,won,soare thilk shale,20202 02020 22222,19 1 1,27.740 27.711 29.231
+bc_candidate_scorer,42,shape,1,4,won,soare thilk amped shape,20202 02000 10110 22222,19 4 1 1,27.127 26.653 25.819 30.334
+bc_candidate_scorer,42,shard,1,3,won,soare chapt shard,20220 02200 22222,11 2 1,27.382 25.625 26.995
+bc_candidate_scorer,42,sheen,1,4,won,soare clipt semen sheen,20001 00000 21022 22222,35 4 1 1,41.492 26.231 26.342 27.428
+bc_candidate_scorer,42,sheep,1,3,won,soare clipt sheep,20001 00010 22222,35 4 1,26.726 25.689 27.449
+bc_candidate_scorer,42,sheet,1,3,won,soare clipt sheet,20001 00002 22222,35 2 1,29.159 29.284 26.760
+bc_candidate_scorer,42,shied,1,3,won,soare clipt shied,20001 00200 22222,35 1 1,27.484 26.425 25.353
+bc_candidate_scorer,42,shiny,1,3,won,soare thilk shiny,20000 02200 22222,63 1 1,28.749 25.752 29.857
+bc_candidate_scorer,42,shire,1,2,won,soare shire,20022 22222,2 1,27.041 25.168
+bc_candidate_scorer,42,shirk,1,3,won,soare filth shirk,20020 01001 22222,8 1 1,27.668 35.805 26.713
+bc_candidate_scorer,42,shirt,1,3,won,soare filth shirt,20020 01011 22222,8 1 1,28.402 26.237 26.634
+bc_candidate_scorer,42,shoal,1,3,won,soare salon shoal,21100 21110 22222,4 1 1,27.654 27.943 27.902
+bc_candidate_scorer,42,shone,1,4,won,soare knelt scone shone,21002 01100 20222 22222,12 2 1 1,30.386 22.360 25.537 26.860
+bc_candidate_scorer,42,shook,1,4,won,soare cloot knosp shook,21000 00220 10210 22222,37 7 1 1,27.781 26.732 26.674 27.601
+bc_candidate_scorer,42,shore,1,3,won,soare chant shore,21022 02000 22222,6 1 1,29.206 25.606 25.841
+bc_candidate_scorer,42,shown,1,3,won,soare cloot shown,21000 00200 22222,37 4 1,28.713 25.588 25.649
+bc_candidate_scorer,42,shrub,1,3,won,soare butch shrub,20010 11001 22222,9 1 1,24.036 30.642 26.382
+bc_candidate_scorer,42,shrug,1,3,won,soare butch shrug,20010 01001 22222,9 1 1,26.579 27.231 31.140
+bc_candidate_scorer,42,shush,1,3,won,soare thilk shush,20000 02000 22222,63 1 1,29.046 22.607 26.957
+bc_candidate_scorer,42,shyly,1,3,won,soare thilk shyly,20000 02020 22222,63 1 1,31.908 26.195 27.010
+bc_candidate_scorer,42,siege,1,3,won,soare pling siege,20002 00101 22222,23 1 1,28.530 27.051 29.669
+bc_candidate_scorer,42,since,1,3,won,soare pling since,20002 00110 22222,23 1 1,28.042 26.432 26.352
+bc_candidate_scorer,42,sinew,1,4,won,soare clipt sheik sinew,20001 00100 20110 22222,35 2 1 1,28.202 25.534 26.717 25.958
+bc_candidate_scorer,42,singe,1,3,won,soare pling singe,20002 00111 22222,23 1 1,26.966 26.035 28.527
+bc_candidate_scorer,42,sloth,1,3,won,soare cloot sloth,21000 02201 22222,37 1 1,26.649 26.850 27.516
+bc_candidate_scorer,42,slump,1,3,won,soare thilk slump,20000 00010 22222,63 2 1,31.114 25.192 25.913
+bc_candidate_scorer,42,smart,1,3,won,soare chapt smart,20220 00202 22222,11 2 1,28.227 30.417 26.914
+bc_candidate_scorer,42,snake,1,3,won,soare thilk snake,20202 00001 22222,19 1 1,26.593 26.318 29.898
+bc_candidate_scorer,42,sneak,1,3,won,soare dempt sneak,20101 01000 22222,9 1 1,26.753 25.973 25.955
+bc_candidate_scorer,42,snore,1,3,won,soare chant snore,21022 00010 22222,6 1 1,32.509 27.116 25.876
+bc_candidate_scorer,42,south,1,3,won,soare atony south,22000 01100 22222,7 1 1,27.651 29.418 28.160
+bc_candidate_scorer,42,sower,1,3,won,soare sober sower,22011 22022 22222,2 1 1,27.590 26.738 25.692
+bc_candidate_scorer,42,spark,1,3,won,soare chapt spark,20220 00210 22222,11 1 1,27.005 29.307 27.029
+bc_candidate_scorer,42,spear,1,4,won,soare enmew shear spear,20111 10000 20222 22222,6 2 1 1,28.390 25.225 26.166 26.443
+bc_candidate_scorer,42,spoil,1,3,won,soare cloot spoil,21000 01200 22222,37 1 1,27.529 26.470 23.340
+bc_candidate_scorer,42,spunk,1,4,won,soare thilk skunk spunk,20000 00002 20222 22222,63 3 1 1,30.279 29.304 26.824 25.681
+bc_candidate_scorer,42,stack,1,3,won,soare thilk stack,20200 10002 22222,41 2 1,26.413 26.395 25.673
+bc_candidate_scorer,42,stand,1,4,won,soare thilk adapt stand,20200 10000 01201 22222,41 4 1 1,28.329 29.495 25.902 25.967
+bc_candidate_scorer,42,steal,1,3,won,soare dempt steal,20101 01001 22222,9 2 1,28.690 28.855 27.256
+bc_candidate_scorer,42,steel,1,3,won,soare clipt steel,20001 01001 22222,35 1 1,28.565 25.711 31.230
+bc_candidate_scorer,42,steep,1,4,won,soare clipt setup steep,20001 00011 21102 22222,35 2 1 1,26.916 26.587 25.044 28.999
+bc_candidate_scorer,42,stein,1,3,won,soare clipt stein,20001 00101 22222,35 1 1,28.128 25.181 26.593
+bc_candidate_scorer,42,stilt,1,4,won,soare thilk spilt stilt,20000 10220 20222 22222,63 3 1 1,30.199 24.881 27.022 26.871
+bc_candidate_scorer,42,stoop,1,4,won,soare cloot stood stoop,21000 00221 22220 22222,37 2 1 1,33.471 27.919 26.542 26.943
+bc_candidate_scorer,42,stout,1,6,won,soare cloot shout spout snout stout,21000 00202 20222 20222 20222 22222,37 4 3 2 1 1,31.367 26.381 26.712 28.347 30.479 27.728
+bc_candidate_scorer,42,suite,1,4,won,soare pling smite suite,20002 00200 20222 22222,23 3 1 1,28.219 26.112 30.354 26.185
+bc_candidate_scorer,42,sweep,1,4,won,soare clipt sheep sweep,20001 00010 20222 22222,35 4 1 1,27.778 27.935 26.722 26.444
+bc_candidate_scorer,42,swell,1,4,won,soare clipt fehme swell,20001 01000 01000 22222,35 4 1 1,26.824 28.589 28.836 26.850
+bc_candidate_scorer,42,swine,1,3,won,soare pling swine,20002 00220 22222,23 2 1,27.813 27.229 26.742
+bc_candidate_scorer,42,swoop,1,4,won,soare cloot knosp swoop,21000 00220 00212 22222,37 7 1 1,29.118 28.149 31.274 26.572
+bc_candidate_scorer,42,tardy,1,4,won,soare riyal party tardy,00110 10110 02212 22222,42 5 1 1,27.956 26.542 27.650 29.450
+bc_candidate_scorer,42,taste,1,3,won,soare thump taste,10102 20000 22222,15 1 1,28.647 38.990 36.603
+bc_candidate_scorer,42,tatty,1,5,won,soare clint baffy patty tatty,00100 00001 02002 02222 22222,138 7 2 1 1,30.243 31.952 27.716 27.864 26.051
+bc_candidate_scorer,42,teach,1,3,won,soare depth teach,00201 02012 22222,21 1 1,28.375 26.026 22.061
+bc_candidate_scorer,42,teddy,1,4,won,soare denet fetid teddy,00001 12001 02101 22222,120 3 1 1,26.657 28.535 26.592 25.966
+bc_candidate_scorer,42,tenor,1,3,won,soare trued tenor,01011 21010 22222,13 1 1,26.848 26.253 27.169
+bc_candidate_scorer,42,theme,1,4,won,soare guilt tepee theme,00002 00001 21002 22222,79 3 1 1,27.177 29.704 31.350 29.747
+bc_candidate_scorer,42,these,1,3,won,soare cunit these,10002 00001 22222,8 1 1,30.627 29.761 28.694
+bc_candidate_scorer,42,toast,1,3,won,soare abaca toast,12200 00200 22222,3 1 1,28.835 29.520 30.596
+bc_candidate_scorer,42,torso,1,3,won,soare roost torso,12010 12121 22222,4 1 1,28.631 27.370 27.579
+bc_candidate_scorer,42,totem,1,3,won,soare meynt totem,02001 11001 22222,26 1 1,30.781 27.364 30.235
+bc_candidate_scorer,42,toxic,1,4,won,soare culty apian toxic,02000 10010 00100 22222,87 5 1 1,32.285 27.308 28.327 28.196
+bc_candidate_scorer,42,train,1,3,won,soare clint train,00210 00111 22222,40 1 1,30.956 31.355 29.131
+bc_candidate_scorer,42,treat,1,4,won,soare talar tread treat,00111 20021 22220 22222,61 2 1 1,31.557 26.834 26.970 27.243
+bc_candidate_scorer,42,triad,1,4,won,soare riyal briar triad,00110 11020 02220 22222,42 3 1 1,28.489 25.663 28.464 30.118
+bc_candidate_scorer,42,trice,1,3,won,soare pudic trice,00012 00011 22222,39 2 1,26.868 26.922 26.946
+bc_candidate_scorer,42,trite,1,4,won,soare pudic tribe trite,00012 00010 22202 22222,39 7 1 1,31.191 27.035 26.564 27.446
+bc_candidate_scorer,42,tuber,1,4,won,soare direr butyl tuber,00011 00022 12100 22222,117 21 1 1,30.288 27.764 26.748 28.705
+bc_candidate_scorer,42,tulip,1,4,won,soare clint filth tulip,00000 01101 01210 22222,183 2 1 1,29.909 29.834 30.782 34.120
+bc_candidate_scorer,42,tunic,1,3,won,soare clint tunic,00000 10111 22222,183 1 1,30.954 29.798 32.575
+bc_candidate_scorer,42,ulcer,1,4,won,soare direr butyl ulcer,00011 00022 01001 22222,117 21 1 1,34.820 29.530 29.667 32.263
+bc_candidate_scorer,42,under,1,4,won,soare direr udder under,00011 10022 20222 22222,117 3 1 1,30.004 29.359 31.466 31.055
+bc_candidate_scorer,42,unfed,1,3,won,soare denet unfed,00001 10120 22222,120 4 1,28.891 27.465 27.686
+bc_candidate_scorer,42,union,1,4,won,soare clint onion union,01000 00210 02222 22222,56 2 1 1,29.183 28.124 26.557 30.813
+bc_candidate_scorer,42,until,1,3,won,soare clint until,00000 01111 22222,183 1 1,27.172 27.683 23.834
+bc_candidate_scorer,42,unzip,1,4,won,soare clint dampy unzip,00000 00110 00010 22222,183 8 1 1,30.264 28.245 27.520 27.760
+bc_candidate_scorer,42,urine,1,3,won,soare pudic urine,00012 01010 22222,39 1 1,28.545 27.828 26.893
+bc_candidate_scorer,42,usual,1,4,won,soare linty basal usual,10100 10000 00122 22222,23 2 1 1,33.025 27.683 26.997 28.033
+bc_candidate_scorer,42,utile,1,3,won,soare guilt utile,00002 01221 22222,79 1 1,27.533 25.233 27.370
+bc_candidate_scorer,42,venue,1,4,won,soare guilt deuce venue,00002 01000 02102 22222,79 3 1 1,29.498 30.234 27.684 28.843
+bc_candidate_scorer,42,verge,1,4,won,soare pudic nerve verge,00012 00000 02212 22222,39 6 1 1,29.345 27.971 30.933 29.231
+bc_candidate_scorer,42,verso,1,2,won,soare verso,11011 22222,1 1,31.534 30.054
+bc_candidate_scorer,42,viper,1,5,won,soare direr fling piper viper,00011 02022 00100 02222 22222,117 13 3 1 1,29.518 28.042 27.953 28.107 26.991
+bc_candidate_scorer,42,viral,1,3,won,soare riyal viral,00110 12022 22222,42 1 1,32.778 27.773 27.941
+bc_candidate_scorer,42,visor,1,3,won,soare acids visor,11010 00101 22222,5 1 1,28.211 28.957 30.169
+bc_candidate_scorer,42,vivid,1,4,won,soare clint fudgy vivid,00000 00100 00100 22222,183 10 1 1,31.711 32.353 28.889 28.067
+bc_candidate_scorer,42,vomit,1,4,won,soare culty joint vomit,02000 00010 02102 22222,87 5 1 1,31.894 31.473 27.371 27.649
+bc_candidate_scorer,42,vouch,1,4,won,soare culty pouch vouch,02000 11000 02222 22222,87 2 1 1,28.959 28.062 27.511 26.790
+bc_candidate_scorer,42,watch,1,5,won,soare clint bumph hatch watch,00100 10001 00002 02222 22222,138 6 2 1 1,30.387 26.855 24.554 27.131 31.936
+bc_candidate_scorer,42,whack,1,4,won,soare clink aahed whack,00200 10002 10100 22222,40 3 1 1,28.362 27.465 32.466 27.878
+bc_candidate_scorer,42,whirl,1,3,won,soare fitch whirl,00020 01001 22222,13 1 1,26.149 27.667 26.684
+bc_candidate_scorer,42,whose,1,3,won,soare aitch whose,11002 00001 22222,5 1 1,28.575 25.228 25.855
+bc_candidate_scorer,42,wield,1,4,won,soare denet edify wield,00001 11000 11100 22222,120 4 1 1,30.016 26.276 26.399 26.028
+bc_candidate_scorer,42,wince,1,4,won,soare guilt mince wince,00002 00100 02222 22222,79 6 1 1,32.095 26.550 26.901 26.350
+bc_candidate_scorer,42,windy,1,4,won,soare clint dampy windy,00000 00110 10002 22222,183 8 1 1,30.940 26.727 30.075 34.406
+bc_candidate_scorer,42,women,1,3,won,soare meynt women,02001 11010 22222,26 1 1,65.877 27.437 27.910
+bc_candidate_scorer,42,wordy,1,4,won,soare cyton roomy wordy,02010 01010 12002 22222,26 3 1 1,29.507 27.548 30.216 30.745
+bc_candidate_scorer,42,wring,1,4,won,soare glint bring wring,00010 10220 02222 22222,57 2 1 1,26.994 27.089 28.437 26.872
+bc_candidate_scorer,42,wryly,1,4,won,soare glint bardy wryly,00010 01000 00102 22222,57 5 1 1,29.170 28.306 34.297 28.578
+bc_candidate_scorer,42,youth,1,3,won,soare culty youth,02000 01021 22222,87 1 1,27.573 25.593 26.740
+bc_candidate_scorer,42,zesty,1,3,won,soare uneth zesty,10001 00120 22222,19 2 1,27.223 26.229 28.307

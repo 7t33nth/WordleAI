@@ -36,6 +36,7 @@ ml = [
     "torch>=2.3",
     "stable-baselines3>=2.3",
     "sb3-contrib>=2.3",
+    "tensorboard>=2.16",
 ]
 ui = [
     "streamlit>=1.35",

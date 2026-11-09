@@ -8,6 +8,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+import numpy as np
 import yaml
 
 from evaluation.metrics import compute_group_metrics
@@ -90,6 +91,69 @@ def _load_experiment(path: Path) -> dict:
     if not isinstance(data, dict):
         raise ValueError("Experiment config must be a mapping")
     return data
+
+
+def _split_ratios(experiment: dict) -> tuple[float, float, float]:
+    split_config = experiment.get("split", {})
+    ratios_raw = split_config.get("ratios")
+    if ratios_raw:
+        return (
+            float(ratios_raw["train"]),
+            float(ratios_raw["validation"]),
+            float(ratios_raw["test"]),
+        )
+    return (
+        float(split_config.get("train", 0.70)),
+        float(split_config.get("validation", 0.15)),
+        float(split_config.get("test", 0.15)),
+    )
+
+
+def _load_game_and_split(args: argparse.Namespace):
+    """Load a game config and its locked split from CLI/experiment settings."""
+    root = default_project_root()
+    experiment: dict = {}
+    experiment_path = getattr(args, "experiment", None)
+    if experiment_path:
+        experiment = _load_experiment(Path(experiment_path))
+    config_value = getattr(args, "config", None) or experiment.get("game")
+    if not config_value:
+        config_value = "configs/games/en_5_normal.yaml"
+    config = load_game_config(root / str(config_value))
+    split_seed = int(experiment.get("split", {}).get("seed", 42))
+    split = get_or_create_split(config, seed=split_seed, ratios=_split_ratios(experiment))
+    return root, config, split, experiment
+
+
+def _output_path(root: Path, value: str | None, default: str) -> Path:
+    destination = Path(value or default)
+    return destination if destination.is_absolute() else root / destination
+
+
+def _training_overrides(
+    base: dict,
+    *,
+    epochs: int | None = None,
+    batch_size: int | None = None,
+    learning_rate: float | None = None,
+    device: str | None = None,
+    seed: int | None = None,
+    max_batches: int | None = None,
+) -> dict:
+    payload = dict(base)
+    if epochs is not None:
+        payload["epochs"] = epochs
+    if batch_size is not None:
+        payload["batch_size"] = batch_size
+    if learning_rate is not None:
+        payload["learning_rate"] = learning_rate
+    if device is not None:
+        payload["device"] = device
+    if seed is not None:
+        payload["seed"] = seed
+    if max_batches is not None:
+        payload["max_batches_per_epoch"] = max_batches
+    return payload
 
 
 def command_benchmark(args: argparse.Namespace) -> int:
@@ -232,6 +296,329 @@ def command_solve(args: argparse.Namespace) -> int:
     return 0 if episode.solved else 1
 
 
+def command_env_check(args: argparse.Namespace) -> int:
+    try:
+        from environment.gym_env import WordleEnv, check_environment
+        from environment.observations import FeatureTable
+    except ImportError:
+        _print("Gymnasium is required for env-check; install with: pip install -e '.[ml]'")
+        return 2
+
+    config = load_game_config(args.config)
+    matrix = _load_matrix(config, use_cache=not args.no_cache)
+    table = FeatureTable(config)
+    env = WordleEnv(config, matrix, answer_pool=config.answer_words, table=table)
+    check_environment(env)
+
+    options = {"answer": args.answer} if args.answer else None
+    observation, _info = env.reset(seed=args.seed, options=options)
+    mask = env.action_masks()
+    legal = np.flatnonzero(mask)
+    if legal.size == 0:
+        raise SystemExit("The environment exposes no legal actions after reset")
+    action = int(legal[0])
+    _, reward, terminated, truncated, step_info = env.step(action)
+
+    _print(f"Environment check passed for {config.describe()}")
+    _print(f"  observation shape: {observation.shape}")
+    _print(f"  action space: {env.action_space}")
+    _print(f"  legal actions at reset: {legal.size}/{config.n_guesses}")
+    _print(
+        f"  sample step: action={action} ({config.guess_words[action]!r}), "
+        f"reward={reward:.3f}, terminated={terminated}, truncated={truncated}"
+    )
+    _print(f"  step status: {step_info['status']}, candidates={step_info['candidates_remaining']}")
+    env.close()
+    return 0
+
+
+def command_bc_generate(args: argparse.Namespace) -> int:
+    root, config, split, experiment = _load_game_and_split(args)
+    answers = split.words(args.split)
+    if args.limit:
+        answers = answers[: int(args.limit)]
+    expert_name = args.expert or experiment.get("expert", "b4_entropy_candidate_tiebreak")
+    seed = int(args.seed if args.seed is not None else experiment.get("expert_seed", 42))
+    output = _output_path(
+        root,
+        args.output,
+        f"data/bc/{config.name}/{args.split}.npz",
+    )
+
+    try:
+        from environment.observations import FeatureTable
+        from solvers.imitation import generate_bc_dataset
+    except ImportError as exc:  # pragma: no cover - NumPy-only path
+        _print(f"Missing dependency for BC generation: {exc}")
+        return 2
+
+    matrix = _load_matrix(config, use_cache=not args.no_cache)
+    table = FeatureTable(config)
+    expert_factory = _make_solver_factory(expert_name, matrix)
+
+    _print(f"BC generation: {config.describe()}")
+    _print(f"  split={args.split}, answers={len(answers)}, expert={expert_name}, seed={seed}")
+
+    def progress(done: int, total: int, samples: int) -> None:
+        if done == total or done % 25 == 0:
+            _print(f"  {done}/{total} answers, {samples} samples")
+
+    dataset = generate_bc_dataset(
+        config,
+        matrix,
+        answers,
+        expert_factory=expert_factory,
+        table=table,
+        split_name=args.split,
+        seed=seed,
+        progress=progress,
+    )
+    dataset.save(output)
+    _print(f"Saved {dataset.n_samples} samples from {dataset.n_episodes} episodes to {output}")
+    _print(
+        "  Use only the train split for BC training; validation/test splits may be "
+        "generated separately for monitoring and final evaluation."
+    )
+    return 0
+
+
+def command_bc_train(args: argparse.Namespace) -> int:
+    experiment: dict = {}
+    if args.experiment:
+        experiment = _load_experiment(Path(args.experiment))
+    config_value = args.config or experiment.get("game") or "configs/games/en_5_normal.yaml"
+    config = load_game_config(config_value)
+    training_data = _training_overrides(
+        experiment.get("training", {}),
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        learning_rate=args.learning_rate,
+        device=args.device,
+        seed=args.seed,
+        max_batches=args.max_batches,
+    )
+
+    try:
+        from environment.observations import FeatureTable
+        from solvers.imitation import BCTrainingConfig, ExpertDataset, train_bc
+    except ImportError:
+        _print("PyTorch is required for BC training; install with: pip install -e '.[ml]'")
+        return 2
+
+    dataset = ExpertDataset.load(args.dataset, config)
+    validation_dataset = (
+        ExpertDataset.load(args.validation_dataset, config) if args.validation_dataset else None
+    )
+    training = BCTrainingConfig.from_dict(training_data)
+    table = FeatureTable(config)
+    default_output = experiment.get("output") or f"models/bc_{config.name}"
+    output = _output_path(default_project_root(), args.output, default_output)
+
+    _print(f"BC training: {config.describe()}")
+    _print(
+        f"  train_samples={dataset.n_samples}, val_samples="
+        f"{validation_dataset.n_samples if validation_dataset else 0}, "
+        f"device={training.device}, epochs={training.epochs}"
+    )
+
+    def progress(epoch: int, total_epochs: int, entry: dict) -> None:
+        train = entry["train"]
+        message = (
+            f"  epoch {epoch}/{total_epochs}: train_loss={train['loss']:.4f}, "
+            f"train_acc={train['accuracy']:.3f}"
+        )
+        if "validation" in entry:
+            validation = entry["validation"]
+            message += f", val_loss={validation['loss']:.4f}, val_acc={validation['accuracy']:.3f}"
+        _print(message)
+
+    metrics = train_bc(
+        config,
+        dataset,
+        output,
+        validation_dataset=validation_dataset,
+        training=training,
+        table=table,
+        progress=progress,
+    )
+    _print(f"Saved BC checkpoint to {metrics['checkpoint']}")
+    _print(f"Best epoch: {metrics['best_epoch']} (monitor loss {metrics['best_monitor_loss']:.4f})")
+    return 0
+
+
+def command_evaluate(args: argparse.Namespace) -> int:
+    root, config, split, _ = _load_game_and_split(args)
+    answers = split.words(args.split)
+    if args.limit:
+        answers = answers[: int(args.limit)]
+    model_path = Path(args.model)
+    if not model_path.is_absolute():
+        model_path = root / model_path
+    matrix = _load_matrix(config, use_cache=not args.no_cache)
+
+    try:
+        from environment.observations import FeatureTable
+    except ImportError:
+        _print("The environment package is unavailable")
+        return 2
+    table = FeatureTable(config)
+
+    if args.kind == "bc":
+        try:
+            from solvers.policy import CandidateScorerSolver
+        except ImportError:
+            _print("PyTorch is required for BC evaluation; install with: pip install -e '.[ml]'")
+            return 2
+        base = CandidateScorerSolver.from_checkpoint(
+            config,
+            model_path,
+            table=table,
+            device=args.device,
+            deterministic=not args.stochastic,
+            seed=args.seed,
+        )
+
+        def factory(episode_seed_value: int):
+            return CandidateScorerSolver(
+                config,
+                base.model,
+                base.scorer_config,
+                table=table,
+                device=base.device,
+                deterministic=base.deterministic,
+                temperature=base.temperature,
+                seed=episode_seed_value,
+            )
+
+        solver_name = "bc_candidate_scorer"
+    else:
+        try:
+            from solvers.ppo_training import MaskablePPOSolver, load_ppo_model
+        except ImportError:
+            _print(
+                "Stable-Baselines3 and sb3-contrib are required for PPO evaluation; "
+                "install with: pip install -e '.[ml]'"
+            )
+            return 2
+        model = load_ppo_model(model_path, device=args.device)
+
+        def factory(episode_seed_value: int):
+            return MaskablePPOSolver(
+                config,
+                model,
+                table=table,
+                deterministic=True,
+                seed=episode_seed_value,
+            )
+
+        solver_name = "ppo_maskable"
+
+    _print(f"Evaluating {solver_name} on {config.describe()}")
+    _print(f"  split={args.split}, answers={len(answers)}, seed={args.seed}")
+
+    result = benchmark_solver(
+        config,
+        solver_name,
+        factory,
+        answers,
+        matrix,
+        split_name=args.split,
+        seed=args.seed,
+    )
+    metrics = compute_group_metrics([result])
+    output = _output_path(
+        root,
+        args.output,
+        f"results/agents/{solver_name}_{args.split}",
+    )
+    from evaluation.protocol import save_results
+
+    save_results([result], output / "results.json")
+    summary_path = generate_report([result], output, title=f"{solver_name}: {config.name}")
+    _print(
+        f"  win_rate={metrics.win_rate:.1%}, "
+        f"mean_attempts_penalty={metrics.mean_attempts_with_failure_penalty:.3f}, "
+        f"duration={result.duration_s:.1f}s"
+    )
+    _print(f"Results: {output / 'results.json'}")
+    _print(f"Summary: {summary_path}")
+    return 0
+
+
+def command_ppo_train(args: argparse.Namespace) -> int:
+    root, config, split, experiment = _load_game_and_split(args)
+    ppo_data = dict(experiment.get("training", {}))
+    if args.timesteps is not None:
+        ppo_data["total_timesteps"] = args.timesteps
+    if args.device is not None:
+        ppo_data["device"] = args.device
+    if args.seed is not None:
+        ppo_data["seed"] = args.seed
+    if args.tensorboard_log is not None:
+        ppo_data["tensorboard_log"] = args.tensorboard_log
+    reward_data = dict(experiment.get("reward", {}))
+
+    try:
+        from environment.gym_env import RewardConfig
+        from environment.observations import FeatureTable
+        from solvers.imitation import ExpertDataset
+        from solvers.ppo_training import PPOConfig, train_maskable_ppo
+    except ImportError:
+        _print(
+            "Gymnasium, PyTorch and sb3-contrib are required for PPO training; "
+            "install with: pip install -e '.[ml]'"
+        )
+        return 2
+
+    ppo = PPOConfig.from_dict(ppo_data)
+    reward = RewardConfig(**reward_data)
+    table = FeatureTable(config)
+    matrix = _load_matrix(config, use_cache=not args.no_cache)
+
+    bc_dataset = None
+    if not args.no_bc:
+        bc_value = args.bc_dataset or experiment.get("bc_dataset")
+        if bc_value:
+            bc_path = Path(bc_value)
+            if not bc_path.is_absolute():
+                bc_path = root / bc_path
+            bc_dataset = ExpertDataset.load(bc_path, config)
+            _print(
+                f"Loaded BC warm-start dataset: {bc_dataset.n_samples} samples "
+                f"from {bc_dataset.n_episodes} episodes"
+            )
+        else:
+            _print("No BC dataset supplied; PPO will train from scratch")
+
+    output = _output_path(
+        root,
+        args.output,
+        experiment.get("output") or f"models/ppo_{config.name}",
+    )
+    _print(
+        f"PPO training: {config.describe()} | train_answers={len(split.train)}, "
+        f"validation_answers={len(split.validation)}"
+    )
+    summary = train_maskable_ppo(
+        config,
+        matrix,
+        output,
+        train_answers=split.train,
+        eval_answers=split.validation,
+        ppo=ppo,
+        reward=reward,
+        bc_dataset=bc_dataset,
+        table=table,
+    )
+    validation = summary["validation"]
+    _print(
+        f"Validation win_rate={validation['win_rate']:.1%} on {validation['n_episodes']} episodes"
+    )
+    _print(f"Model: {summary['model_path']}")
+    _print(f"Summary: {output / 'ppo_training.json'}")
+    return 0
+
+
 def command_cache_clear(args: argparse.Namespace) -> int:
     target = Path(args.cache_dir) if args.cache_dir else default_cache_dir()
     removed = clear_cache(target)
@@ -271,6 +658,71 @@ def build_parser() -> argparse.ArgumentParser:
     solve.add_argument("--seed", type=int, default=42)
     solve.add_argument("--no-cache", action="store_true")
     solve.set_defaults(func=command_solve)
+
+    env_check = subparsers.add_parser(
+        "env-check", help="validate the Gymnasium environment with gymnasium's checker"
+    )
+    env_check.add_argument("--config", default="configs/games/en_5_normal.yaml")
+    env_check.add_argument("--answer", help="explicit answer for the sample reset")
+    env_check.add_argument("--seed", type=int, default=42)
+    env_check.add_argument("--no-cache", action="store_true")
+    env_check.set_defaults(func=command_env_check)
+
+    bc_generate = subparsers.add_parser(
+        "bc-generate", help="generate expert trajectories for Behavioral Cloning"
+    )
+    bc_generate.add_argument("--experiment", help="experiment YAML (paths relative to repo root)")
+    bc_generate.add_argument("--config", help="game config YAML (overrides experiment)")
+    bc_generate.add_argument("--split", choices=["train", "validation", "test"], default="train")
+    bc_generate.add_argument("--output", help="output .npz path")
+    bc_generate.add_argument("--expert", choices=list(SOLVER_NAMES), help="expert solver")
+    bc_generate.add_argument("--seed", type=int, help="expert episode seed")
+    bc_generate.add_argument("--limit", type=int, help="generate only the first N answers")
+    bc_generate.add_argument("--no-cache", action="store_true")
+    bc_generate.set_defaults(func=command_bc_generate)
+
+    bc_train = subparsers.add_parser("bc-train", help="train the candidate-conditioned BC scorer")
+    bc_train.add_argument("--config", help="game config YAML (overrides experiment)")
+    bc_train.add_argument("--experiment", help="experiment YAML with a training section")
+    bc_train.add_argument("--dataset", required=True, help="train BC dataset .npz")
+    bc_train.add_argument("--validation-dataset", help="validation BC dataset .npz")
+    bc_train.add_argument("--output", help="output directory")
+    bc_train.add_argument("--epochs", type=int)
+    bc_train.add_argument("--batch-size", type=int)
+    bc_train.add_argument("--learning-rate", type=float)
+    bc_train.add_argument("--device", help="auto, cpu or cuda")
+    bc_train.add_argument("--seed", type=int)
+    bc_train.add_argument("--max-batches", type=int, help="limit batches per epoch")
+    bc_train.set_defaults(func=command_bc_train)
+
+    evaluate = subparsers.add_parser(
+        "evaluate", help="evaluate a BC or PPO agent on a locked split"
+    )
+    evaluate.add_argument("--kind", choices=["bc", "ppo"], required=True)
+    evaluate.add_argument("--model", required=True, help="BC .pt or PPO .zip checkpoint")
+    evaluate.add_argument("--config", help="game config YAML (overrides experiment)")
+    evaluate.add_argument("--experiment", help="experiment YAML (paths relative to repo root)")
+    evaluate.add_argument("--split", choices=["train", "validation", "test"], default="test")
+    evaluate.add_argument("--output", help="output directory")
+    evaluate.add_argument("--seed", type=int, default=42)
+    evaluate.add_argument("--limit", type=int, help="evaluate only the first N answers")
+    evaluate.add_argument("--device", default="auto", help="auto, cpu or cuda")
+    evaluate.add_argument("--stochastic", action="store_true", help="sample BC actions")
+    evaluate.add_argument("--no-cache", action="store_true")
+    evaluate.set_defaults(func=command_evaluate)
+
+    ppo_train = subparsers.add_parser("ppo-train", help="train fixed-configuration MaskablePPO")
+    ppo_train.add_argument("--experiment", help="experiment YAML (paths relative to repo root)")
+    ppo_train.add_argument("--config", help="game config YAML (overrides experiment)")
+    ppo_train.add_argument("--output", help="output directory")
+    ppo_train.add_argument("--timesteps", type=int)
+    ppo_train.add_argument("--seed", type=int)
+    ppo_train.add_argument("--device", help="auto, cpu or cuda")
+    ppo_train.add_argument("--bc-dataset", help="optional BC dataset for warm-starting PPO")
+    ppo_train.add_argument("--no-bc", action="store_true", help="disable BC warm-start")
+    ppo_train.add_argument("--tensorboard-log", help="TensorBoard log directory")
+    ppo_train.add_argument("--no-cache", action="store_true")
+    ppo_train.set_defaults(func=command_ppo_train)
 
     clear = subparsers.add_parser("cache-clear", help="delete cached pattern matrices")
     clear.add_argument("--cache-dir")

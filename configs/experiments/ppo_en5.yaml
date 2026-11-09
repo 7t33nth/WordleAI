@@ -1,0 +1,37 @@
+# Fixed-configuration MaskablePPO for the classic English five-letter game.
+# The optional BC dataset warm-starts the same MLP policy before PPO updates.
+name: ppo_en5
+game: configs/games/en_5_normal.yaml
+split:
+  seed: 42
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+bc_dataset: data/bc/en_5_normal/train.npz
+training:
+  total_timesteps: 200000
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy_layers: [256, 256]
+  seed: 42
+  device: auto
+  eval_freq: 10000
+  n_eval_episodes: 50
+  bc_epochs: 5
+  bc_batch_size: 32
+  bc_learning_rate: 0.001
+reward:
+  win_reward: 1.0
+  loss_reward: -1.0
+  step_penalty: -0.05
+  shaping_coefficient: 0.0
+  gamma: 0.99
+output: models/ppo_en5

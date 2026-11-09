@@ -1,0 +1,33 @@
+dataset_id: classic_en_5
+version: classic_2022_v1
+language: en
+retrieved_at: '2026-11-09'
+description: 'Classic English five-letter Wordle word lists: 2,315 answers and 12,972
+  allowed guesses. This is the historical configuration used by many public analyses
+  and is kept for comparability with published baselines.'
+sources:
+- role: answers
+  url: https://gist.githubusercontent.com/cfreshman/a03ef2cba789d8cf00c08f767e0fad7b/raw/wordle-answers-alphabetical.txt
+  mirror: 'cfreshman gist: wordle-answers-alphabetical.txt'
+- role: allowed_guesses_excluding_answers
+  url: https://gist.githubusercontent.com/cfreshman/cdcdf777450c5b5301e439061d29694c/raw/wordle-allowed-guesses.txt
+  mirror: 'cfreshman gist: wordle-allowed-guesses.txt'
+license:
+  status: unclear_upstream
+  note: The mirrors do not declare an explicit license. The lists are widely circulated
+    transcriptions of the original game data and are included here for non-commercial
+    research and education. Redistribution or commercial use must be reviewed before
+    a public release. The project's MIT license does not cover this data.
+preparation:
+  normalization: Unicode NFC, strip, lowercase
+  validation: each word matches ^[a-z]{5}$; duplicates removed
+  answer_order: lexicographic
+  guess_order: lexicographic union of answers and allowed guesses
+entries:
+  '5':
+    answers_file: answers_5.txt
+    guesses_file: guesses_5.txt
+    answer_count: 2315
+    guess_count: 12972
+    answers_sha256: f40e47975cf360ff9febe7d49c8e285054d8fa3fb9644cea575922060951d6ee
+    guesses_sha256: feacc549249b5dcb43e2799fbbcda14ebc33d55904fb15d043779104e60c1579

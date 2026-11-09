@@ -1,0 +1,6 @@
+# Convenience wrapper. The canonical dependency specification lives in
+# pyproject.toml. Install the project and developer tooling with:
+#   pip install -e ".[dev]"
+# Add the optional ML stack with:
+#   pip install -e ".[dev,ml]"
+-e .

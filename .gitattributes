@@ -1,0 +1,7 @@
+# Keep text files in LF in the repository and in working trees on every OS.
+# Dictionary files are hashed byte-for-byte in their manifests, so line-ending
+# conversion must never rewrite them.
+* text=auto eol=lf
+*.png binary
+*.npy binary
+*.zip binary

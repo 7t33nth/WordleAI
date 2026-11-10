@@ -120,7 +120,10 @@ def _load_game_and_split(args: argparse.Namespace):
     if not config_value:
         config_value = "configs/games/en_5_normal.yaml"
     config = load_game_config(root / str(config_value))
-    split_seed = int(experiment.get("split", {}).get("seed", 42))
+    split_seed = int(
+        getattr(args, "split_seed", None)
+        or experiment.get("split", {}).get("seed", 42)
+    )
     split = get_or_create_split(config, seed=split_seed, ratios=_split_ratios(experiment))
     return root, config, split, experiment
 
@@ -168,7 +171,11 @@ def command_benchmark(args: argparse.Namespace) -> int:
     config = load_game_config(root / str(config_value))
     split_config = experiment.get("split", {})
     split_name = args.split or "test"
-    split_seed = int(args.seed if args.seed is not None else split_config.get("seed", 42))
+    split_seed = int(
+        args.split_seed
+        if getattr(args, "split_seed", None) is not None
+        else split_config.get("seed", 42)
+    )
     ratios_raw = split_config.get("ratios")
     if ratios_raw:
         ratios = (
@@ -191,7 +198,7 @@ def command_benchmark(args: argparse.Namespace) -> int:
     seeds = (
         [int(args.seed)]
         if args.seed is not None
-        else [int(s) for s in experiment.get("seeds", [42])]
+        else [int(s) for s in experiment.get("seeds", [split_seed])]
     )
 
     output_value = args.output or experiment.get("output") or f"results/baselines/{config.name}"
@@ -639,7 +646,12 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--config", help="game config YAML (overrides experiment)")
     benchmark.add_argument("--split", choices=["train", "validation", "test"])
     benchmark.add_argument("--solvers", nargs="+", choices=list(SOLVER_NAMES))
-    benchmark.add_argument("--seed", type=int, help="override split/evaluation seed")
+    benchmark.add_argument("--seed", type=int, help="solver evaluation seed (does not change the split)")
+    benchmark.add_argument(
+        "--split-seed",
+        type=int,
+        help="locked split seed (default: experiment split seed or 42)",
+    )
     benchmark.add_argument("--limit", type=int, help="evaluate only the first N answers")
     benchmark.add_argument("--output", help="output directory")
     benchmark.add_argument("--no-cache", action="store_true", help="rebuild the pattern matrix")
@@ -677,6 +689,7 @@ def build_parser() -> argparse.ArgumentParser:
     bc_generate.add_argument("--output", help="output .npz path")
     bc_generate.add_argument("--expert", choices=list(SOLVER_NAMES), help="expert solver")
     bc_generate.add_argument("--seed", type=int, help="expert episode seed")
+    bc_generate.add_argument("--split-seed", type=int, help="locked split seed")
     bc_generate.add_argument("--limit", type=int, help="generate only the first N answers")
     bc_generate.add_argument("--no-cache", action="store_true")
     bc_generate.set_defaults(func=command_bc_generate)
@@ -705,6 +718,7 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--split", choices=["train", "validation", "test"], default="test")
     evaluate.add_argument("--output", help="output directory")
     evaluate.add_argument("--seed", type=int, default=42)
+    evaluate.add_argument("--split-seed", type=int, help="locked split seed")
     evaluate.add_argument("--limit", type=int, help="evaluate only the first N answers")
     evaluate.add_argument("--device", default="auto", help="auto, cpu or cuda")
     evaluate.add_argument("--stochastic", action="store_true", help="sample BC actions")
@@ -717,6 +731,7 @@ def build_parser() -> argparse.ArgumentParser:
     ppo_train.add_argument("--output", help="output directory")
     ppo_train.add_argument("--timesteps", type=int)
     ppo_train.add_argument("--seed", type=int)
+    ppo_train.add_argument("--split-seed", type=int, help="locked split seed")
     ppo_train.add_argument("--device", help="auto, cpu or cuda")
     ppo_train.add_argument("--bc-dataset", help="optional BC dataset for warm-starting PPO")
     ppo_train.add_argument("--no-bc", action="store_true", help="disable BC warm-start")

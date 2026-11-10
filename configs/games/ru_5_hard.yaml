@@ -1,0 +1,13 @@
+# Russian five-letter game, Hard Mode (hard_v1).
+# Dataset version ru_5_2026_v1 uses the documented ё -> е spelling policy.
+# All relative paths are resolved against the repository root.
+name: ru_5_hard
+language: configs/languages/ru.yaml
+word_length: 5
+max_attempts: 6
+mode: hard
+rule_set: hard_v1
+allow_repeat_guesses: false
+dictionary_version: ru_5_2026_v1
+manifest: data/ru/ru_5_v1/manifest.yaml
+answer_prior: null

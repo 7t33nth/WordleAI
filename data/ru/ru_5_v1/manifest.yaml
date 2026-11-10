@@ -1,0 +1,59 @@
+dataset_id: ru_5
+version: ru_5_2026_v1
+language: ru
+retrieved_at: '2026-11-10'
+description: Russian five-letter research dictionaries. Answers are the most frequent
+  five-letter words in FrequencyWords ru_50k that also occur in danakt/russian-words;
+  guesses are every five-letter word in danakt/russian-words. Dataset version ru_5_2026_v1
+  uses variant B (ё -> е).
+sources:
+- role: answer_frequency
+  url: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ru/ru_50k.txt
+  author: Hermit Dave / FrequencyWords contributors
+  license: MIT
+  encoding: UTF-8
+  sha256: 6095f507cc167488ec66ada5a85ac50433503a08ad24a07c6eabdf54352c4e7f
+- role: guess_validity
+  url: https://raw.githubusercontent.com/danakt/russian-words/master/russian.txt
+  author: Danakt Frost / russian-words contributors
+  license: MIT
+  encoding: windows-1251
+  sha256: ba83a6c3b175e0a2258c775bd0d375aebdb005512bbb03bf85d43181a4786bf8
+license:
+  status: permissive
+  note: FrequencyWords and danakt/russian-words are distributed under the MIT license.
+    Attribution and the original license terms are retained in this manifest. The
+    project's MIT license applies to source code, not to the word lists themselves.
+spelling_policy:
+  variant: B
+  description: ё is normalized to е for this dataset version
+  normalization_order: Unicode NFC -> lowercase -> ё -> е -> Unicode NFC
+  alphabet: абвгдежзийклмнопрстуфхцчшщъыьэюя
+  alphabet_excludes: ё
+  applies_to:
+  - answer_dictionary
+  - guess_dictionary
+  - user_input
+  - pattern_matrix
+  - training_data
+preparation:
+  normalization: Unicode NFC, strip, lowercase, ё -> е
+  source_encoding:
+    answer_frequency: UTF-8
+    guess_validity: windows-1251
+  validation: each word matches ^[а-я]{5}$ after normalization; duplicates removed
+  answer_selection: top N words by FrequencyWords count that are also present in danakt/russian-words;
+    N is recorded in answer_limit
+  answer_order: lexicographic
+  guess_order: lexicographic union of answers and valid source words
+  answer_limit: 500
+  frequency_candidates_after_source_filter: 4555
+  source_words_after_filter: 25647
+entries:
+  '5':
+    answers_file: answers_5.txt
+    guesses_file: guesses_5.txt
+    answer_count: 500
+    guess_count: 25647
+    answers_sha256: 56ec5ac12cbc9beee3cec9315331b4a3790273c1839b75c89918b08c66be5a78
+    guesses_sha256: 2cccbf3c5830497060b87f92c79b81f446748e22d50ab9a56a294db8a1934a69

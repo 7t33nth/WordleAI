@@ -109,3 +109,60 @@ python scripts/prepare_multi_length_en.py
 `dwyl/english-words` is released under the Unlicense. The original license
 terms and attribution are retained in the manifest. The project's MIT license
 covers source code only; the word lists keep their upstream terms.
+
+## Russian five-letter research dictionary
+
+| Property | Value |
+| :--- | :--- |
+| Dataset ID | `ru_5` |
+| Version | `ru_5_2026_v1` |
+| Language | Russian (`ru`) |
+| Word length | 5 |
+| Answer dictionary | 500 words |
+| Guess dictionary | 25,647 words |
+| Answer source | `FrequencyWords` `ru_50k` (MIT) |
+| Guess source | `danakt/russian-words` `russian.txt` (MIT, windows-1251) |
+| Normalization | Unicode NFC, strip, lowercase, **ё → е** |
+| Word validation | `^[а-я]{5}$` after normalization; duplicates removed |
+| Alphabet | 32 letters, excludes `ё` |
+| Spelling policy | Variant B (`ё → е`) |
+
+Answers are the 500 most frequent five-letter words in `FrequencyWords` that
+also occur in the full Russian word list. Guesses are every five-letter word in
+`danakt/russian-words`. The answer dictionary is a subset of the guess
+dictionary; config loading verifies hashes, counts and this inclusion.
+
+The frequency source contains names, inflected forms and colloquial/profane
+words. The answer list is therefore **not** a hand-curated game answer list like
+the classic English 2,315-word list; it is a reproducible frequency-based
+research list. This is documented rather than hidden, and the UI must not
+present it as an official Wordle dictionary.
+
+Files:
+
+* `data/ru/ru_5_v1/answers_5.txt` — possible answers.
+* `data/ru/ru_5_v1/guesses_5.txt` — all words accepted as guesses.
+* `data/ru/ru_5_v1/manifest.yaml` — provenance, counts, SHA-256 hashes,
+  source hashes, encoding and spelling policy.
+
+### Reproduction
+
+```bash
+python scripts/prepare_russian.py
+```
+
+### Licensing status
+
+`FrequencyWords` and `danakt/russian-words` are both distributed under the MIT
+license. The original license terms and attribution are retained in the
+manifest. The project's MIT license covers source code only; the word lists
+keep their upstream terms.
+
+### ё/е policy
+
+Version `ru_5_2026_v1` uses variant B: `ё` is normalized to `е`. The conversion
+is applied identically to the answer dictionary, guess dictionary, user input,
+pattern matrix and training data through `configs/languages/ru.yaml`. The game
+alphabet therefore excludes `ё`; the language config declares the variant
+mapping so the policy is enforced by the shared normalization pipeline rather
+than by ad-hoc string replacement in game code.

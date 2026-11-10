@@ -1,0 +1,13 @@
+# Russian language policy for dataset version ru_5_2026_v1.
+#
+# Spelling policy variant B: ё is normalized to е.  The alphabet therefore
+# contains 32 letters and deliberately excludes ё.  The same policy is applied
+# to dictionaries, user input, the pattern matrix and training data.
+#
+# Normalization order: Unicode NFC -> lowercase -> letter variants -> NFC.
+language_id: ru
+alphabet: абвгдежзийклмнопрстуфхцчшщъыьэюя
+case_policy: lower
+tokenizer: grapheme
+letter_variants:
+  ё: е

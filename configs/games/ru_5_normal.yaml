@@ -1,0 +1,13 @@
+# Russian five-letter game, Normal Mode.
+# Dataset version ru_5_2026_v1 uses the documented ё -> е spelling policy.
+# All relative paths are resolved against the repository root.
+name: ru_5_normal
+language: configs/languages/ru.yaml
+word_length: 5
+max_attempts: 6
+mode: normal
+rule_set: classic_v1
+allow_repeat_guesses: false
+dictionary_version: ru_5_2026_v1
+manifest: data/ru/ru_5_v1/manifest.yaml
+answer_prior: null

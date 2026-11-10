@@ -1,0 +1,41 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,ability,1,2,won,tarlies ability,1102200 2222222,3 1,136.883 120.687
+bc_candidate_scorer,42,achieve,1,2,won,tarlies achieve,0100110 2222222,2 1,122.026 121.728
+bc_candidate_scorer,42,advance,1,3,won,tarlies academy advance,0100010 2111100 2222222,2 1 1,130.282 113.050 127.253
+bc_candidate_scorer,42,allowed,1,3,won,tarlies clanged allowed,0101020 0210022 2222222,4 1 1,120.402 109.736 107.203
+bc_candidate_scorer,42,approve,1,4,won,tarlies abadejo anymore approve,0110010 2000101 2000212 2222222,8 2 1 1,122.151 106.916 141.689 113.456
+bc_candidate_scorer,42,ashamed,1,3,won,tarlies accused ashamed,0100021 2000122 2222222,4 1 1,135.063 112.224 117.387
+bc_candidate_scorer,42,assault,1,2,won,tarlies assault,1101001 2222222,1 1,115.069 101.299
+bc_candidate_scorer,42,awfully,1,3,won,tarlies alcohol awfully,0101000 2100001 2222222,2 1 1,120.190 106.560 136.488
+bc_candidate_scorer,42,beating,1,2,won,tarlies beating,1100210 2222222,2 1,112.272 130.562
+bc_candidate_scorer,42,believe,1,2,won,tarlies believe,0001110 2222222,2 1,123.519 105.994
+bc_candidate_scorer,42,beloved,1,3,won,tarlies befilch beloved,0001020 2200100 2222222,4 1 1,118.614 114.171 114.763
+bc_candidate_scorer,42,between,1,2,won,tarlies between,1000020 2222222,1 1,127.013 109.355
+bc_candidate_scorer,42,bottles,1,2,won,tarlies bottles,1001022 2222222,2 1,141.134 112.314
+bc_candidate_scorer,42,buzzing,1,5,won,tarlies joining fucking humming buzzing,0000200 0000222 0200222 0200222 2222222,15 3 2 1 1,105.765 115.229 128.073 116.592 121.002
+bc_candidate_scorer,42,changed,1,2,won,tarlies changed,0100020 2222222,2 1,127.362 112.323
+bc_candidate_scorer,42,chasing,1,2,won,tarlies chasing,0100201 2222222,3 1,144.193 115.142
+bc_candidate_scorer,42,cheated,1,2,won,tarlies cheated,1100020 2222222,1 1,101.898 119.698
+bc_candidate_scorer,42,checked,1,3,won,tarlies wounded checked,0000020 0000022 2222222,4 1 1,124.353 118.556 119.681
+bc_candidate_scorer,42,chinese,1,2,won,tarlies chinese,0000111 2222222,3 1,117.825 127.119
+bc_candidate_scorer,42,cleared,1,2,won,tarlies cleared,0111020 2222222,2 1,102.851 129.033
+bc_candidate_scorer,42,complex,1,3,won,tarlies befilch complex,0001020 0100210 2222222,4 1 1,112.193 121.964 116.678
+bc_candidate_scorer,42,concert,1,3,won,tarlies centred concert,1010010 2121100 2222222,8 1 1,114.554 117.394 122.825
+bc_candidate_scorer,42,damaged,1,2,won,tarlies damaged,0200020 2222222,2 1,107.627 130.879
+bc_candidate_scorer,42,dealing,1,2,won,tarlies dealing,0102210 2222222,1 1,111.788 128.860
+bc_candidate_scorer,42,deserve,1,3,won,tarlies respond deserve,0010011 1220001 2222222,5 1 1,110.827 117.344 114.013
+bc_candidate_scorer,42,details,1,2,won,tarlies details,1101212 2222222,1 1,124.498 115.293
+bc_candidate_scorer,42,discuss,1,2,won,tarlies discuss,0000102 2222222,3 1,120.954 106.992
+bc_candidate_scorer,42,distant,1,2,won,tarlies distant,1100101 2222222,3 1,133.381 113.178
+bc_candidate_scorer,42,dragged,1,3,won,tarlies charged dragged,0110020 0021222 2222222,7 1 1,125.821 127.844 113.872
+bc_candidate_scorer,42,episode,1,3,won,tarlies chinese episode,0000111 0020112 2222222,3 1 1,125.318 114.874 116.765
+bc_candidate_scorer,42,explode,1,3,won,tarlies college explode,0002010 0102102 2222222,2 1 1,116.323 121.818 106.071
+bc_candidate_scorer,42,grandma,1,3,won,tarlies abadejo grandma,0110000 1021000 2222222,5 2 1,134.518 115.767 131.747
+bc_candidate_scorer,42,gravity,1,3,won,tarlies charity gravity,1110200 0021222 2222222,2 1 1,113.893 114.307 118.262
+bc_candidate_scorer,42,grounds,1,2,won,tarlies grounds,0010002 2222222,1 1,121.181 107.291
+bc_candidate_scorer,42,gunfire,1,2,won,tarlies gunfire,0010210 2222222,4 1,137.617 114.332
+bc_candidate_scorer,42,heading,1,2,won,tarlies heading,0100210 2222222,3 1,121.728 118.337
+bc_candidate_scorer,42,healthy,1,3,won,tarlies bathyal healthy,1102010 0111101 2222222,1 1 1,120.492 108.265 115.425
+bc_candidate_scorer,42,heavens,1,3,won,tarlies abadejo heavens,0100012 0020200 2222222,3 1 1,122.084 111.007 138.093
+bc_candidate_scorer,42,highway,1,3,won,tarlies angwich highway,0100100 1021101 2222222,3 1 1,122.548 121.055 114.578
+bc_candidate_scorer,42,holding,1,2,won,tarlies holding,0001200 2222222,3 1,117.900 122.183

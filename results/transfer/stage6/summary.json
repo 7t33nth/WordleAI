@@ -1,0 +1,255 @@
+{
+  "schema": "wordle-ai/transfer-v1",
+  "target_config": "en_7_normal",
+  "target_word_length": 7,
+  "source_checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\bc_multilength\\bc_model.pt",
+  "source_training_lengths": [
+    4,
+    6
+  ],
+  "target_length_seen_in_training": false,
+  "adapt_pool_episodes": 50,
+  "adapt_pool_samples": 116,
+  "adapt_test_answers": 40,
+  "adapt_test_split": "test",
+  "budgets": [
+    {
+      "budget": 0,
+      "label": "zero_shot",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\bc_multilength\\bc_model.pt",
+      "metrics": {
+        "label": "zero_shot",
+        "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\bc_multilength\\bc_model.pt",
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.825,
+        "mean_attempts_with_failure_penalty": 2.825,
+        "median_attempts_with_failure_penalty": 3.0,
+        "worst_attempts": 4,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 11,
+          "3": 25,
+          "4": 4,
+          "5": 0,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_p95_ms": 145.09639999305364,
+        "total_duration_s": 14.383359200000996
+      }
+    },
+    {
+      "budget": 5,
+      "label": "fewshot_5",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_05\\bc_model.pt",
+      "metrics": {
+        "label": "fewshot_5",
+        "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_05\\bc_model.pt",
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.525,
+        "mean_attempts_with_failure_penalty": 2.525,
+        "median_attempts_with_failure_penalty": 2.0,
+        "worst_attempts": 4,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 22,
+          "3": 15,
+          "4": 3,
+          "5": 0,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_p95_ms": 139.24350000161212,
+        "total_duration_s": 12.400737299991306
+      }
+    },
+    {
+      "budget": 10,
+      "label": "fewshot_10",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_10\\bc_model.pt",
+      "metrics": {
+        "label": "fewshot_10",
+        "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_10\\bc_model.pt",
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.55,
+        "mean_attempts_with_failure_penalty": 2.55,
+        "median_attempts_with_failure_penalty": 2.0,
+        "worst_attempts": 5,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 21,
+          "3": 17,
+          "4": 1,
+          "5": 1,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_p95_ms": 136.86334500016528,
+        "total_duration_s": 12.206477799991262
+      }
+    },
+    {
+      "budget": 25,
+      "label": "fewshot_25",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_25\\bc_model.pt",
+      "metrics": {
+        "label": "fewshot_25",
+        "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_25\\bc_model.pt",
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.675,
+        "mean_attempts_with_failure_penalty": 2.675,
+        "median_attempts_with_failure_penalty": 3.0,
+        "worst_attempts": 4,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 15,
+          "3": 23,
+          "4": 2,
+          "5": 0,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_p95_ms": 138.03544999682344,
+        "total_duration_s": 12.79318740000599
+      }
+    },
+    {
+      "budget": 50,
+      "label": "fewshot_50",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_50\\bc_model.pt",
+      "metrics": {
+        "label": "fewshot_50",
+        "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_50\\bc_model.pt",
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.625,
+        "mean_attempts_with_failure_penalty": 2.625,
+        "median_attempts_with_failure_penalty": 3.0,
+        "worst_attempts": 4,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 17,
+          "3": 21,
+          "4": 2,
+          "5": 0,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_p95_ms": 135.06197999231517,
+        "total_duration_s": 12.584900499990908
+      }
+    }
+  ],
+  "zero_shot": {
+    "label": "zero_shot",
+    "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\bc_multilength\\bc_model.pt",
+    "n_episodes": 40,
+    "wins": 40,
+    "losses": 0,
+    "win_rate": 1.0,
+    "mean_attempts_on_wins": 2.825,
+    "mean_attempts_with_failure_penalty": 2.825,
+    "median_attempts_with_failure_penalty": 3.0,
+    "worst_attempts": 4,
+    "attempt_distribution": {
+      "1": 0,
+      "2": 11,
+      "3": 25,
+      "4": 4,
+      "5": 0,
+      "6": 0,
+      "failed": 0
+    },
+    "latency_p95_ms": 145.09639999305364,
+    "total_duration_s": 14.383359200000996
+  },
+  "direct_control": {
+    "label": "direct_50",
+    "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\direct_50\\bc_model.pt",
+    "training_episodes": 50,
+    "metrics": {
+      "label": "direct_50",
+      "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\direct_50\\bc_model.pt",
+      "n_episodes": 40,
+      "wins": 2,
+      "losses": 38,
+      "win_rate": 0.05,
+      "mean_attempts_on_wins": 5.5,
+      "mean_attempts_with_failure_penalty": 6.925,
+      "median_attempts_with_failure_penalty": 7.0,
+      "worst_attempts": 6,
+      "attempt_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1,
+        "6": 39,
+        "failed": 38
+      },
+      "latency_p95_ms": 127.7564199976041,
+      "total_duration_s": 27.515760299997055
+    }
+  },
+  "fewshot_training": {
+    "epochs": 8,
+    "batch_size": 16,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "hidden_size": 128,
+    "embedding_size": 32,
+    "conv_channels": 64,
+    "relation_hidden_size": 32,
+    "dropout": 0.1,
+    "device": "cpu",
+    "amp": false,
+    "early_stopping_patience": 8,
+    "max_batches_per_epoch": 8,
+    "seed": 42
+  },
+  "b4_baseline": {
+    "source": "C:\\Users\\nikit\\Desktop\\WordleAI\\results\\baselines\\en_7_normal_test40\\metrics.json",
+    "metrics": {
+      "n_episodes": 40,
+      "wins": 40,
+      "losses": 0,
+      "win_rate": 1.0,
+      "mean_attempts_on_wins": 2.4,
+      "mean_attempts_with_failure_penalty": 2.4,
+      "median_attempts_with_failure_penalty": 2.0,
+      "worst_attempts": 3,
+      "attempt_distribution": {
+        "1": 0,
+        "2": 24,
+        "3": 16,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "failed": 0
+      },
+      "latency_median_ms": 4374.930750003841,
+      "latency_p95_ms": 4530.566849996831,
+      "throughput_episodes_per_s": 0.12412950322334108,
+      "total_duration_s": 322.2440995999932
+    },
+    "win_rate_ci95": [
+      0.9123783988027133,
+      0.9999999999999999
+    ]
+  }
+}

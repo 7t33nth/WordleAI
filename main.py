@@ -470,6 +470,7 @@ def command_bc_train(args: argparse.Namespace) -> int:
         validation_dataset=validation_dataset,
         training=training,
         table=table,
+        init_checkpoint=args.init_checkpoint,
         progress=progress,
     )
     _print(f"Saved BC checkpoint to {metrics['checkpoint']}")
@@ -864,6 +865,10 @@ def build_parser() -> argparse.ArgumentParser:
     bc_train.add_argument("--device", help="auto, cpu or cuda")
     bc_train.add_argument("--seed", type=int)
     bc_train.add_argument("--max-batches", type=int, help="limit batches per epoch")
+    bc_train.add_argument(
+        "--init-checkpoint",
+        help="initialize from an existing scorer checkpoint (few-shot adaptation)",
+    )
     bc_train.add_argument(
         "--padded-length",
         type=int,

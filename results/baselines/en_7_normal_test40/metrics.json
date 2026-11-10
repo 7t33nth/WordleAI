@@ -1,0 +1,95 @@
+{
+  "schema": "wordle-ai/report-v1",
+  "generated_at": "2026-11-10T16:21:10.004276+00:00",
+  "title": "Baseline report: en_7_normal",
+  "config": {
+    "name": "en_7_normal",
+    "fingerprint": "27f728740811ab6593c5eed6de26ae8547336dbae23c02de85304dcb839eced3",
+    "dataset_version": "multi_length_2026_v1",
+    "language_id": "en",
+    "word_length": 7,
+    "max_attempts": 6,
+    "mode": "normal"
+  },
+  "split": {
+    "name": "test",
+    "n_answers": 40,
+    "seeds": [
+      42
+    ]
+  },
+  "solvers": [
+    {
+      "solver": "b4_entropy_candidate_tiebreak",
+      "aggregate": {
+        "n_episodes": 40,
+        "wins": 40,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 2.4,
+        "mean_attempts_with_failure_penalty": 2.4,
+        "median_attempts_with_failure_penalty": 2.0,
+        "worst_attempts": 3,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 24,
+          "3": 16,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_median_ms": 4374.930750003841,
+        "latency_p95_ms": 4530.566849996831,
+        "throughput_episodes_per_s": 0.12412950322334108,
+        "total_duration_s": 322.2440995999932
+      },
+      "win_rate_ci95": [
+        0.9123783988027133,
+        0.9999999999999999
+      ],
+      "mean_attempts_penalty_ci95": [
+        2.25,
+        2.55
+      ],
+      "mean_attempts_penalty_estimate": 2.4,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 40,
+            "wins": 40,
+            "losses": 0,
+            "win_rate": 1.0,
+            "mean_attempts_on_wins": 2.4,
+            "mean_attempts_with_failure_penalty": 2.4,
+            "median_attempts_with_failure_penalty": 2.0,
+            "worst_attempts": 3,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 24,
+              "3": 16,
+              "4": 0,
+              "5": 0,
+              "6": 0,
+              "failed": 0
+            },
+            "latency_median_ms": 4374.930750003841,
+            "latency_p95_ms": 4530.566849996831,
+            "throughput_episodes_per_s": 0.12412950322334108,
+            "total_duration_s": 322.2440995999932
+          },
+          "duration_s": 322.2440995999932,
+          "generated_at": "2026-11-10T16:21:10.002276+00:00"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Mean attempts on wins excludes losses.",
+    "Failure-penalized attempts encode a loss as max_attempts + 1.",
+    "Latency covers decision time only, not game bookkeeping.",
+    "Win-rate intervals are 95% Wilson intervals.",
+    "Mean-attempt intervals are 95% bootstrap percentile intervals."
+  ]
+}

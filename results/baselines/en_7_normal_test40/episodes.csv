@@ -1,0 +1,41 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+b4_entropy_candidate_tiebreak,42,ability,1,2,won,tarlies ability,1102200 2222222,3 1,4611.922 4474.821
+b4_entropy_candidate_tiebreak,42,achieve,1,2,won,tarlies achieve,0100110 2222222,2 1,4506.640 4418.441
+b4_entropy_candidate_tiebreak,42,advance,1,3,won,tarlies academy advance,0100010 2111100 2222222,2 1 1,4479.997 4410.436 0.032
+b4_entropy_candidate_tiebreak,42,allowed,1,3,won,tarlies channel allowed,0101020 0010021 2222222,4 1 1,4459.711 4416.378 0.043
+b4_entropy_candidate_tiebreak,42,approve,1,3,won,tarlies anymore approve,0110010 2000212 2222222,8 1 1,4597.141 4541.767 0.019
+b4_entropy_candidate_tiebreak,42,ashamed,1,3,won,tarlies accused ashamed,0100021 2000122 2222222,4 1 1,4471.600 4461.535 0.019
+b4_entropy_candidate_tiebreak,42,assault,1,2,won,tarlies assault,1101001 2222222,1 1,4530.356 0.019
+b4_entropy_candidate_tiebreak,42,awfully,1,3,won,tarlies alcohol awfully,0101000 2100001 2222222,2 1 1,4383.685 4411.867 0.019
+b4_entropy_candidate_tiebreak,42,beating,1,3,won,tarlies anytime beating,1100210 1102201 2222222,2 1 1,4416.419 4368.408 0.022
+b4_entropy_candidate_tiebreak,42,believe,1,2,won,tarlies believe,0001110 2222222,2 1,4334.289 4330.195
+b4_entropy_candidate_tiebreak,42,beloved,1,2,won,tarlies beloved,0001020 2222222,4 1,4372.724 4402.989
+b4_entropy_candidate_tiebreak,42,between,1,2,won,tarlies between,1000020 2222222,1 1,4436.096 0.018
+b4_entropy_candidate_tiebreak,42,bottles,1,2,won,tarlies bottles,1001022 2222222,2 1,4530.749 4411.268
+b4_entropy_candidate_tiebreak,42,buzzing,1,3,won,tarlies kingdom buzzing,0000200 0111000 2222222,15 1 1,4496.612 4382.649 0.018
+b4_entropy_candidate_tiebreak,42,changed,1,2,won,tarlies changed,0100020 2222222,2 1,4447.773 4489.780
+b4_entropy_candidate_tiebreak,42,chasing,1,2,won,tarlies chasing,0100201 2222222,3 1,4473.287 4397.441
+b4_entropy_candidate_tiebreak,42,cheated,1,2,won,tarlies cheated,1100020 2222222,1 1,4464.595 0.021
+b4_entropy_candidate_tiebreak,42,checked,1,2,won,tarlies checked,0000020 2222222,4 1,4477.670 4413.428
+b4_entropy_candidate_tiebreak,42,chinese,1,2,won,tarlies chinese,0000111 2222222,3 1,4460.783 4449.681
+b4_entropy_candidate_tiebreak,42,cleared,1,2,won,tarlies cleared,0111020 2222222,2 1,4530.506 4391.916
+b4_entropy_candidate_tiebreak,42,complex,1,3,won,tarlies beloved complex,0001020 0011020 2222222,4 1 1,4454.997 4482.419 0.018
+b4_entropy_candidate_tiebreak,42,concert,1,3,won,tarlies century concert,1010010 2121020 2222222,8 1 1,4481.615 4344.472 0.019
+b4_entropy_candidate_tiebreak,42,damaged,1,2,won,tarlies damaged,0200020 2222222,2 1,4343.822 4295.811
+b4_entropy_candidate_tiebreak,42,dealing,1,2,won,tarlies dealing,0102210 2222222,1 1,4355.887 0.020
+b4_entropy_candidate_tiebreak,42,deserve,1,2,won,tarlies deserve,0010011 2222222,5 1,4353.172 4346.434
+b4_entropy_candidate_tiebreak,42,details,1,2,won,tarlies details,1101212 2222222,1 1,4359.237 0.019
+b4_entropy_candidate_tiebreak,42,discuss,1,2,won,tarlies discuss,0000102 2222222,3 1,4309.806 4395.420
+b4_entropy_candidate_tiebreak,42,distant,1,2,won,tarlies distant,1100101 2222222,3 1,4361.390 4369.252
+b4_entropy_candidate_tiebreak,42,dragged,1,3,won,tarlies charged dragged,0110020 0021222 2222222,7 1 1,4311.573 4323.794 0.022
+b4_entropy_candidate_tiebreak,42,episode,1,3,won,tarlies chinese episode,0000111 0020112 2222222,3 1 1,4374.045 4328.865 0.020
+b4_entropy_candidate_tiebreak,42,explode,1,3,won,tarlies college explode,0002010 0102102 2222222,2 1 1,4358.926 4299.319 0.020
+b4_entropy_candidate_tiebreak,42,grandma,1,2,won,tarlies grandma,0110000 2222222,5 1,4390.964 4380.895
+b4_entropy_candidate_tiebreak,42,gravity,1,3,won,tarlies charity gravity,1110200 0021222 2222222,2 1 1,4369.046 4318.922 0.018
+b4_entropy_candidate_tiebreak,42,grounds,1,2,won,tarlies grounds,0010002 2222222,1 1,4375.817 0.018
+b4_entropy_candidate_tiebreak,42,gunfire,1,3,won,tarlies receive gunfire,0010210 1000202 2222222,4 1 1,4348.711 4397.698 0.020
+b4_entropy_candidate_tiebreak,42,heading,1,2,won,tarlies heading,0100210 2222222,3 1,4390.446 4343.078
+b4_entropy_candidate_tiebreak,42,healthy,1,2,won,tarlies healthy,1102010 2222222,1 1,4439.762 0.018
+b4_entropy_candidate_tiebreak,42,heavens,1,2,won,tarlies heavens,0100012 2222222,3 1,4483.558 4531.087
+b4_entropy_candidate_tiebreak,42,highway,1,3,won,tarlies chicago highway,0100100 0110110 2222222,3 1 1,4405.695 4392.677 0.021
+b4_entropy_candidate_tiebreak,42,holding,1,3,won,tarlies blowing holding,0001200 0110222 2222222,3 1 1,4337.819 4389.396 0.026

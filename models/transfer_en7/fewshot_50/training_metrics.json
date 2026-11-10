@@ -1,0 +1,207 @@
+{
+  "schema": "wordle-ai/bc-training-v1",
+  "config_name": "en_7_normal",
+  "config_fingerprint": "27f728740811ab6593c5eed6de26ae8547336dbae23c02de85304dcb839eced3",
+  "observation_version": "wordle-ai/observation-v2",
+  "scorer_config": {
+    "observation_dim": 1851,
+    "relation_dim": 35,
+    "vocabulary_size": 27,
+    "word_length": 7,
+    "hidden_size": 128,
+    "embedding_size": 32,
+    "conv_channels": 64,
+    "relation_hidden_size": 32,
+    "dropout": 0.1,
+    "max_word_length": 7
+  },
+  "training": {
+    "epochs": 8,
+    "batch_size": 16,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "hidden_size": 128,
+    "embedding_size": 32,
+    "conv_channels": 64,
+    "relation_hidden_size": 32,
+    "dropout": 0.1,
+    "device": "cpu",
+    "amp": false,
+    "early_stopping_patience": 8,
+    "max_batches_per_epoch": 8,
+    "seed": 42
+  },
+  "best_epoch": 8,
+  "best_monitor_loss": 0.026577865062602634,
+  "dataset": {
+    "schema": "wordle-ai/bc-dataset-v1",
+    "observation_version": "wordle-ai/observation-v2",
+    "config_name": "en_7_normal",
+    "config_fingerprint": "27f728740811ab6593c5eed6de26ae8547336dbae23c02de85304dcb839eced3",
+    "dataset_version": "multi_length_2026_v1",
+    "language_id": "en",
+    "word_length": 7,
+    "padded_word_length": 7,
+    "max_attempts": 6,
+    "mode": "normal",
+    "rule_set": "classic_v1",
+    "n_guesses": 41999,
+    "n_answers": 700,
+    "observation_dim": 1851,
+    "relation_dim": 35,
+    "split_name": "train",
+    "seed": 42,
+    "expert_name": "b4_entropy_candidate_tiebreak",
+    "n_episodes": 50,
+    "n_samples": 116,
+    "created_at": "2026-11-10T16:32:38.238928+00:00",
+    "answers": [
+      "abandon",
+      "academy",
+      "account",
+      "actions",
+      "actress",
+      "address",
+      "admiral",
+      "affairs",
+      "against",
+      "alcohol",
+      "already",
+      "alright",
+      "america",
+      "amongst",
+      "ancient",
+      "angeles",
+      "another",
+      "answers",
+      "anthony",
+      "antonio",
+      "anxious",
+      "anybody",
+      "anymore",
+      "anytime",
+      "appears",
+      "arguing",
+      "arrange",
+      "arrival",
+      "arrived",
+      "artists",
+      "assumed",
+      "attacks",
+      "attempt",
+      "average",
+      "awesome",
+      "awkward",
+      "balance",
+      "barbara",
+      "barking",
+      "bastard",
+      "battery",
+      "because",
+      "becomes",
+      "bedroom",
+      "beeping",
+      "begging",
+      "belongs",
+      "beneath",
+      "benefit",
+      "besides"
+    ],
+    "subset_episodes": 50
+  },
+  "validation_dataset": null,
+  "device": "cpu",
+  "parameters": 299287,
+  "history": [
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 5.26899239934724,
+        "accuracy": 0.5,
+        "top5_accuracy": 0.6293103448275862,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.6939927204672632,
+        "accuracy": 0.8706896551724138,
+        "top5_accuracy": 0.9396551724137931,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.5474339394733824,
+        "accuracy": 0.853448275862069,
+        "top5_accuracy": 0.9655172413793104,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.2380592612356975,
+        "accuracy": 0.9655172413793104,
+        "top5_accuracy": 1.0,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.14250541658237062,
+        "accuracy": 0.9741379310344828,
+        "top5_accuracy": 0.9913793103448276,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.04447155548580762,
+        "accuracy": 1.0,
+        "top5_accuracy": 1.0,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.0799879664555192,
+        "accuracy": 0.9827586206896551,
+        "top5_accuracy": 1.0,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.026577865062602634,
+        "accuracy": 1.0,
+        "top5_accuracy": 1.0,
+        "invalid_action_rate": 0.0,
+        "n_samples": 116.0,
+        "n_batches": 8.0
+      }
+    }
+  ],
+  "checkpoint": "C:\\Users\\nikit\\Desktop\\WordleAI\\models\\transfer_en7\\fewshot_50\\bc_model.pt"
+}

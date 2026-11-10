@@ -1,0 +1,1581 @@
+{
+  "schema": "wordle-ai/results-v1",
+  "runs": [
+    {
+      "schema": "wordle-ai/benchmark-v1",
+      "solver_name": "bc_candidate_scorer",
+      "config_name": "en_7_normal",
+      "config_fingerprint": "27f728740811ab6593c5eed6de26ae8547336dbae23c02de85304dcb839eced3",
+      "dataset_version": "multi_length_2026_v1",
+      "language_id": "en",
+      "word_length": 7,
+      "max_attempts": 6,
+      "n_answers": 700,
+      "mode": "normal",
+      "split_name": "test",
+      "seed": 42,
+      "duration_s": 27.515760299997055,
+      "generated_at": "2026-11-10T16:38:43.137328+00:00",
+      "answers": [
+        "ability",
+        "achieve",
+        "advance",
+        "allowed",
+        "approve",
+        "ashamed",
+        "assault",
+        "awfully",
+        "beating",
+        "believe",
+        "beloved",
+        "between",
+        "bottles",
+        "buzzing",
+        "changed",
+        "chasing",
+        "cheated",
+        "checked",
+        "chinese",
+        "cleared",
+        "complex",
+        "concert",
+        "damaged",
+        "dealing",
+        "deserve",
+        "details",
+        "discuss",
+        "distant",
+        "dragged",
+        "episode",
+        "explode",
+        "grandma",
+        "gravity",
+        "grounds",
+        "gunfire",
+        "heading",
+        "healthy",
+        "heavens",
+        "highway",
+        "holding"
+      ],
+      "episodes": [
+        {
+          "answer": "ability",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "attaint",
+            "barging",
+            "banging",
+            "bagging",
+            "arabica"
+          ],
+          "patterns": [
+            "1102200",
+            "2100200",
+            "1100200",
+            "1100200",
+            "1100200",
+            "2001200"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.1355738999991445,
+            0.11180650000460446,
+            0.10278410000319127,
+            0.1111533000075724,
+            0.09988489998795558,
+            0.11123300000326708
+          ]
+        },
+        {
+          "answer": "achieve",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "abadejo",
+            "anymore",
+            "awesome",
+            "adenoma",
+            "anybody"
+          ],
+          "patterns": [
+            "0100110",
+            "2000200",
+            "2000002",
+            "2010002",
+            "2010000",
+            "2000000"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10740689998783637,
+            0.10970950000046287,
+            0.11861320000025444,
+            0.13338739999744575,
+            0.11851070000557229,
+            0.11870599999383558
+          ]
+        },
+        {
+          "answer": "advance",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "academy",
+            "anymore",
+            "adenoma",
+            "awesome",
+            "anybody"
+          ],
+          "patterns": [
+            "0100010",
+            "2111100",
+            "2100002",
+            "2211001",
+            "2000002",
+            "2100010"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.1148074000084307,
+            0.11051359999692068,
+            0.11885650000476744,
+            0.1233143999997992,
+            0.1167923999892082,
+            0.1336446000059368
+          ]
+        },
+        {
+          "answer": "allowed",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "aproned",
+            "accoyed",
+            "annoyed",
+            "acceded",
+            "ancones"
+          ],
+          "patterns": [
+            "0101020",
+            "2002022",
+            "2002022",
+            "2002022",
+            "2000022",
+            "2002020"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11421220000192989,
+            0.11401260001002811,
+            0.11114989999623504,
+            0.1147867999970913,
+            0.12054040000657551,
+            0.11947320000035688
+          ]
+        },
+        {
+          "answer": "approve",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "anymore",
+            "aggrege",
+            "aggrade",
+            "awesome",
+            "average"
+          ],
+          "patterns": [
+            "0110010",
+            "2000212",
+            "2002002",
+            "2002002",
+            "2000202",
+            "2102002"
+          ],
+          "candidates_after": [
+            8,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11160829999425914,
+            0.1204621000069892,
+            0.11816810000163969,
+            0.1170373000059044,
+            0.10726279999653343,
+            0.10368629998993129
+          ]
+        },
+        {
+          "answer": "ashamed",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "accuses",
+            "assumed",
+            "astoned",
+            "acceded",
+            "accedes"
+          ],
+          "patterns": [
+            "0100021",
+            "2000120",
+            "2200222",
+            "2200022",
+            "2000022",
+            "2000121"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.102963199999067,
+            0.10031030001118779,
+            0.12652549998892937,
+            0.10477070001070388,
+            0.13118569999642204,
+            0.11893300000519957
+          ]
+        },
+        {
+          "answer": "assault",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "accosts",
+            "account",
+            "appoint",
+            "accompt",
+            "antapex"
+          ],
+          "patterns": [
+            "1101001",
+            "2000111",
+            "2000202",
+            "2000002",
+            "2000002",
+            "2012000"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11843260000750888,
+            0.11765109999396373,
+            0.11232299999392126,
+            0.11789979999593925,
+            0.12294159999873955,
+            0.11963419998937752
+          ]
+        },
+        {
+          "answer": "awfully",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "alcohol",
+            "aproned",
+            "alcosol",
+            "aphodal",
+            "apposed"
+          ],
+          "patterns": [
+            "0101000",
+            "2100001",
+            "2000000",
+            "2100001",
+            "2000001",
+            "2000000"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11910440000065137,
+            0.12430910000693984,
+            0.11521709999942686,
+            0.10999130000709556,
+            0.11787750000075903,
+            0.12543729999742936
+          ]
+        },
+        {
+          "answer": "beating",
+          "solved": true,
+          "attempts": 6,
+          "status": "won",
+          "guesses": [
+            "tarlies",
+            "anytime",
+            "beading",
+            "begging",
+            "beaning",
+            "beating"
+          ],
+          "patterns": [
+            "1100210",
+            "1102201",
+            "2220222",
+            "2200222",
+            "2220222",
+            "2222222"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11269990001164842,
+            0.10717780000413768,
+            0.11309780000010505,
+            0.12154989999544341,
+            0.12161319999722764,
+            0.10053409999818541
+          ]
+        },
+        {
+          "answer": "believe",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "bedunce",
+            "belongs",
+            "beduins",
+            "bedding",
+            "benzins"
+          ],
+          "patterns": [
+            "0001110",
+            "2200002",
+            "2220000",
+            "2200100",
+            "2200100",
+            "2200100"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11233090001042001,
+            0.10911289999785367,
+            0.11544829999911599,
+            0.11696669999219012,
+            0.1187019000062719,
+            0.11926600000879262
+          ]
+        },
+        {
+          "answer": "beloved",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomed",
+            "bellhop",
+            "bedlids",
+            "bellied",
+            "benzine"
+          ],
+          "patterns": [
+            "0001020",
+            "2202022",
+            "2220010",
+            "2211000",
+            "2220022",
+            "2200001"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.1275574999890523,
+            0.10928669999702834,
+            0.11156299999856856,
+            0.1137425000051735,
+            0.11672450001060497,
+            0.12190949999785516
+          ]
+        },
+        {
+          "answer": "between",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomes",
+            "bennies",
+            "behests",
+            "betties",
+            "beeches"
+          ],
+          "patterns": [
+            "1000020",
+            "2200020",
+            "2210020",
+            "2201010",
+            "2220020",
+            "2210020"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11407779999717604,
+            0.12060070000006817,
+            0.11457190000510309,
+            0.1207935999991605,
+            0.11718180000025313,
+            0.10814799999934621
+          ]
+        },
+        {
+          "answer": "bottles",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomes",
+            "answers",
+            "aphodus",
+            "ausones",
+            "aphides"
+          ],
+          "patterns": [
+            "1001022",
+            "2001022",
+            "0000102",
+            "0001002",
+            "0001022",
+            "0000022"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11320989999512676,
+            0.09652189999178518,
+            0.10370680000050925,
+            0.12261809999472462,
+            0.12195950000023004,
+            0.10750660000485368
+          ]
+        },
+        {
+          "answer": "buzzing",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "beauing",
+            "begging",
+            "beaning",
+            "barging",
+            "beading"
+          ],
+          "patterns": [
+            "0000200",
+            "2001222",
+            "2000222",
+            "2000222",
+            "2000222",
+            "2000222"
+          ],
+          "candidates_after": [
+            15,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.13916140000219457,
+            0.11083809999399818,
+            0.11880370001017582,
+            0.11619539999810513,
+            0.11590180000348482,
+            0.12381870001263451
+          ]
+        },
+        {
+          "answer": "changed",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "adelges",
+            "angeles",
+            "agreges",
+            "bellies",
+            "andries"
+          ],
+          "patterns": [
+            "0100020",
+            "1100220",
+            "1110020",
+            "1000220",
+            "0000020",
+            "1110020"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.1196224000013899,
+            0.12096269999165088,
+            0.12831549999827985,
+            0.11448549998749513,
+            0.11340679999557324,
+            0.11457989999325946
+          ]
+        },
+        {
+          "answer": "chasing",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "agogics",
+            "bagging",
+            "avidins",
+            "avowing",
+            "against"
+          ],
+          "patterns": [
+            "0100201",
+            "1100211",
+            "0100222",
+            "1000221",
+            "1000222",
+            "0121110"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11275829999067355,
+            0.12006590000237338,
+            0.11926049999601673,
+            0.11716370000794996,
+            0.12636429999838583,
+            0.11478560000250582
+          ]
+        },
+        {
+          "answer": "cheated",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "itchier",
+            "another",
+            "attrist",
+            "angrier",
+            "prythee"
+          ],
+          "patterns": [
+            "1100020",
+            "0111020",
+            "1001120",
+            "1100000",
+            "1000020",
+            "0001121"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11321009999664966,
+            0.1068163000018103,
+            0.11303910000424366,
+            0.10345920000690967,
+            0.11224870001024101,
+            0.10463549999985844
+          ]
+        },
+        {
+          "answer": "checked",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomed",
+            "peeries",
+            "assumed",
+            "beeches",
+            "aperies"
+          ],
+          "patterns": [
+            "0000020",
+            "0110022",
+            "0020020",
+            "0000022",
+            "0022120",
+            "0020020"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11545499999192543,
+            0.1075181999913184,
+            0.11615170000004582,
+            0.09757720000925474,
+            0.11256500000308733,
+            0.11400820000562817
+          ]
+        },
+        {
+          "answer": "chinese",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "behoves",
+            "mestees",
+            "answers",
+            "ageisms",
+            "anemias"
+          ],
+          "patterns": [
+            "0000111",
+            "0110011",
+            "0110200",
+            "0110200",
+            "0011100",
+            "0110101"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10072899999795482,
+            0.11913449999701697,
+            0.09700700000394136,
+            0.10592809999070596,
+            0.10756489999766927,
+            0.1237976999982493
+          ]
+        },
+        {
+          "answer": "cleared",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "arilled",
+            "aproned",
+            "altered",
+            "aldehol",
+            "bellied"
+          ],
+          "patterns": [
+            "0111020",
+            "1101022",
+            "1010022",
+            "1201222",
+            "1211000",
+            "0110022"
+          ],
+          "candidates_after": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10237490000145044,
+            0.11472900000808295,
+            0.10148179999669082,
+            0.10939699999289587,
+            0.10587020000093617,
+            0.11761349999869708
+          ]
+        },
+        {
+          "answer": "complex",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomed",
+            "becomes",
+            "ausones",
+            "bennies",
+            "benches"
+          ],
+          "patterns": [
+            "0001020",
+            "0011120",
+            "0011120",
+            "0001020",
+            "0000020",
+            "0001020"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10186399999656714,
+            0.119393900007708,
+            0.1103026999917347,
+            0.12769429999752901,
+            0.1108788999990793,
+            0.103213099995628
+          ]
+        },
+        {
+          "answer": "concert",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "pewtery",
+            "anthony",
+            "anemony",
+            "anymore",
+            "another"
+          ],
+          "patterns": [
+            "1010010",
+            "0001220",
+            "0110100",
+            "0110100",
+            "0100121",
+            "0111011"
+          ],
+          "candidates_after": [
+            8,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11475819999759551,
+            0.12223579999408685,
+            0.1205144000123255,
+            0.11786959999881219,
+            0.11996809999982361,
+            0.11164990000543185
+          ]
+        },
+        {
+          "answer": "damaged",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "adelges",
+            "angeles",
+            "bareges",
+            "basaree",
+            "barling"
+          ],
+          "patterns": [
+            "0200020",
+            "1100220",
+            "1010020",
+            "0200220",
+            "0202020",
+            "0200001"
+          ],
+          "candidates_after": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10740770000847988,
+            0.11152520000177901,
+            0.11228410000330769,
+            0.0994527000002563,
+            0.1153619999968214,
+            0.11923250000108965
+          ]
+        },
+        {
+          "answer": "dealing",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "beauing",
+            "gigging",
+            "pigging",
+            "bagging",
+            "bigging"
+          ],
+          "patterns": [
+            "0102210",
+            "0220222",
+            "0000222",
+            "0000222",
+            "0100222",
+            "0000222"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11927480000304058,
+            0.1237816000066232,
+            0.09756850000121631,
+            0.11143959999026265,
+            0.09942860000592191,
+            0.11153119998925831
+          ]
+        },
+        {
+          "answer": "deserve",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "addrest",
+            "answers",
+            "adenous",
+            "appears",
+            "aphodus"
+          ],
+          "patterns": [
+            "0010011",
+            "0101110",
+            "0020110",
+            "0110001",
+            "0002011",
+            "0000101"
+          ],
+          "candidates_after": [
+            5,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.09075780000421219,
+            0.1195819999993546,
+            0.13333450000209268,
+            0.10690810000232887,
+            0.13727410000865348,
+            0.11120909999590367
+          ]
+        },
+        {
+          "answer": "details",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "avidins",
+            "ageings",
+            "apexing",
+            "astacus",
+            "actings"
+          ],
+          "patterns": [
+            "1101212",
+            "1001202",
+            "1011002",
+            "1010200",
+            "0022002",
+            "1021002"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10495870000158902,
+            0.11064850000548176,
+            0.12563690000388306,
+            0.11593700000958052,
+            0.1197258000029251,
+            0.1265729000006104
+          ]
+        },
+        {
+          "answer": "discuss",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "apsides",
+            "answers",
+            "aphodus",
+            "balkans",
+            "acrodus"
+          ],
+          "patterns": [
+            "0000102",
+            "0021102",
+            "0020002",
+            "0000112",
+            "0000002",
+            "0100112"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.13183569999819156,
+            0.11340159999963362,
+            0.11748349999834318,
+            0.10774980000860523,
+            0.11643149999144953,
+            0.10356370000226889
+          ]
+        },
+        {
+          "answer": "distant",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "actions",
+            "axstone",
+            "appoint",
+            "bastant",
+            "actings"
+          ],
+          "patterns": [
+            "1100101",
+            "1011021",
+            "1022020",
+            "1000122",
+            "0022222",
+            "1011101"
+          ],
+          "candidates_after": [
+            3,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "decision_latencies_s": [
+            0.11803100000543054,
+            0.11733929999172688,
+            0.1181017999915639,
+            0.1134957000031136,
+            0.12493269999686163,
+            0.1114271000114968
+          ]
+        },
+        {
+          "answer": "dragged",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "earlier",
+            "aggrege",
+            "arrased",
+            "ardrigh",
+            "attaste"
+          ],
+          "patterns": [
+            "0110020",
+            "0110020",
+            "1111100",
+            "1200022",
+            "1210010",
+            "1000001"
+          ],
+          "candidates_after": [
+            7,
+            4,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11657589999958873,
+            0.10968480000155978,
+            0.11704310000641271,
+            0.12355869999737479,
+            0.12167999999655876,
+            0.11965219999547116
+          ]
+        },
+        {
+          "answer": "episode",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "behoves",
+            "axstone",
+            "besnows",
+            "ancient",
+            "anonyme"
+          ],
+          "patterns": [
+            "0000111",
+            "0101011",
+            "0010202",
+            "0110200",
+            "0001100",
+            "0010002"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.12258809999912046,
+            0.11126330000115559,
+            0.10207299998728558,
+            0.10534860000188928,
+            0.12476049999531824,
+            0.10633840000082273
+          ]
+        },
+        {
+          "answer": "explode",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "becomed",
+            "zephyry",
+            "anymore",
+            "adeemed",
+            "anybody"
+          ],
+          "patterns": [
+            "0002010",
+            "0101011",
+            "0120000",
+            "0000202",
+            "0111000",
+            "0000220"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.1276918000075966,
+            0.11979960001190193,
+            0.12764659999811556,
+            0.11603350000223145,
+            0.11228390000178479,
+            0.11470710000139661
+          ]
+        },
+        {
+          "answer": "grandma",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "tarlies",
+            "abadejo",
+            "abandon",
+            "abaddon",
+            "grandma"
+          ],
+          "patterns": [
+            "0110000",
+            "1021000",
+            "1022200",
+            "1020201",
+            "2222222"
+          ],
+          "candidates_after": [
+            5,
+            2,
+            2,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10172369999054354,
+            0.10928720000083558,
+            0.10510939999949187,
+            0.11900099999911617,
+            0.10590770000999328
+          ]
+        },
+        {
+          "answer": "gravity",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "arraign",
+            "agarita",
+            "attrite",
+            "arrange",
+            "attaint"
+          ],
+          "patterns": [
+            "1110200",
+            "1200210",
+            "0121220",
+            "1001220",
+            "1200010",
+            "1100200"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.13849929999560118,
+            0.10751629999140278,
+            0.10857329999271315,
+            0.11311019999266136,
+            0.11469909999868833,
+            0.11792409999179654
+          ]
+        },
+        {
+          "answer": "grounds",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "addends",
+            "answers",
+            "aphodus",
+            "aproned",
+            "aphides"
+          ],
+          "patterns": [
+            "0010002",
+            "0000222",
+            "0100012",
+            "0001112",
+            "0011201",
+            "0000102"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.12239079999562819,
+            0.11826580000342801,
+            0.11958249998860992,
+            0.11717299999145325,
+            0.116796099988278,
+            0.10359199999948032
+          ]
+        },
+        {
+          "answer": "gunfire",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "berline",
+            "gearing",
+            "avenine",
+            "astrict",
+            "peering"
+          ],
+          "patterns": [
+            "0010210",
+            "0010212",
+            "2101210",
+            "0001202",
+            "0001200",
+            "0101211"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.11477549999835901,
+            0.09931910000159405,
+            0.115571500005899,
+            0.10207850000006147,
+            0.11989799998991657,
+            0.10884240000450518
+          ]
+        },
+        {
+          "answer": "heading",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "gearing",
+            "pigging",
+            "zinging",
+            "gigging",
+            "pegging"
+          ],
+          "patterns": [
+            "0100210",
+            "0220222",
+            "0000222",
+            "0000222",
+            "0000222",
+            "0200222"
+          ],
+          "candidates_after": [
+            3,
+            2,
+            2,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.13563659999636002,
+            0.11240289999113884,
+            0.10483340000791941,
+            0.12300300000060815,
+            0.11945519999426324,
+            0.11894509999547154
+          ]
+        },
+        {
+          "answer": "healthy",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "attrist",
+            "agoroth",
+            "antings",
+            "anteact",
+            "angwich"
+          ],
+          "patterns": [
+            "1102010",
+            "1100000",
+            "1000011",
+            "1010000",
+            "1011000",
+            "1000001"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.12322459999995772,
+            0.11968649999471381,
+            0.11951109999790788,
+            0.10969979999936186,
+            0.10588920000009239,
+            0.11564170000201557
+          ]
+        },
+        {
+          "answer": "heavens",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "address",
+            "answers",
+            "angeles",
+            "adenous",
+            "adpress"
+          ],
+          "patterns": [
+            "0100012",
+            "1000202",
+            "1100202",
+            "1101012",
+            "1011002",
+            "1000202"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.09793579998950008,
+            0.11574320000363514,
+            0.1030390000087209,
+            0.11890230000426527,
+            0.10041919999639504,
+            0.11971299999277107
+          ]
+        },
+        {
+          "answer": "highway",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "abandum",
+            "anonang",
+            "annonce",
+            "allonym",
+            "anionic"
+          ],
+          "patterns": [
+            "0100100",
+            "1000000",
+            "1000001",
+            "1000000",
+            "1000010",
+            "1010000"
+          ],
+          "candidates_after": [
+            3,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.10295470000710338,
+            0.10855429999355692,
+            0.10486849999870174,
+            0.10760540000046603,
+            0.16526179999345914,
+            0.1263567999994848
+          ]
+        },
+        {
+          "answer": "holding",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "tarlies",
+            "balking",
+            "begging",
+            "anobing",
+            "banging",
+            "bonging"
+          ],
+          "patterns": [
+            "0001200",
+            "0020222",
+            "0000222",
+            "0010222",
+            "0000222",
+            "0200222"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.12256940000224859,
+            0.12667810000129975,
+            0.11437450000084937,
+            0.11583589999645483,
+            0.10031249999883585,
+            0.11504140000033658
+          ]
+        }
+      ]
+    }
+  ]
+}

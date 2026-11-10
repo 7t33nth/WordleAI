@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -59,6 +61,18 @@ def test_dataset_rejects_a_different_configuration(bc_dataset, real_config, tmp_
         ExpertDataset.load(path, real_config)
 
 
+def test_dataset_subset_episodes_keeps_nested_prefix(bc_dataset):
+    subset = bc_dataset.subset_episodes(1)
+    stop = int(bc_dataset.episode_offsets[1])
+    assert subset.n_episodes == 1
+    assert subset.n_samples == stop
+    assert np.array_equal(subset.observations, bc_dataset.observations[:stop])
+    assert np.array_equal(subset.action_indices, bc_dataset.action_indices[:stop])
+    assert subset.metadata["subset_episodes"] == 1
+    with pytest.raises(ValueError):
+        bc_dataset.subset_episodes(bc_dataset.n_episodes + 1)
+
+
 @pytest.mark.ml
 def test_bc_training_smoke(bc_dataset, small_config, small_matrix, tmp_path):
     pytest.importorskip("torch")
@@ -105,3 +119,17 @@ def test_bc_training_smoke(bc_dataset, small_config, small_matrix, tmp_path):
     guess = solver.select_guess(state)
     assert guess in state.legal_guesses
     assert solver.model.parameter_count() > 0
+
+    # Few-shot adaptation initializes from the existing scorer instead of
+    # starting from random weights.
+    adapted = train_bc(
+        small_config,
+        bc_dataset,
+        tmp_path / "bc_fewshot",
+        training=training,
+        table=table,
+        init_checkpoint=checkpoint,
+    )
+    adapted_checkpoint = tmp_path / "bc_fewshot" / "bc_model.pt"
+    assert Path(adapted["checkpoint"]) == adapted_checkpoint
+    assert adapted_checkpoint.exists()

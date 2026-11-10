@@ -108,6 +108,34 @@ class ExpertDataset:
         if self.metadata.get("observation_version") != table.observation_version:
             raise ValueError("BC dataset uses a different observation version")
 
+    def subset_episodes(self, n_episodes: int) -> ExpertDataset:
+        """Return the first ``n_episodes`` episodes of this dataset.
+
+        Episode order follows the answer order recorded during generation, so
+        nested budgets (5, 10, 25, ...) share exactly the same demonstrations.
+        """
+        if n_episodes < 1:
+            raise ValueError("n_episodes must be positive")
+        if n_episodes > self.n_episodes:
+            raise ValueError(
+                f"Requested {n_episodes} episodes, but the dataset has {self.n_episodes}"
+            )
+        stop = int(self.episode_offsets[n_episodes])
+        metadata = dict(self.metadata)
+        metadata["n_episodes"] = n_episodes
+        metadata["n_samples"] = stop
+        metadata["answers"] = list(metadata.get("answers", []))[:n_episodes]
+        metadata["subset_episodes"] = n_episodes
+        return ExpertDataset(
+            observations=self.observations[:stop].copy(),
+            action_indices=self.action_indices[:stop].copy(),
+            legal_masks_packed=self.legal_masks_packed[:stop].copy(),
+            candidate_masks_packed=self.candidate_masks_packed[:stop].copy(),
+            answer_indices=self.answer_indices[:stop].copy(),
+            episode_offsets=self.episode_offsets[: n_episodes + 1].copy(),
+            metadata=metadata,
+        )
+
     def save(self, path: str | Path) -> Path:
         destination = Path(path)
         if destination.suffix != ".npz":
@@ -717,9 +745,16 @@ def train_bc(
     validation_dataset: ExpertDataset | None = None,
     training: BCTrainingConfig | None = None,
     table: FeatureTable | None = None,
+    init_checkpoint: str | Path | None = None,
     progress: Callable[[int, int, dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
-    """Train the candidate-conditioned scorer by imitation."""
+    """Train the candidate-conditioned scorer by imitation.
+
+    ``init_checkpoint`` loads an existing scorer (for example the multi-length
+    model from stage 5) before the first gradient update.  This is the few-shot
+    adaptation path: the architecture and vocabulary must match exactly, and
+    only the target-configuration demonstrations drive the updates.
+    """
     import torch
 
     from environment.action_scoring import (
@@ -756,6 +791,17 @@ def train_bc(
         dropout=training.dropout,
     )
     model = CandidateScorer(scorer_config).to(device)
+    if init_checkpoint is not None:
+        from environment.action_scoring import load_scorer
+
+        source_model, source_config, _source_metadata = load_scorer(
+            init_checkpoint, map_location=device
+        )
+        if source_config != scorer_config:
+            raise ValueError(
+                "Initial checkpoint architecture does not match the target configuration"
+            )
+        model.load_state_dict(source_model.state_dict())
     optimizer = torch.optim.AdamW(
         model.parameters(),
         lr=training.learning_rate,

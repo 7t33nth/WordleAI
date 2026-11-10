@@ -1,0 +1,41 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,ability,1,3,won,toriest panting ability,1001000 0101200 2222222,9 2 1,122.717 144.211 130.722
+bc_candidate_scorer,42,achieve,1,2,won,toriest achieve,0002200 2222222,2 1,122.462 128.670
+bc_candidate_scorer,42,advance,1,3,won,toriest gambled advance,0000100 0100011 2222222,18 1 1,110.752 151.413 126.513
+bc_candidate_scorer,42,allowed,1,3,won,toriest endymal allowed,0100100 1010011 2222222,8 1 1,116.858 122.095 129.873
+bc_candidate_scorer,42,approve,1,4,won,toriest dropped aproned approve,0110100 0111110 2211010 2222222,14 1 1 1,110.240 156.654 116.354 127.711
+bc_candidate_scorer,42,ashamed,1,3,won,toriest chengal ashamed,0000110 0110010 2222222,16 1 1,125.079 115.755 124.179
+bc_candidate_scorer,42,assault,1,3,won,toriest catclaw assault,0000012 0110110 2222222,1 1 1,131.404 109.006 139.102
+bc_candidate_scorer,42,awfully,1,3,won,toriest halfway awfully,0000000 0111102 2222222,3 1 1,134.117 119.699 124.417
+bc_candidate_scorer,42,beating,1,2,won,toriest beating,1001100 2222222,7 1,107.870 137.839
+bc_candidate_scorer,42,believe,1,3,won,toriest achieve believe,0002200 0002222 2222222,2 1 1,126.355 121.572 123.007
+bc_candidate_scorer,42,beloved,1,3,won,toriest endymal beloved,0100100 1010001 2222222,8 2 1,111.752 143.853 132.523
+bc_candidate_scorer,42,between,1,2,won,toriest between,1000200 2222222,1 1,116.116 124.342
+bc_candidate_scorer,42,bottles,1,2,won,toriest bottles,1200111 2222222,1 1,129.707 108.391
+bc_candidate_scorer,42,buzzing,1,4,won,toriest dancing jumping buzzing,0001000 0000222 0200222 2222222,31 6 1 1,135.516 111.973 132.201 124.641
+bc_candidate_scorer,42,changed,1,3,won,toriest gambled changed,0000100 1100022 2222222,18 2 1,129.143 106.190 143.439
+bc_candidate_scorer,42,chasing,1,2,won,toriest chasing,0001010 2222222,16 1,126.037 111.856
+bc_candidate_scorer,42,cheated,1,3,won,toriest gambled cheated,1000100 0100022 2222222,5 1 1,136.151 115.111 142.040
+bc_candidate_scorer,42,checked,1,3,won,toriest gambled checked,0000100 0000022 2222222,18 1 1,136.143 117.457 122.266
+bc_candidate_scorer,42,chinese,1,2,won,toriest chinese,0001220 2222222,2 1,128.125 144.427
+bc_candidate_scorer,42,cleared,1,3,won,toriest dragged cleared,0010100 0110022 2222222,22 1 1,128.915 119.934 135.646
+bc_candidate_scorer,42,complex,1,3,won,toriest bouchal complex,0200100 0201001 2222222,4 1 1,139.624 114.879 132.326
+bc_candidate_scorer,42,concert,1,3,won,toriest concrew concert,0210202 2222110 2222222,1 1 1,120.063 128.765 132.344
+bc_candidate_scorer,42,damaged,1,3,won,toriest gambled damaged,0000100 1220022 2222222,18 1 1,119.922 140.851 113.977
+bc_candidate_scorer,42,dealing,1,2,won,toriest dealing,0001100 2222222,22 1,124.204 127.425
+bc_candidate_scorer,42,deserve,1,3,won,toriest charges deserve,0010110 0001011 2222222,11 1 1,128.013 124.903 129.751
+bc_candidate_scorer,42,details,1,3,won,toriest bitches details,1001110 0120012 2222222,12 1 1,125.387 110.089 144.685
+bc_candidate_scorer,42,discuss,1,2,won,toriest discuss,0001020 2222222,2 1,143.981 122.445
+bc_candidate_scorer,42,distant,1,2,won,toriest distant,1001012 2222222,2 1,131.434 115.950
+bc_candidate_scorer,42,dragged,1,2,won,toriest dragged,0010100 2222222,22 1,162.420 130.785
+bc_candidate_scorer,42,episode,1,3,won,toriest aceship episode,0101110 0012011 2222222,2 1 1,117.790 122.590 131.918
+bc_candidate_scorer,42,explode,1,4,won,toriest endymal galoped explode,0100100 2010001 0011111 2222222,8 1 1 1,109.745 151.893 124.124 119.065
+bc_candidate_scorer,42,grandma,1,3,won,toriest grandpa grandma,0010000 2222202 2222222,5 1 1,126.332 111.556 142.319
+bc_candidate_scorer,42,gravity,1,3,won,toriest charity gravity,1011000 0021222 2222222,5 1 1,114.989 129.375 126.454
+bc_candidate_scorer,42,grounds,1,2,won,toriest grounds,0110010 2222222,1 1,119.610 134.441
+bc_candidate_scorer,42,gunfire,1,3,won,toriest reading gunfire,0011100 1100211 2222222,16 1 1,112.309 138.484 127.471
+bc_candidate_scorer,42,heading,1,3,won,toriest dealing heading,0001100 1220222 2222222,22 1 1,124.739 125.584 111.550
+bc_candidate_scorer,42,healthy,1,4,won,toriest gambled exactly healthy,1000100 0100110 1020212 2222222,5 2 1 1,134.005 138.512 123.464 128.653
+bc_candidate_scorer,42,heavens,1,3,won,toriest appeach heavens,0000210 1001001 2222222,4 1 1,106.526 145.713 124.603
+bc_candidate_scorer,42,highway,1,3,won,toriest dancing highway,0001000 0100101 2222222,31 1 1,126.161 128.364 113.122
+bc_candidate_scorer,42,holding,1,3,won,toriest cogging holding,0201000 0200222 2222222,7 5 1,157.589 132.085 123.972

@@ -41,32 +41,57 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from wordle.game import GameStateView
 
 OBSERVATION_VERSION = "wordle-ai/observation-v1"
+PADDED_OBSERVATION_VERSION = "wordle-ai/observation-v2"
 MODE_ORDER = ("normal", "hard", "strict_candidate")
 SCALAR_FEATURES = 2 + 2 + len(MODE_ORDER)
+LENGTH_SCALAR_FEATURES = 2
 RELATION_BASE_FEATURES = 9
 
 
 @dataclass(frozen=True)
 class ObservationSpec:
-    """Metadata needed to reproduce and validate an observation vector."""
+    """Metadata needed to reproduce and validate an observation vector.
+
+    ``padded_word_length`` allows one model to consume configurations with
+    different word lengths.  The original fixed-length layout is unchanged when
+    padding is not requested (``padded_word_length`` equals ``word_length`` and
+    ``length_features`` is zero).
+    """
 
     word_length: int
     alphabet: tuple[str, ...]
     max_attempts: int
     mode: str
+    padded_word_length: int | None = None
+    length_features: int = 0
+
+    def __post_init__(self) -> None:
+        if self.padded_length < self.word_length:
+            raise ValueError("padded_word_length must be at least word_length")
+        if self.length_features not in (0, LENGTH_SCALAR_FEATURES):
+            raise ValueError(f"length_features must be 0 or {LENGTH_SCALAR_FEATURES}")
 
     @property
     def alphabet_size(self) -> int:
         return len(self.alphabet)
 
     @property
+    def padded_length(self) -> int:
+        return self.padded_word_length or self.word_length
+
+    @property
+    def version(self) -> str:
+        return PADDED_OBSERVATION_VERSION if self.length_features else OBSERVATION_VERSION
+
+    @property
     def dimension(self) -> int:
-        length = self.word_length
+        length = self.padded_length
         alphabet = self.alphabet_size
+        scalars = SCALAR_FEATURES + self.length_features
         constraints = 2 * length * alphabet + 2 * alphabet
         candidate = alphabet + length * alphabet
         history = self.max_attempts * length * (alphabet + 3)
-        return SCALAR_FEATURES + constraints + candidate + history
+        return scalars + constraints + candidate + history
 
     @property
     def relation_dimension(self) -> int:
@@ -75,8 +100,10 @@ class ObservationSpec:
 
     def to_dict(self) -> dict:
         return {
-            "version": OBSERVATION_VERSION,
+            "version": self.version,
             "word_length": self.word_length,
+            "padded_word_length": self.padded_length,
+            "length_features": self.length_features,
             "alphabet": list(self.alphabet),
             "max_attempts": self.max_attempts,
             "mode": self.mode,
@@ -105,9 +132,24 @@ class FeatureTable:
     training loop can share exactly the same encoding.
     """
 
-    def __init__(self, config: GameConfig) -> None:
+    def __init__(
+        self,
+        config: GameConfig,
+        *,
+        padded_length: int | None = None,
+        length_features: int | None = None,
+    ) -> None:
         self.config = config
         self.word_length = config.word_length
+        self.padded_length = max(
+            self.word_length,
+            int(padded_length) if padded_length is not None else self.word_length,
+        )
+        if length_features is None:
+            length_features = (
+                0 if self.padded_length == self.word_length else LENGTH_SCALAR_FEATURES
+            )
+        self.length_features = int(length_features)
         self.alphabet = tuple(config.language.alphabet)
         self.alphabet_size = len(self.alphabet)
         self.alphabet_index = {unit: index for index, unit in enumerate(self.alphabet)}
@@ -136,7 +178,10 @@ class FeatureTable:
             alphabet=self.alphabet,
             max_attempts=config.max_attempts,
             mode=config.mode,
+            padded_word_length=self.padded_length,
+            length_features=self.length_features,
         )
+        self.observation_version = self.spec.version
         self.observation_dim = self.spec.dimension
         self.relation_dim = self.spec.relation_dimension
         self._layout = self._build_layout()
@@ -149,7 +194,7 @@ class FeatureTable:
         words: tuple[str, ...],
         units: tuple[tuple[str, ...], ...],
     ) -> NDArray[np.int64]:
-        token_ids = np.full((len(words), self.word_length), self.pad_index, dtype=np.int64)
+        token_ids = np.full((len(words), self.padded_length), self.pad_index, dtype=np.int64)
         for index, word_units in enumerate(units):
             if len(word_units) != self.word_length:
                 raise WordleAIError(
@@ -184,7 +229,7 @@ class FeatureTable:
         return presence, counts, repeats
 
     def _build_layout(self) -> dict[str, tuple[int, int]]:
-        length = self.word_length
+        length = self.padded_length
         alphabet = self.alphabet_size
         cursor = 0
         layout: dict[str, tuple[int, int]] = {}
@@ -194,7 +239,7 @@ class FeatureTable:
             layout[name] = (cursor, cursor + size)
             cursor += size
 
-        allocate("scalars", SCALAR_FEATURES)
+        allocate("scalars", SCALAR_FEATURES + self.length_features)
         allocate("green", length * alphabet)
         allocate("yellow", length * alphabet)
         allocate("min_counts", alphabet)
@@ -226,7 +271,7 @@ class FeatureTable:
         presence = self.answer_presence[candidate_indices]
         letter_frequency = presence.mean(axis=0, dtype=np.float32)
         tokens = self.answer_token_ids[candidate_indices]
-        position_frequency = np.zeros((self.word_length, self.alphabet_size), dtype=np.float32)
+        position_frequency = np.zeros((self.padded_length, self.alphabet_size), dtype=np.float32)
         for position in range(self.word_length):
             np.add.at(position_frequency[position], tokens[:, position], 1.0)
         position_frequency /= float(n_candidates)
@@ -248,6 +293,7 @@ class FeatureTable:
     def encode_observation(self, state: GameStateView) -> NDArray[np.float32]:
         config = self.config
         length = self.word_length
+        padding = self.padded_length
         alphabet = self.alphabet_size
         observation = np.zeros(self.observation_dim, dtype=np.float32)
 
@@ -263,6 +309,10 @@ class FeatureTable:
         mode_index = MODE_ORDER.index(config.mode)
         observation[cursor + mode_index] = 1.0
         cursor += len(MODE_ORDER)
+        if self.length_features:
+            observation[cursor] = length / padding
+            observation[cursor + 1] = (padding - length) / padding
+            cursor += self.length_features
 
         constraints = state.constraints
         green_start, _ = self._layout["green"]
@@ -293,19 +343,22 @@ class FeatureTable:
         letter_start, _ = self._layout["letter_frequency"]
         observation[letter_start : letter_start + alphabet] = letter_frequency
         position_start, _ = self._layout["position_frequency"]
-        observation[position_start : position_start + length * alphabet] = (
+        observation[position_start : position_start + padding * alphabet] = (
             position_frequency.reshape(-1)
         )
 
         history_start, _ = self._layout["history"]
-        slot_size = length * (alphabet + 3)
+        slot_size = padding * (alphabet + 3)
+        legacy_history = self.observation_version == OBSERVATION_VERSION
+        guess_stride = (alphabet + 3) if legacy_history else alphabet
+        pattern_offset = (length if legacy_history else padding) * alphabet
         records = state.records[-config.max_attempts :]
         for slot, record in enumerate(records):
             base = history_start + slot * slot_size
             units = config.split_word(record.word)
             for position, unit in enumerate(units):
-                observation[base + position * (alphabet + 3) + self.alphabet_index[unit]] = 1.0
-            pattern_base = base + length * alphabet
+                observation[base + position * guess_stride + self.alphabet_index[unit]] = 1.0
+            pattern_base = base + pattern_offset
             for position, signal in enumerate(decode_pattern(record.pattern, length)):
                 observation[pattern_base + position * 3 + signal] = 1.0
 
@@ -321,7 +374,7 @@ class FeatureTable:
             raise ValueError(
                 f"Observation has shape {observation.shape}; expected ({self.observation_dim},)"
             )
-        length = self.word_length
+        length = self.padded_length
         alphabet = self.alphabet_size
         green = observation[self.slice("green")].reshape(length, alphabet) > 0.5
         yellow = observation[self.slice("yellow")].reshape(length, alphabet) > 0.5
@@ -426,7 +479,10 @@ class FeatureTable:
         n_guesses = guess_indices.size
         length = self.word_length
 
-        tokens = self.guess_token_ids[guess_indices]
+        green = green[:length]
+        yellow = yellow[:length]
+        position_frequency = position_frequency[:length]
+        tokens = self.guess_token_ids[guess_indices][:, :length]
         presence = self.guess_presence[guess_indices]
         counts = self.guess_counts[guess_indices]
         positions = np.arange(length, dtype=np.int64)

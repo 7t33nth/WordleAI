@@ -1,0 +1,2358 @@
+{
+  "schema": "wordle-ai/results-v1",
+  "runs": [
+    {
+      "schema": "wordle-ai/benchmark-v1",
+      "solver_name": "bc_candidate_scorer",
+      "config_name": "en_4_normal",
+      "config_fingerprint": "3eed345f11e07104a8f0dfd04166d5063c59ecf0a771aeffce43dc7ac087bbd6",
+      "dataset_version": "multi_length_2026_v1",
+      "language_id": "en",
+      "word_length": 4,
+      "max_attempts": 6,
+      "n_answers": 500,
+      "mode": "normal",
+      "split_name": "validation",
+      "seed": 42,
+      "duration_s": 5.753341599993291,
+      "generated_at": "2026-11-10T16:11:16.795134+00:00",
+      "answers": [
+        "adam",
+        "andy",
+        "army",
+        "babe",
+        "base",
+        "best",
+        "book",
+        "club",
+        "code",
+        "cool",
+        "copy",
+        "crew",
+        "dark",
+        "deal",
+        "dear",
+        "dick",
+        "down",
+        "dude",
+        "each",
+        "eggs",
+        "ends",
+        "even",
+        "ever",
+        "fair",
+        "fall",
+        "fish",
+        "gary",
+        "good",
+        "hadn",
+        "have",
+        "head",
+        "hear",
+        "hold",
+        "hour",
+        "hurt",
+        "jerk",
+        "john",
+        "join",
+        "josh",
+        "jump",
+        "loss",
+        "made",
+        "make",
+        "male",
+        "must",
+        "papa",
+        "pass",
+        "piss",
+        "pray",
+        "pure",
+        "rich",
+        "rise",
+        "rose",
+        "runs",
+        "sake",
+        "seat",
+        "shit",
+        "sign",
+        "site",
+        "soft",
+        "soon",
+        "suck",
+        "take",
+        "taxi",
+        "they",
+        "thou",
+        "tied",
+        "type",
+        "view",
+        "wash",
+        "wear",
+        "when",
+        "whoa",
+        "wood",
+        "york"
+      ],
+      "episodes": [
+        {
+          "answer": "adam",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "adam"
+          ],
+          "patterns": [
+            "0100",
+            "1200",
+            "2222"
+          ],
+          "candidates_after": [
+            20,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.02577049999672454,
+            0.019502799987094477,
+            0.019538299995474517
+          ]
+        },
+        {
+          "answer": "andy",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "andy"
+          ],
+          "patterns": [
+            "0100",
+            "0110",
+            "2222"
+          ],
+          "candidates_after": [
+            20,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018584099991130643,
+            0.0170085999998264,
+            0.019474399989121594
+          ]
+        },
+        {
+          "answer": "army",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "akka",
+            "army"
+          ],
+          "patterns": [
+            "0100",
+            "1000",
+            "2000",
+            "2222"
+          ],
+          "candidates_after": [
+            20,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019940199999837205,
+            0.017638800010900013,
+            0.017687400002614595,
+            0.018865599995478988
+          ]
+        },
+        {
+          "answer": "babe",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "babe"
+          ],
+          "patterns": [
+            "0202",
+            "0000",
+            "0100",
+            "2222"
+          ],
+          "candidates_after": [
+            28,
+            8,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01550360000692308,
+            0.017096900002798066,
+            0.018476299999747425,
+            0.018548400010331534
+          ]
+        },
+        {
+          "answer": "base",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "case",
+            "base"
+          ],
+          "patterns": [
+            "0222",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018807900007232092,
+            0.018792200004099868,
+            0.019325500004924834
+          ]
+        },
+        {
+          "answer": "best",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "west",
+            "best"
+          ],
+          "patterns": [
+            "0021",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            6,
+            3,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020802599989110604,
+            0.01940879999892786,
+            0.018247399988467805
+          ]
+        },
+        {
+          "answer": "book",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cmdg",
+            "book"
+          ],
+          "patterns": [
+            "0000",
+            "0200",
+            "0000",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            11,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01624640000227373,
+            0.01880429999437183,
+            0.01898879998771008,
+            0.020136699997237884
+          ]
+        },
+        {
+          "answer": "club",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "foil",
+            "kwhr",
+            "club"
+          ],
+          "patterns": [
+            "1000",
+            "0001",
+            "0000",
+            "2222"
+          ],
+          "candidates_after": [
+            26,
+            2,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01944299999740906,
+            0.01870749999943655,
+            0.01924820001295302,
+            0.018897000001743436
+          ]
+        },
+        {
+          "answer": "code",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "hide",
+            "code"
+          ],
+          "patterns": [
+            "0002",
+            "0000",
+            "1000",
+            "0022",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            21,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.021222399998805486,
+            0.01838579999457579,
+            0.01834499998949468,
+            0.01787539999349974,
+            0.018678299995372072
+          ]
+        },
+        {
+          "answer": "cool",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "foil",
+            "kwhr",
+            "cool"
+          ],
+          "patterns": [
+            "1000",
+            "0202",
+            "0000",
+            "2222"
+          ],
+          "candidates_after": [
+            26,
+            3,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018446700007189065,
+            0.01860389999637846,
+            0.01900430000387132,
+            0.018695199993089773
+          ]
+        },
+        {
+          "answer": "copy",
+          "solved": true,
+          "attempts": 6,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cmdg",
+            "cook",
+            "chop",
+            "copy"
+          ],
+          "patterns": [
+            "0000",
+            "0200",
+            "2000",
+            "2200",
+            "2011",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            11,
+            2,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.014070599994738586,
+            0.01832069999363739,
+            0.019141199998557568,
+            0.019451000000117347,
+            0.019107100000837818,
+            0.01942139999300707
+          ]
+        },
+        {
+          "answer": "crew",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "crew"
+          ],
+          "patterns": [
+            "0001",
+            "0020",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            7,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01834539999254048,
+            0.018370000005234033,
+            0.019022899999981746
+          ]
+        },
+        {
+          "answer": "dark",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "card",
+            "dark"
+          ],
+          "patterns": [
+            "0200",
+            "0100",
+            "0221",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            4,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018559099989943206,
+            0.018847100000130013,
+            0.019152399996528402,
+            0.018541800003731623
+          ]
+        },
+        {
+          "answer": "deal",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "meal",
+            "akal",
+            "deal"
+          ],
+          "patterns": [
+            "1101",
+            "0222",
+            "0022",
+            "2222"
+          ],
+          "candidates_after": [
+            4,
+            2,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020493300005909987,
+            0.019872699995175935,
+            0.019401300000026822,
+            0.01918009998917114
+          ]
+        },
+        {
+          "answer": "dear",
+          "solved": true,
+          "attempts": 6,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "meat",
+            "adaw",
+            "head",
+            "dean",
+            "dear"
+          ],
+          "patterns": [
+            "0101",
+            "0220",
+            "0120",
+            "0221",
+            "2220",
+            "2222"
+          ],
+          "candidates_after": [
+            22,
+            13,
+            5,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018616100001963787,
+            0.018527200008975342,
+            0.016056899999966845,
+            0.019521900001564063,
+            0.019451500003924593,
+            0.018840099990484305
+          ]
+        },
+        {
+          "answer": "dick",
+          "solved": true,
+          "attempts": 6,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cafh",
+            "kick",
+            "pick",
+            "dick"
+          ],
+          "patterns": [
+            "0000",
+            "0000",
+            "1000",
+            "0222",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            8,
+            3,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018384999988484196,
+            0.019927500004996546,
+            0.021046499998192303,
+            0.018989999996847473,
+            0.019222799994167872,
+            0.01863049999519717
+          ]
+        },
+        {
+          "answer": "down",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "djin",
+            "down"
+          ],
+          "patterns": [
+            "0000",
+            "0202",
+            "2002",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            6,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019081299993558787,
+            0.018249399989144877,
+            0.019472900006803684,
+            0.018681899993680418
+          ]
+        },
+        {
+          "answer": "dude",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "dude"
+          ],
+          "patterns": [
+            "0002",
+            "0000",
+            "2000",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            21,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01860100000340026,
+            0.018463300002622418,
+            0.02014109998708591,
+            0.018238099990412593
+          ]
+        },
+        {
+          "answer": "each",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "cath",
+            "each"
+          ],
+          "patterns": [
+            "0201",
+            "1202",
+            "2222"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01830090000294149,
+            0.019233300001360476,
+            0.0188209000043571
+          ]
+        },
+        {
+          "answer": "eggs",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "need",
+            "eggs"
+          ],
+          "patterns": [
+            "0011",
+            "0100",
+            "2222"
+          ],
+          "candidates_after": [
+            18,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018981400004122406,
+            0.01844149999669753,
+            0.019223600000259466
+          ]
+        },
+        {
+          "answer": "ends",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "need",
+            "ends"
+          ],
+          "patterns": [
+            "0011",
+            "1101",
+            "2222"
+          ],
+          "candidates_after": [
+            18,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018634399995789863,
+            0.018212599999969825,
+            0.018759500002488494
+          ]
+        },
+        {
+          "answer": "even",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "even"
+          ],
+          "patterns": [
+            "0001",
+            "0122",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020713700010674074,
+            0.01892430000589229,
+            0.019273099998827092
+          ]
+        },
+        {
+          "answer": "ever",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "crew",
+            "ever"
+          ],
+          "patterns": [
+            "0001",
+            "0120",
+            "0120",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019127799998386763,
+            0.01821100000233855,
+            0.01730639999732375,
+            0.018933600003947504
+          ]
+        },
+        {
+          "answer": "fair",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "bkpr",
+            "fair"
+          ],
+          "patterns": [
+            "0200",
+            "0000",
+            "0002",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            10,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018963399998028763,
+            0.019195200002286583,
+            0.018859699994209222,
+            0.01903360000869725
+          ]
+        },
+        {
+          "answer": "fall",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "chil",
+            "kwhr",
+            "ball",
+            "fall"
+          ],
+          "patterns": [
+            "1200",
+            "0002",
+            "0000",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            15,
+            5,
+            4,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020842700003413484,
+            0.01852389999839943,
+            0.01831780000065919,
+            0.018195900003775023,
+            0.018326899997191504
+          ]
+        },
+        {
+          "answer": "fish",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "hopi",
+            "fish"
+          ],
+          "patterns": [
+            "0020",
+            "1001",
+            "2222"
+          ],
+          "candidates_after": [
+            17,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01889619999565184,
+            0.01836669999465812,
+            0.018063400013488717
+          ]
+        },
+        {
+          "answer": "gary",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "bkpr",
+            "gary"
+          ],
+          "patterns": [
+            "0200",
+            "0000",
+            "0001",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            10,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018341800008784048,
+            0.018541200013714842,
+            0.018235999988974072,
+            0.016467800000100397
+          ]
+        },
+        {
+          "answer": "good",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cmdg",
+            "good"
+          ],
+          "patterns": [
+            "0000",
+            "0200",
+            "0011",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            11,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018494800009648316,
+            0.01898210000945255,
+            0.018532199988840148,
+            0.018840700009604916
+          ]
+        },
+        {
+          "answer": "hadn",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "dawn",
+            "hadn"
+          ],
+          "patterns": [
+            "0200",
+            "0110",
+            "1202",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018583500001113862,
+            0.018135300007998012,
+            0.018844599995645694,
+            0.018420100008370355
+          ]
+        },
+        {
+          "answer": "have",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "face",
+            "have"
+          ],
+          "patterns": [
+            "0202",
+            "0000",
+            "0000",
+            "0202",
+            "2222"
+          ],
+          "candidates_after": [
+            28,
+            8,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01984910000464879,
+            0.0189682000054745,
+            0.0199270000011893,
+            0.018800200006808154,
+            0.01886650000233203
+          ]
+        },
+        {
+          "answer": "head",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "meat",
+            "adaw",
+            "head"
+          ],
+          "patterns": [
+            "0101",
+            "0220",
+            "0120",
+            "2222"
+          ],
+          "candidates_after": [
+            22,
+            13,
+            5,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01809480000520125,
+            0.01908670000557322,
+            0.019511100006639026,
+            0.018476199998985976
+          ]
+        },
+        {
+          "answer": "hear",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "meat",
+            "adaw",
+            "hear"
+          ],
+          "patterns": [
+            "0101",
+            "0220",
+            "0020",
+            "2222"
+          ],
+          "candidates_after": [
+            22,
+            13,
+            6,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01919909998832736,
+            0.01888810000673402,
+            0.019185600001947023,
+            0.0157924999948591
+          ]
+        },
+        {
+          "answer": "hold",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "foil",
+            "kwhr",
+            "hold"
+          ],
+          "patterns": [
+            "1000",
+            "0201",
+            "0010",
+            "2222"
+          ],
+          "candidates_after": [
+            26,
+            5,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020248700006050058,
+            0.018972999998368323,
+            0.01988839999830816,
+            0.018989000003784895
+          ]
+        },
+        {
+          "answer": "hour",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "door",
+            "four",
+            "hour"
+          ],
+          "patterns": [
+            "0000",
+            "0210",
+            "0202",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            8,
+            3,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01910879999923054,
+            0.018736900005023926,
+            0.01926370000001043,
+            0.018657100008567795,
+            0.01847989999805577
+          ]
+        },
+        {
+          "answer": "hurt",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "hurt"
+          ],
+          "patterns": [
+            "0000",
+            "1020",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019356100005097687,
+            0.018735600009677,
+            0.021164699996006675
+          ]
+        },
+        {
+          "answer": "jerk",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "adam",
+            "jeff",
+            "jerk"
+          ],
+          "patterns": [
+            "0001",
+            "0200",
+            "0000",
+            "2200",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            5,
+            5,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018346099997870624,
+            0.018260500000906177,
+            0.019113899994408712,
+            0.0182282000023406,
+            0.017695899994578212
+          ]
+        },
+        {
+          "answer": "john",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "djin",
+            "john"
+          ],
+          "patterns": [
+            "0000",
+            "0202",
+            "0102",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            6,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.016494399998919107,
+            0.017876099998829886,
+            0.018305199992028065,
+            0.01967480000166688
+          ]
+        },
+        {
+          "answer": "join",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "djin",
+            "join"
+          ],
+          "patterns": [
+            "0000",
+            "0202",
+            "0122",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            6,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018897200003266335,
+            0.020194799988530576,
+            0.018534300004830584,
+            0.01897849999659229
+          ]
+        },
+        {
+          "answer": "josh",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "hopi",
+            "josh"
+          ],
+          "patterns": [
+            "0020",
+            "1200",
+            "2222"
+          ],
+          "candidates_after": [
+            17,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018159899991587736,
+            0.01830149999295827,
+            0.015977699993527494
+          ]
+        },
+        {
+          "answer": "jump",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cafh",
+            "jump"
+          ],
+          "patterns": [
+            "0000",
+            "0000",
+            "0000",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            8,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01855039999645669,
+            0.018333500003791414,
+            0.018430500000249594,
+            0.01445679999596905
+          ]
+        },
+        {
+          "answer": "loss",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "lost",
+            "bchs",
+            "loss"
+          ],
+          "patterns": [
+            "2020",
+            "2220",
+            "0002",
+            "2222"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018721499989624135,
+            0.01945290000003297,
+            0.01989720000710804,
+            0.01870829999097623
+          ]
+        },
+        {
+          "answer": "made",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "made"
+          ],
+          "patterns": [
+            "0202",
+            "2000",
+            "1000",
+            "2222"
+          ],
+          "candidates_after": [
+            28,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019772800005739555,
+            0.01835360001132358,
+            0.019100399993476458,
+            0.01849259999289643
+          ]
+        },
+        {
+          "answer": "make",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "make"
+          ],
+          "patterns": [
+            "0202",
+            "2100",
+            "2222"
+          ],
+          "candidates_after": [
+            28,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019368900000699796,
+            0.019067000001086853,
+            0.019016599995666184
+          ]
+        },
+        {
+          "answer": "male",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "akka",
+            "acle",
+            "male"
+          ],
+          "patterns": [
+            "1202",
+            "1000",
+            "1022",
+            "2222"
+          ],
+          "candidates_after": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01862760000221897,
+            0.01906609999423381,
+            0.01932910000323318,
+            0.01914670001133345
+          ]
+        },
+        {
+          "answer": "must",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "hopi",
+            "just",
+            "must"
+          ],
+          "patterns": [
+            "0020",
+            "0000",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            17,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019123399993986823,
+            0.01933709999138955,
+            0.0185942999960389,
+            0.018638699999428354
+          ]
+        },
+        {
+          "answer": "papa",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "bkpr",
+            "capa",
+            "papa"
+          ],
+          "patterns": [
+            "0200",
+            "0000",
+            "0020",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            10,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01902890000201296,
+            0.019214999992982484,
+            0.018650400001206435,
+            0.017370400004438125,
+            0.015069999994011596
+          ]
+        },
+        {
+          "answer": "pass",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "caph",
+            "past",
+            "pass"
+          ],
+          "patterns": [
+            "0220",
+            "0210",
+            "2220",
+            "2222"
+          ],
+          "candidates_after": [
+            8,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.02009130000078585,
+            0.018902299998444505,
+            0.018992400000570342,
+            0.018589600003906526
+          ]
+        },
+        {
+          "answer": "piss",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "hopi",
+            "piss"
+          ],
+          "patterns": [
+            "0020",
+            "0011",
+            "2222"
+          ],
+          "candidates_after": [
+            17,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.015547799994237721,
+            0.018395299994153902,
+            0.01889330000267364
+          ]
+        },
+        {
+          "answer": "pray",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "crap",
+            "pray"
+          ],
+          "patterns": [
+            "0100",
+            "0000",
+            "0221",
+            "2222"
+          ],
+          "candidates_after": [
+            20,
+            6,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018679600005270913,
+            0.01825920000555925,
+            0.018622399991727434,
+            0.020071099992492236
+          ]
+        },
+        {
+          "answer": "pure",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "dbrn",
+            "fire",
+            "pure"
+          ],
+          "patterns": [
+            "0002",
+            "0000",
+            "0020",
+            "0022",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            21,
+            4,
+            3,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019901499996194616,
+            0.01843169999483507,
+            0.019626399996923283,
+            0.019148400009726174,
+            0.019074399999226443
+          ]
+        },
+        {
+          "answer": "rich",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "kwhr",
+            "rich"
+          ],
+          "patterns": [
+            "0000",
+            "0010",
+            "0011",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019105300001683645,
+            0.018941699992865324,
+            0.01833510000142269,
+            0.018975099999806844
+          ]
+        },
+        {
+          "answer": "rise",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "nori",
+            "echt",
+            "rise"
+          ],
+          "patterns": [
+            "0022",
+            "0011",
+            "1000",
+            "2222"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01839019999897573,
+            0.019397700001718476,
+            0.019785600001341663,
+            0.018896699999459088
+          ]
+        },
+        {
+          "answer": "rose",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "nori",
+            "awag",
+            "rose"
+          ],
+          "patterns": [
+            "0022",
+            "0210",
+            "0000",
+            "2222"
+          ],
+          "candidates_after": [
+            3,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019414800000959076,
+            0.01841699999931734,
+            0.01847979999729432,
+            0.018745499997748993
+          ]
+        },
+        {
+          "answer": "runs",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "gout",
+            "bchs",
+            "runs"
+          ],
+          "patterns": [
+            "0010",
+            "0010",
+            "0002",
+            "2222"
+          ],
+          "candidates_after": [
+            34,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019405600003665313,
+            0.019209599995519966,
+            0.018804899998940527,
+            0.018498899997211993
+          ]
+        },
+        {
+          "answer": "sake",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "akka",
+            "sake"
+          ],
+          "patterns": [
+            "0212",
+            "0100",
+            "1020",
+            "2222"
+          ],
+          "candidates_after": [
+            4,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020073799998499453,
+            0.01990250000380911,
+            0.01930749999883119,
+            0.019017900005565025
+          ]
+        },
+        {
+          "answer": "seat",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "adjt",
+            "seat"
+          ],
+          "patterns": [
+            "0111",
+            "1002",
+            "2222"
+          ],
+          "candidates_after": [
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018434600002365187,
+            0.018116099992766976,
+            0.018296000009286217
+          ]
+        },
+        {
+          "answer": "shit",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "gout",
+            "chit",
+            "shit"
+          ],
+          "patterns": [
+            "0010",
+            "0002",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            34,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.017219500005012378,
+            0.018398399988655,
+            0.0185199000115972,
+            0.018844799997168593
+          ]
+        },
+        {
+          "answer": "sign",
+          "solved": false,
+          "attempts": 6,
+          "status": "lost",
+          "guesses": [
+            "lase",
+            "gout",
+            "pkgs",
+            "digs",
+            "nibs",
+            "gins"
+          ],
+          "patterns": [
+            "0010",
+            "1000",
+            "0021",
+            "0221",
+            "1201",
+            "1211"
+          ],
+          "candidates_after": [
+            34,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020024700002977625,
+            0.019480500006466173,
+            0.019540200009942055,
+            0.0185600999975577,
+            0.01877690000401344,
+            0.01927319999958854
+          ]
+        },
+        {
+          "answer": "site",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "site"
+          ],
+          "patterns": [
+            "0012",
+            "0020",
+            "2222"
+          ],
+          "candidates_after": [
+            5,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019257599997217767,
+            0.018287300001247786,
+            0.0168724000104703
+          ]
+        },
+        {
+          "answer": "soft",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "gout",
+            "bskt",
+            "soft"
+          ],
+          "patterns": [
+            "0010",
+            "0202",
+            "0102",
+            "2222"
+          ],
+          "candidates_after": [
+            34,
+            2,
+            2,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018411099998047575,
+            0.018371900005149655,
+            0.019497500004945323,
+            0.02042829999118112
+          ]
+        },
+        {
+          "answer": "soon",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "gout",
+            "boys",
+            "corn",
+            "soon"
+          ],
+          "patterns": [
+            "0010",
+            "0200",
+            "0201",
+            "0202",
+            "2222"
+          ],
+          "candidates_after": [
+            34,
+            4,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018322900010389276,
+            0.019458399998256937,
+            0.018730600000708364,
+            0.019340300001204014,
+            0.019403699989197776
+          ]
+        },
+        {
+          "answer": "suck",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "gout",
+            "bchs",
+            "suck"
+          ],
+          "patterns": [
+            "0010",
+            "0010",
+            "0101",
+            "2222"
+          ],
+          "candidates_after": [
+            34,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019062699997448362,
+            0.019148400009726174,
+            0.019124600003124215,
+            0.018531800000346266
+          ]
+        },
+        {
+          "answer": "take",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "awfu",
+            "take"
+          ],
+          "patterns": [
+            "0202",
+            "0110",
+            "1000",
+            "2222"
+          ],
+          "candidates_after": [
+            28,
+            1,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020286200000555255,
+            0.019728599989321083,
+            0.01845760000287555,
+            0.018431600008625537
+          ]
+        },
+        {
+          "answer": "taxi",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "bath",
+            "taxi"
+          ],
+          "patterns": [
+            "0200",
+            "0001",
+            "0210",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018951700010802597,
+            0.019041500010644086,
+            0.019167899998137727,
+            0.01905139999871608
+          ]
+        },
+        {
+          "answer": "they",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "them",
+            "they"
+          ],
+          "patterns": [
+            "0001",
+            "2020",
+            "2220",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018604400000185706,
+            0.018849400003091432,
+            0.019035300007089972,
+            0.020248900007572956
+          ]
+        },
+        {
+          "answer": "thou",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "thou"
+          ],
+          "patterns": [
+            "0000",
+            "2100",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.020155200007138774,
+            0.019103899991023354,
+            0.018846899998607114
+          ]
+        },
+        {
+          "answer": "tied",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "them",
+            "tied"
+          ],
+          "patterns": [
+            "0001",
+            "2020",
+            "2020",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            3,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018227799999294803,
+            0.016545499995118007,
+            0.018617499998072162,
+            0.018827399995643646
+          ]
+        },
+        {
+          "answer": "type",
+          "solved": true,
+          "attempts": 6,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mktg",
+            "auth",
+            "fute",
+            "ewte",
+            "type"
+          ],
+          "patterns": [
+            "0002",
+            "0010",
+            "0010",
+            "0012",
+            "0012",
+            "2222"
+          ],
+          "candidates_after": [
+            43,
+            3,
+            2,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018396000014035963,
+            0.019059400001424365,
+            0.01846250001108274,
+            0.0203070999996271,
+            0.019608799993875436,
+            0.01908690000709612
+          ]
+        },
+        {
+          "answer": "view",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "crew",
+            "view"
+          ],
+          "patterns": [
+            "0001",
+            "0020",
+            "0022",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            7,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018612699990626425,
+            0.019334599986905232,
+            0.019388699991395697,
+            0.019268599993665703
+          ]
+        },
+        {
+          "answer": "wash",
+          "solved": true,
+          "attempts": 3,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "caph",
+            "wash"
+          ],
+          "patterns": [
+            "0220",
+            "0202",
+            "2222"
+          ],
+          "candidates_after": [
+            8,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.01892760000191629,
+            0.019370800000615418,
+            0.01918009998917114
+          ]
+        },
+        {
+          "answer": "wear",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "meat",
+            "adaw",
+            "weak",
+            "wear"
+          ],
+          "patterns": [
+            "0101",
+            "0220",
+            "0021",
+            "2220",
+            "2222"
+          ],
+          "candidates_after": [
+            22,
+            13,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019415000002481975,
+            0.019029299990506843,
+            0.019316100006108172,
+            0.018831200010026805,
+            0.019415899994783103
+          ]
+        },
+        {
+          "answer": "when",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "teen",
+            "open",
+            "when"
+          ],
+          "patterns": [
+            "0001",
+            "0022",
+            "0022",
+            "2222"
+          ],
+          "candidates_after": [
+            37,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.018135099991923198,
+            0.018024899996817112,
+            0.019789800004218705,
+            0.01877059999969788
+          ]
+        },
+        {
+          "answer": "whoa",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "mdnt",
+            "crap",
+            "whoa"
+          ],
+          "patterns": [
+            "0100",
+            "0000",
+            "0010",
+            "2222"
+          ],
+          "candidates_after": [
+            20,
+            6,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019656000004033558,
+            0.019064099993556738,
+            0.018145399997592904,
+            0.019746499994653277
+          ]
+        },
+        {
+          "answer": "wood",
+          "solved": true,
+          "attempts": 5,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "cmdg",
+            "food",
+            "wood"
+          ],
+          "patterns": [
+            "0000",
+            "0200",
+            "0010",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            11,
+            2,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.019489400001475587,
+            0.018560900003649294,
+            0.019414800000959076,
+            0.017753699998138472,
+            0.016281100004562177
+          ]
+        },
+        {
+          "answer": "york",
+          "solved": true,
+          "attempts": 4,
+          "status": "won",
+          "guesses": [
+            "lase",
+            "torn",
+            "work",
+            "york"
+          ],
+          "patterns": [
+            "0000",
+            "0220",
+            "0222",
+            "2222"
+          ],
+          "candidates_after": [
+            85,
+            4,
+            1,
+            1
+          ],
+          "decision_latencies_s": [
+            0.015618999997968785,
+            0.013946599996415898,
+            0.017217900007381104,
+            0.019374099996639416
+          ]
+        }
+      ]
+    }
+  ]
+}

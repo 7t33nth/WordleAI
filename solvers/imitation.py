@@ -30,6 +30,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 
 DATASET_SCHEMA = "wordle-ai/bc-dataset-v1"
 TRAINING_SCHEMA = "wordle-ai/bc-training-v1"
+MULTILENGTH_TRAINING_SCHEMA = "wordle-ai/bc-training-multilength-v1"
 
 
 @dataclass
@@ -104,7 +105,7 @@ class ExpertDataset:
             raise ValueError("BC dataset observation dimension does not match this config")
         if int(self.metadata.get("relation_dim", -1)) != table.relation_dim:
             raise ValueError("BC dataset relation dimension does not match this config")
-        if self.metadata.get("observation_version") != OBSERVATION_VERSION:
+        if self.metadata.get("observation_version") != table.observation_version:
             raise ValueError("BC dataset uses a different observation version")
 
     def save(self, path: str | Path) -> Path:
@@ -224,12 +225,13 @@ def generate_bc_dataset(
 
     metadata: dict[str, Any] = {
         "schema": DATASET_SCHEMA,
-        "observation_version": OBSERVATION_VERSION,
+        "observation_version": table.observation_version,
         "config_name": config.name,
         "config_fingerprint": config.dictionary_fingerprint,
         "dataset_version": config.dataset_version,
         "language_id": config.language.language_id,
         "word_length": config.word_length,
+        "padded_word_length": table.padded_length,
         "max_attempts": config.max_attempts,
         "mode": config.mode,
         "rule_set": config.rule_set,
@@ -450,6 +452,263 @@ def _plot_training_curves(history: list[dict[str, Any]], path: Path) -> None:
     plt.close(figure)
 
 
+def train_multilength_bc(
+    datasets: Sequence[tuple[GameConfig, ExpertDataset]],
+    output_dir: str | Path,
+    *,
+    validation_datasets: Sequence[tuple[GameConfig, ExpertDataset]] | None = None,
+    training: BCTrainingConfig | None = None,
+    tables: Sequence[FeatureTable] | None = None,
+    progress: Callable[[int, int, dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Train one scorer over several word lengths with a shared padded layout.
+
+    Every dataset must have been generated with a :class:`FeatureTable` whose
+    ``padded_length`` equals the maximum supported word length.  The model then
+    sees a length-conditioned observation and pad-masked word tokens, so action
+    scoring remains dynamic: each configuration keeps its own guess dictionary,
+    word ids and legal-action mask.
+    """
+    import torch
+
+    from environment.action_scoring import (
+        CandidateScorer,
+        ScorerConfig,
+        resolve_device,
+        save_scorer,
+    )
+
+    if not datasets:
+        raise ValueError("At least one (config, dataset) pair is required")
+    training = training if training is not None else BCTrainingConfig()
+    total_datasets = len(datasets) + (
+        len(validation_datasets) if validation_datasets is not None else 0
+    )
+    if tables is None:
+        all_configs = [config for config, _ in datasets]
+        if validation_datasets is not None:
+            all_configs.extend(config for config, _ in validation_datasets)
+        padded_length = max(config.word_length for config in all_configs)
+        tables = tuple(FeatureTable(config, padded_length=padded_length) for config in all_configs)
+    else:
+        tables = tuple(tables)
+        if len(tables) == len(datasets) and validation_datasets is not None:
+            padded_length = tables[0].padded_length
+            length_features = tables[0].length_features
+            tables = tables + tuple(
+                FeatureTable(
+                    config,
+                    padded_length=padded_length,
+                    length_features=length_features,
+                )
+                for config, _ in validation_datasets
+            )
+    if len(tables) != total_datasets:
+        raise ValueError("tables must have one entry per training and validation dataset")
+    if validation_datasets is not None and not validation_datasets:
+        raise ValueError("validation_datasets must not be empty when provided")
+
+    reference = tables[0]
+    for table in tables:
+        if table.observation_dim != reference.observation_dim:
+            raise ValueError("All multi-length tables must share the observation dimension")
+        if table.relation_dim != reference.relation_dim:
+            raise ValueError("All multi-length tables must share the relation dimension")
+        if table.vocabulary_size != reference.vocabulary_size:
+            raise ValueError("All multi-length tables must share the vocabulary")
+        if table.padded_length != reference.padded_length:
+            raise ValueError("All multi-length tables must share the padded length")
+
+    for index, (_, dataset) in enumerate(datasets):
+        dataset.validate_against(tables[index])
+    if validation_datasets is not None:
+        offset = len(datasets)
+        for index, (_, dataset) in enumerate(validation_datasets):
+            dataset.validate_against(tables[offset + index])
+
+    destination = Path(output_dir)
+    destination.mkdir(parents=True, exist_ok=True)
+    device = resolve_device(training.device)
+    torch.manual_seed(training.seed)
+    np.random.seed(training.seed)
+
+    scorer_config = ScorerConfig(
+        observation_dim=reference.observation_dim,
+        relation_dim=reference.relation_dim,
+        vocabulary_size=reference.vocabulary_size,
+        word_length=reference.padded_length,
+        max_word_length=reference.padded_length,
+        hidden_size=training.hidden_size,
+        embedding_size=training.embedding_size,
+        conv_channels=training.conv_channels,
+        relation_hidden_size=training.relation_hidden_size,
+        dropout=training.dropout,
+    )
+    model = CandidateScorer(scorer_config).to(device)
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=training.learning_rate,
+        weight_decay=training.weight_decay,
+    )
+    amp_enabled = training.amp and device.type == "cuda"
+    scaler = torch.amp.GradScaler("cuda", enabled=amp_enabled)
+
+    train_groups = [
+        (
+            dataset,
+            table,
+            torch.as_tensor(table.guess_token_ids, dtype=torch.long, device=device),
+            dataset.legal_masks,
+            dataset.candidate_masks,
+            dataset.action_indices.astype(np.int64),
+        )
+        for (_, dataset), table in zip(datasets, tables[: len(datasets)], strict=True)
+    ]
+    validation_groups = []
+    if validation_datasets is not None:
+        offset = len(datasets)
+        validation_groups = [
+            (
+                dataset,
+                table,
+                torch.as_tensor(table.guess_token_ids, dtype=torch.long, device=device),
+                dataset.legal_masks,
+                dataset.candidate_masks,
+                dataset.action_indices.astype(np.int64),
+            )
+            for (_, dataset), table in zip(validation_datasets, tables[offset:], strict=True)
+        ]
+
+    rng = np.random.default_rng(training.seed)
+
+    def run_groups(groups, *, training_mode: bool) -> dict[str, float]:
+        totals: dict[str, float] = {
+            "loss": 0.0,
+            "accuracy": 0.0,
+            "top5_accuracy": 0.0,
+            "invalid_action_rate": 0.0,
+            "n_samples": 0.0,
+            "n_batches": 0.0,
+        }
+        for dataset, table, word_ids, legal_masks, candidate_masks, actions in groups:
+            metrics = _run_epoch(
+                model,
+                optimizer,
+                scaler,
+                table=table,
+                word_ids=word_ids,
+                observations=dataset.observations,
+                actions=actions,
+                legal_masks=legal_masks,
+                candidate_masks=candidate_masks,
+                batch_size=training.batch_size,
+                rng=rng,
+                device=device,
+                training=training_mode,
+                amp=amp_enabled,
+                grad_clip=training.grad_clip,
+                max_batches=training.max_batches_per_epoch,
+            )
+            weight = metrics["n_samples"]
+            totals["loss"] += metrics["loss"] * weight
+            totals["accuracy"] += metrics["accuracy"] * weight
+            totals["top5_accuracy"] += metrics["top5_accuracy"] * weight
+            totals["invalid_action_rate"] += metrics["invalid_action_rate"] * weight
+            totals["n_samples"] += weight
+            totals["n_batches"] += metrics["n_batches"]
+        if totals["n_samples"] == 0:
+            raise ValueError("No multi-length BC batches were processed")
+        for key in ("loss", "accuracy", "top5_accuracy", "invalid_action_rate"):
+            totals[key] /= totals["n_samples"]
+        return totals
+
+    history: list[dict[str, Any]] = []
+    best_monitor = float("inf")
+    best_epoch = 0
+    best_state: dict[str, Any] | None = None
+    epochs_without_improvement = 0
+
+    for epoch in range(1, training.epochs + 1):
+        model.train()
+        train_metrics = run_groups(train_groups, training_mode=True)
+        entry: dict[str, Any] = {"epoch": epoch, "train": train_metrics}
+        monitor = train_metrics["loss"]
+
+        if validation_groups:
+            model.eval()
+            validation_metrics = run_groups(validation_groups, training_mode=False)
+            entry["validation"] = validation_metrics
+            monitor = validation_metrics["loss"]
+
+        history.append(entry)
+        if monitor < best_monitor:
+            best_monitor = monitor
+            best_epoch = epoch
+            best_state = {
+                key: value.detach().cpu().clone() for key, value in model.state_dict().items()
+            }
+            epochs_without_improvement = 0
+        else:
+            epochs_without_improvement += 1
+
+        if progress is not None:
+            progress(epoch, training.epochs, entry)
+        if epochs_without_improvement >= training.early_stopping_patience:
+            break
+
+    if best_state is None:
+        raise RuntimeError("Multi-length BC training finished without a checkpoint")
+    model.load_state_dict(best_state)
+    model.eval()
+
+    config_metadata = [
+        {
+            "name": config.name,
+            "fingerprint": config.dictionary_fingerprint,
+            "word_length": config.word_length,
+            "n_guesses": config.n_guesses,
+            "n_answers": config.n_answers,
+        }
+        for config, _ in datasets
+    ]
+    metadata = {
+        "schema": MULTILENGTH_TRAINING_SCHEMA,
+        "configs": config_metadata,
+        "word_lengths": [item["word_length"] for item in config_metadata],
+        "padded_word_length": reference.padded_length,
+        "observation_version": reference.observation_version,
+        "scorer_config": scorer_config.to_dict(),
+        "training": training.to_dict(),
+        "best_epoch": best_epoch,
+        "best_monitor_loss": best_monitor,
+        "datasets": [dataset.metadata for _, dataset in datasets],
+        "validation_datasets": (
+            [dataset.metadata for _, dataset in validation_datasets]
+            if validation_datasets is not None
+            else None
+        ),
+        "device": str(device),
+        "parameters": model.parameter_count(),
+    }
+    checkpoint_path = save_scorer(
+        destination / "bc_model.pt",
+        model,
+        scorer_config,
+        metadata=metadata,
+    )
+    metrics = {
+        **metadata,
+        "history": history,
+        "checkpoint": str(checkpoint_path),
+    }
+    (destination / "training_metrics.json").write_text(
+        json.dumps(metrics, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    _plot_training_curves(history, destination / "training_curves.png")
+    return metrics
+
+
 def train_bc(
     config: GameConfig,
     dataset: ExpertDataset,
@@ -487,6 +746,9 @@ def train_bc(
         relation_dim=table.relation_dim,
         vocabulary_size=table.vocabulary_size,
         word_length=table.word_length,
+        max_word_length=(
+            None if table.observation_version == OBSERVATION_VERSION else table.padded_length
+        ),
         hidden_size=training.hidden_size,
         embedding_size=training.embedding_size,
         conv_channels=training.conv_channels,
@@ -592,7 +854,7 @@ def train_bc(
         "schema": TRAINING_SCHEMA,
         "config_name": config.name,
         "config_fingerprint": config.dictionary_fingerprint,
-        "observation_version": OBSERVATION_VERSION,
+        "observation_version": table.observation_version,
         "scorer_config": scorer_config.to_dict(),
         "training": training.to_dict(),
         "best_epoch": best_epoch,

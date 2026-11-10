@@ -15,7 +15,7 @@ from environment.action_scoring import (
     resolve_device,
     select_actions,
 )
-from environment.observations import FeatureTable
+from environment.observations import LENGTH_SCALAR_FEATURES, FeatureTable
 from wordle.errors import EmptyActionMaskError
 from wordle.game import GameStateView
 
@@ -48,11 +48,21 @@ class CandidateScorerSolver(Solver):
         if temperature <= 0.0:
             raise ValueError("temperature must be positive")
         self.config = config
-        self.table = table if table is not None else FeatureTable(config)
         self.device = resolve_device(device)
         self.model = model.to(self.device)
         self.model.eval()
         self.scorer_config = scorer_config
+        self.table = (
+            table
+            if table is not None
+            else FeatureTable(
+                config,
+                padded_length=scorer_config.sequence_length,
+                length_features=(
+                    None if scorer_config.max_word_length is None else LENGTH_SCALAR_FEATURES
+                ),
+            )
+        )
         self.deterministic = deterministic
         self.temperature = float(temperature)
         self.metadata: dict[str, Any] = {}
@@ -61,8 +71,13 @@ class CandidateScorerSolver(Solver):
             raise ValueError("Scorer observation dimension does not match the feature table")
         if scorer_config.relation_dim != self.table.relation_dim:
             raise ValueError("Scorer relation dimension does not match the feature table")
-        if scorer_config.word_length != self.table.word_length:
-            raise ValueError("Scorer word length does not match the feature table")
+        if scorer_config.sequence_length != self.table.padded_length:
+            raise ValueError("Scorer sequence length does not match the feature table padding")
+        if scorer_config.max_word_length is None:
+            if scorer_config.word_length != self.table.word_length:
+                raise ValueError("Scorer word length does not match the feature table")
+        elif self.table.word_length > scorer_config.sequence_length:
+            raise ValueError("Target word length exceeds the model's padded sequence length")
         if scorer_config.vocabulary_size != self.table.vocabulary_size:
             raise ValueError("Scorer vocabulary does not match the feature table")
         self._generator = self._make_generator(seed)

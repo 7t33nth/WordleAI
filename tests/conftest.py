@@ -33,6 +33,7 @@ def build_small_config(
     allow_repeat_guesses: bool = False,
     answer_prior: tuple[float, ...] | None = None,
     version: str = "test_v1",
+    word_length: int = 5,
 ) -> tuple[Path, GameConfig]:
     answers = tuple(answers)
     guesses = (
@@ -40,17 +41,20 @@ def build_small_config(
         if guesses is not None
         else tuple(sorted(set(answers) | set(SMALL_EXTRA_GUESSES)))
     )
+    for word in (*answers, *(guesses or ())):
+        if len(word) != word_length:
+            raise ValueError(f"Test word {word!r} has length {len(word)}; expected {word_length}")
     data_dir = root / "data" / "en" / version
-    answers_hash = write_word_file(data_dir / "answers_5.txt", answers)
-    guesses_hash = write_word_file(data_dir / "guesses_5.txt", guesses)
+    answers_hash = write_word_file(data_dir / f"answers_{word_length}.txt", answers)
+    guesses_hash = write_word_file(data_dir / f"guesses_{word_length}.txt", guesses)
     manifest = {
-        "dataset_id": "test_en_5",
+        "dataset_id": f"test_en_{word_length}",
         "version": version,
         "language": "en",
         "entries": {
-            "5": {
-                "answers_file": "answers_5.txt",
-                "guesses_file": "guesses_5.txt",
+            str(word_length): {
+                "answers_file": f"answers_{word_length}.txt",
+                "guesses_file": f"guesses_{word_length}.txt",
                 "answer_count": len(answers),
                 "guess_count": len(guesses),
                 "answers_sha256": answers_hash,
@@ -81,9 +85,9 @@ def build_small_config(
     game_dir = root / "configs" / "games"
     game_dir.mkdir(parents=True, exist_ok=True)
     game_data = {
-        "name": f"test_{mode}",
+        "name": f"test_{mode}_{word_length}",
         "language": "configs/languages/en.yaml",
-        "word_length": 5,
+        "word_length": word_length,
         "max_attempts": max_attempts,
         "mode": mode,
         "rule_set": rule_set,
@@ -92,7 +96,7 @@ def build_small_config(
         "manifest": f"data/en/{version}/manifest.yaml",
         "answer_prior": list(answer_prior) if answer_prior is not None else None,
     }
-    game_path = game_dir / "game.yaml"
+    game_path = game_dir / f"game_{mode}_{word_length}.yaml"
     game_path.write_text(yaml.safe_dump(game_data, sort_keys=False), encoding="utf-8")
     config = load_game_config(game_path, project_root=root)
     return game_path, config
@@ -112,6 +116,40 @@ def small_config(small_root: Path) -> GameConfig:
 @pytest.fixture(scope="session")
 def small_matrix(small_config: GameConfig) -> PatternMatrix:
     return PatternMatrix.from_config(small_config)
+
+
+SMALL_ANSWERS_4 = ("able", "acid", "aged", "also", "area", "army")
+SMALL_GUESSES_4 = (
+    "aahs",
+    "aals",
+    "abas",
+    "abbe",
+    "abed",
+    "abet",
+    "able",
+    "acid",
+    "aged",
+    "also",
+    "area",
+    "army",
+)
+
+
+@pytest.fixture(scope="session")
+def small_config_4(small_root: Path) -> GameConfig:
+    _, config = build_small_config(
+        small_root,
+        answers=SMALL_ANSWERS_4,
+        guesses=SMALL_GUESSES_4,
+        version="test_v1_l4",
+        word_length=4,
+    )
+    return config
+
+
+@pytest.fixture(scope="session")
+def small_matrix_4(small_config_4: GameConfig) -> PatternMatrix:
+    return PatternMatrix.from_config(small_config_4)
 
 
 @pytest.fixture(scope="session")

@@ -1,0 +1,33 @@
+# Multi-length Behavioral Cloning for English Normal Mode.
+# Length 7 is held out from training; it is only used for transfer in stage 6.
+# Datasets are generated per length with a shared padded length of 7:
+#   python main.py bc-generate --config configs/games/en_4_normal.yaml \
+#     --split train --output data/bc/en_4_normal/train.npz --padded-length 7
+#   python main.py bc-generate --config configs/games/en_6_normal.yaml \
+#     --split train --output data/bc/en_6_normal/train.npz --padded-length 7
+name: multilength_bc
+game: configs/games/en_4_normal.yaml
+split:
+  seed: 42
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+expert: b4_entropy_candidate_tiebreak
+expert_seed: 42
+training:
+  epochs: 12
+  batch_size: 16
+  learning_rate: 0.0008
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  hidden_size: 128
+  embedding_size: 32
+  conv_channels: 64
+  relation_hidden_size: 32
+  dropout: 0.1
+  device: cpu
+  amp: false
+  early_stopping_patience: 4
+  max_batches_per_epoch: 20
+  seed: 42
+output: models/bc_multilength

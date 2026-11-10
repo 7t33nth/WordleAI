@@ -68,3 +68,44 @@ manifest entry per supported word length, update the game config, and document:
 * counts per length;
 * normalized file hash;
 * spelling-variant policy (for example Russian ё/е).
+
+## English multi-length research dictionaries
+
+| Property | Value |
+| :--- | :--- |
+| Dataset ID | `multi_length_en` |
+| Version | `multi_length_2026_v1` |
+| Language | English (`en`) |
+| Word lengths | 4, 6, 7 |
+| Answers | 500 (L=4), 700 (L=6), 700 (L=7) |
+| Guesses | 7,190 (L=4), 29,884 (L=6), 41,999 (L=7) |
+| Answer source | `FrequencyWords` `en_50k` (MIT) |
+| Guess source | `dwyl/english-words` `words_alpha.txt` (Unlicense) |
+| Normalization | Unicode NFC, strip, lowercase |
+| Word validation | `^[a-z]{N}$`, duplicates removed |
+
+Answers are the most frequent words of each length in `FrequencyWords`; guesses
+are the union of those answers with every same-length word from
+`dwyl/english-words`. Length 7 is deliberately held out from multi-length
+training in stage 5 and serves as the zero-shot/few-shot target in stage 6.
+The full provenance, retrieval date, per-length counts and SHA-256 hashes are in
+`data/en/multi_length_v1/manifest.yaml`.
+
+Files per length `N`:
+
+* `data/en/multi_length_v1/answers_N.txt` — possible answers.
+* `data/en/multi_length_v1/guesses_N.txt` — all words accepted as guesses.
+* `data/en/multi_length_v1/manifest.yaml` — provenance and hashes.
+
+### Reproduction
+
+```bash
+python scripts/prepare_multi_length_en.py
+```
+
+### Licensing status
+
+`FrequencyWords` is distributed under the MIT license and
+`dwyl/english-words` is released under the Unlicense. The original license
+terms and attribution are retained in the manifest. The project's MIT license
+covers source code only; the word lists keep their upstream terms.

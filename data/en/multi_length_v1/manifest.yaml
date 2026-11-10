@@ -1,0 +1,56 @@
+dataset_id: multi_length_en
+version: multi_length_2026_v1
+language: en
+retrieved_at: '2026-11-10'
+description: English multi-length research dictionaries. Answers are the most frequent
+  words of each length in FrequencyWords en_50k; guesses are the union of those answers
+  and all same-length words in dwyl/english-words. Length 7 is intended as a held-out
+  transfer target for stage 6.
+sources:
+- role: answer_frequency
+  url: https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt
+  author: Hermit Dave / FrequencyWords contributors
+  license: MIT
+- role: guess_validity
+  url: https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt
+  author: dwyl/english-words contributors
+  license: Unlicense
+license:
+  status: permissive
+  note: FrequencyWords is distributed under the MIT license; dwyl/english-words is
+    released under the Unlicense. Attribution and the original license texts are retained
+    in this manifest. The project's MIT license applies to source code, not to the
+    word lists themselves.
+preparation:
+  normalization: Unicode NFC, strip, lowercase
+  validation: each word matches ^[a-z]{N}$; duplicates removed
+  answer_selection: top N words by FrequencyWords count for each length; N is recorded
+    in answer_limit
+  answer_order: lexicographic
+  guess_order: lexicographic union of answers and valid source words
+  answer_limits:
+    '4': 500
+    '6': 700
+    '7': 700
+entries:
+  '4':
+    answers_file: answers_4.txt
+    guesses_file: guesses_4.txt
+    answer_count: 500
+    guess_count: 7190
+    answers_sha256: c7f3b055f2343397efe29cdd0316f31fdc882b9dce5e68a8ddd635744b4a080d
+    guesses_sha256: 1444483ce3fab52822c680eb95ebbdae996c1acb2759daa810c4e8babeda0a14
+  '6':
+    answers_file: answers_6.txt
+    guesses_file: guesses_6.txt
+    answer_count: 700
+    guess_count: 29884
+    answers_sha256: 1ac74440bf2c86a1f894213a327adab041baf0452f63ec513ea819f7364f98f4
+    guesses_sha256: 7d6dcd4fa0b75b6c8175971a343739eec0256ace3043537e23f74b2c752e25e8
+  '7':
+    answers_file: answers_7.txt
+    guesses_file: guesses_7.txt
+    answer_count: 700
+    guess_count: 41999
+    answers_sha256: 28e9f9ace5c2f158142069b91768fccf4421a281db6e23fb6ef61e9e4a09f211
+    guesses_sha256: 49634649e8412106a3afc7e580838472c4466ca89b5bffd254a192c8554a1875

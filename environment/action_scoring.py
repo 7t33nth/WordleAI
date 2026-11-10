@@ -48,6 +48,7 @@ class ScorerConfig:
     conv_channels: int = 64
     relation_hidden_size: int = 32
     dropout: float = 0.1
+    max_word_length: int | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -64,6 +65,13 @@ class ScorerConfig:
                 raise ValueError(f"{name} must be positive")
         if not 0.0 <= self.dropout < 1.0:
             raise ValueError("dropout must be in [0, 1)")
+        if self.max_word_length is not None and int(self.max_word_length) < int(self.word_length):
+            raise ValueError("max_word_length must be at least word_length")
+
+    @property
+    def sequence_length(self) -> int:
+        """Padded sequence length consumed by the word encoder."""
+        return int(self.max_word_length or self.word_length)
 
     def to_dict(self) -> dict[str, Any]:
         return {field.name: getattr(self, field.name) for field in fields(self)}
@@ -88,7 +96,7 @@ class WordEncoder(nn.Module):
             config.embedding_size,
             padding_idx=config.vocabulary_size - 1,
         )
-        self.position_embedding = nn.Embedding(config.word_length, config.embedding_size)
+        self.position_embedding = nn.Embedding(config.sequence_length, config.embedding_size)
         self.convolution = nn.Conv1d(
             config.embedding_size,
             config.conv_channels,
@@ -101,20 +109,32 @@ class WordEncoder(nn.Module):
         self.normalization = nn.LayerNorm(config.hidden_size)
 
     def forward(self, token_ids: torch.Tensor) -> torch.Tensor:
-        if token_ids.shape[-1] != self.config.word_length:
+        sequence_length = self.config.sequence_length
+        if token_ids.shape[-1] != sequence_length:
             raise ValueError(
-                f"Token ids have last dimension {token_ids.shape[-1]}; "
-                f"expected {self.config.word_length}"
+                f"Token ids have last dimension {token_ids.shape[-1]}; expected {sequence_length}"
             )
-        positions = torch.arange(self.config.word_length, device=token_ids.device, dtype=torch.long)
+        positions = torch.arange(sequence_length, device=token_ids.device, dtype=torch.long)
         embedded = self.token_embedding(token_ids) + self.position_embedding(positions)
         leading_shape = embedded.shape[:-2]
-        flat = embedded.reshape(-1, self.config.word_length, self.config.embedding_size)
+        flat = embedded.reshape(-1, sequence_length, self.config.embedding_size)
         convolved = self.activation(self.convolution(flat.transpose(1, 2))).transpose(1, 2)
-        pooled = torch.cat(
-            [convolved.mean(dim=1), convolved.max(dim=1).values],
-            dim=-1,
-        )
+        valid = token_ids.reshape(-1, sequence_length) != self.config.vocabulary_size - 1
+        if bool(valid.all()):
+            pooled = torch.cat(
+                [convolved.mean(dim=1), convolved.max(dim=1).values],
+                dim=-1,
+            )
+        else:
+            weights = valid.to(convolved.dtype).unsqueeze(-1)
+            counts = weights.sum(dim=1).clamp(min=1.0)
+            mean = (convolved * weights).sum(dim=1) / counts
+            maximum = (
+                convolved.masked_fill(~valid.unsqueeze(-1), torch.finfo(convolved.dtype).min)
+                .max(dim=1)
+                .values
+            )
+            pooled = torch.cat([mean, maximum], dim=-1)
         output = self.normalization(self.projection(self.dropout(pooled)))
         return output.reshape(*leading_shape, self.config.hidden_size)
 

@@ -1,0 +1,106 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,across,1,2,won,tories across,012002 222222,2 1,97.282 92.894
+bc_candidate_scorer,42,africa,1,3,won,tories during africa,002200 002200 222222,3 1 1,84.709 93.276 91.122
+bc_candidate_scorer,42,almost,1,2,won,tories almost,110001 222222,2 1,95.977 89.145
+bc_candidate_scorer,42,angela,1,3,won,tories gamble angela,000010 110021 222222,22 1 1,87.251 102.681 86.846
+bc_candidate_scorer,42,arrest,1,2,won,tories arrest,102011 222222,1 1,94.238 89.628
+bc_candidate_scorer,42,assume,1,3,won,tories abacay assume,000011 200000 222222,13 1 1,97.695 102.752 91.647
+bc_candidate_scorer,42,august,1,2,won,tories august,100001 222222,1 1,86.719 89.166
+bc_candidate_scorer,42,became,1,3,won,tories gamble became,000010 011102 222222,22 1 1,102.416 87.775 96.850
+bc_candidate_scorer,42,bought,1,2,won,tories bought,120000 222222,4 1,89.572 97.393
+bc_candidate_scorer,42,breaks,1,2,won,tories breaks,001012 222222,5 1,86.214 90.158
+bc_candidate_scorer,42,buying,1,3,won,tories accupy buying,000200 000101 222222,12 1 1,113.978 87.982 94.853
+bc_candidate_scorer,42,called,1,3,won,tories caplan called,000020 220200 222222,20 1 1,88.134 95.651 89.999
+bc_candidate_scorer,42,camera,1,3,won,tories crural camera,001010 210010 222222,15 1 1,87.611 100.393 86.800
+bc_candidate_scorer,42,caused,1,3,won,tories cheepy caused,000021 201000 222222,9 1 1,90.783 103.606 97.842
+bc_candidate_scorer,42,center,1,2,won,tories center,101020 222222,11 1,90.511 98.161
+bc_candidate_scorer,42,cheese,1,3,won,tories abacay cheese,000011 000100 222222,13 3 1,89.467 95.659 90.182
+bc_candidate_scorer,42,claire,1,2,won,tories claire,001210 222222,3 1,88.380 100.624
+bc_candidate_scorer,42,commit,1,2,won,tories commit,120100 222222,2 1,90.277 99.601
+bc_candidate_scorer,42,dancer,1,3,won,tories dewcap dancer,001020 210210 222222,18 1 1,98.299 100.003 91.402
+bc_candidate_scorer,42,danger,1,3,won,tories dewcap danger,001020 210010 222222,18 1 1,93.514 91.616 97.009
+bc_candidate_scorer,42,dealer,1,3,won,tories dewcap dealer,001020 220010 222222,18 1 1,89.905 91.384 106.304
+bc_candidate_scorer,42,demand,1,3,won,tories gamble demand,000010 012001 222222,22 1 1,90.114 111.176 92.771
+bc_candidate_scorer,42,detail,1,2,won,tories detail,100110 222222,8 1,98.879 91.455
+bc_candidate_scorer,42,drinks,1,3,won,tories brings drinks,001102 022202 222222,3 1 1,101.602 92.936 99.391
+bc_candidate_scorer,42,driver,1,4,won,tories abrade durned driver,001120 001011 201020 222222,11 5 1 1,94.826 98.695 95.477 112.338
+bc_candidate_scorer,42,dumped,1,4,won,tories caplan jumped dumped,000020 001000 022222 222222,20 2 1 1,95.301 92.601 114.015 91.220
+bc_candidate_scorer,42,entire,1,2,won,tories entire,101210 222222,1 1,96.468 87.740
+bc_candidate_scorer,42,escort,1,2,won,tories escort,111011 222222,1 1,95.272 88.959
+bc_candidate_scorer,42,expect,1,3,won,tories heptal expect,100010 012100 222222,17 1 1,86.753 108.929 97.896
+bc_candidate_scorer,42,expert,1,3,won,tories centre expert,101010 010121 222222,12 1 1,91.853 89.200 97.380
+bc_candidate_scorer,42,facing,1,3,won,tories accupy facing,000200 102000 222222,12 1 1,89.903 84.734 105.479
+bc_candidate_scorer,42,favour,1,3,won,tories around favour,011000 111100 222222,7 1 1,96.322 96.273 86.717
+bc_candidate_scorer,42,fields,1,3,won,tories beings fields,000112 011002 222222,3 1 1,110.327 94.253 95.346
+bc_candidate_scorer,42,forces,1,2,won,tories forces,022022 222222,2 1,87.975 90.281
+bc_candidate_scorer,42,friday,1,3,won,tories afraid friday,001100 111011 222222,2 1 1,100.472 89.824 95.299
+bc_candidate_scorer,42,garage,1,3,won,tories barely garage,002010 022100 222222,5 1 1,90.373 105.495 95.025
+bc_candidate_scorer,42,german,1,3,won,tories barely german,002010 012100 222222,5 1 1,108.995 90.071 100.208
+bc_candidate_scorer,42,giving,0,6,lost,tories accupy acting coring muting curing,000200 000000 000222 000222 000222 000222,12 3 3 3 3 3,86.271 86.813 105.891 91.104 95.503 89.747
+bc_candidate_scorer,42,global,1,3,won,tories bloody global,010000 122000 222222,2 1 1,98.173 99.102 93.360
+bc_candidate_scorer,42,gordon,1,2,won,tories gordon,022000 222222,5 1,89.908 87.569
+bc_candidate_scorer,42,idiots,1,3,won,tories asdics idiots,110102 001102 222222,1 1 1,104.548 90.306 94.357
+bc_candidate_scorer,42,indian,1,4,won,tories accupy making indian,000200 100000 010210 222222,12 3 1 1,87.318 94.601 91.927 118.325
+bc_candidate_scorer,42,intend,1,3,won,tories detail intend,100110 112010 222222,8 1 1,106.497 90.665 89.247
+bc_candidate_scorer,42,invite,1,3,won,tories active invite,100210 001212 222222,3 1 1,91.211 104.086 89.161
+bc_candidate_scorer,42,jordan,1,3,won,tories gordon jordan,022000 022202 222222,5 1 1,92.235 99.087 89.322
+bc_candidate_scorer,42,joseph,1,3,won,tories accupy joseph,020011 000020 222222,1 1 1,94.533 108.776 91.878
+bc_candidate_scorer,42,jungle,1,3,won,tories gamble jungle,000010 100022 222222,22 1 1,97.678 96.786 86.901
+bc_candidate_scorer,42,justin,1,2,won,tories justin,100101 222222,4 1,103.433 86.391
+bc_candidate_scorer,42,kicked,1,3,won,tories camped kicked,000120 100022 222222,8 1 1,94.802 87.946 95.607
+bc_candidate_scorer,42,ladies,1,3,won,tories babies ladies,000222 020222 222222,2 1 1,92.996 97.167 80.918
+bc_candidate_scorer,42,landed,1,3,won,tories caplan landed,000020 020101 222222,20 1 1,102.906 86.882 94.751
+bc_candidate_scorer,42,liquor,1,4,won,tories urging ardour liquor,011100 110100 000112 222222,2 1 1 1,87.960 92.871 90.240 87.876
+bc_candidate_scorer,42,little,1,4,won,tories detail bietle little,100110 012011 020222 222222,8 1 1 1,107.078 94.855 100.041 80.343
+bc_candidate_scorer,42,london,1,3,won,tories common london,020000 020022 222222,8 1 1,96.845 88.806 87.562
+bc_candidate_scorer,42,lonely,1,4,won,tories abulic lovely lonely,020010 000100 220222 222222,4 2 1 1,98.373 88.152 98.289 88.031
+bc_candidate_scorer,42,lovely,1,3,won,tories abulic lovely,020010 000100 222222,4 2 1,94.585 109.449 91.873
+bc_candidate_scorer,42,marcus,1,2,won,tories marcus,002002 222222,1 1,87.865 104.759
+bc_candidate_scorer,42,martha,1,2,won,tories martha,102000 222222,1 1,88.417 96.249
+bc_candidate_scorer,42,matter,1,4,won,tories center butter matter,101020 000222 002222 222222,11 3 1 1,88.840 95.992 88.300 87.117
+bc_candidate_scorer,42,mental,1,3,won,tories heptal mental,100010 020222 222222,17 1 1,110.235 99.319 98.322
+bc_candidate_scorer,42,mickey,1,3,won,tories camped mickey,000120 101020 222222,8 1 1,87.258 94.666 89.058
+bc_candidate_scorer,42,middle,1,3,won,tories diacle middle,000110 120022 222222,6 1 1,98.456 97.113 83.938
+bc_candidate_scorer,42,mister,1,3,won,tories cither mister,101121 021022 222222,2 2 1,106.087 88.966 111.822
+bc_candidate_scorer,42,monday,1,3,won,tories common monday,020000 021001 222222,8 1 1,85.118 99.740 90.868
+bc_candidate_scorer,42,morgan,1,3,won,tories gordon morgan,022000 122002 222222,5 1 1,96.907 86.912 88.644
+bc_candidate_scorer,42,movies,1,3,won,tories bodies movies,020222 020222 222222,2 1 1,102.393 87.463 96.089
+bc_candidate_scorer,42,murder,1,3,won,tories bedawn murder,002020 011000 222222,10 1 1,91.167 109.271 91.193
+bc_candidate_scorer,42,oliver,1,2,won,tories oliver,011120 222222,1 1,89.932 90.316
+bc_candidate_scorer,42,packed,1,3,won,tories caplan packed,000020 121000 222222,20 1 1,101.735 96.422 85.067
+bc_candidate_scorer,42,papers,0,6,lost,tories breaks arpens aspers appels crisps,001012 011102 112202 102222 112202 010012,5 1 1 1 1 1,102.084 93.124 100.687 106.029 99.314 88.004
+bc_candidate_scorer,42,pardon,1,2,won,tories pardon,012000 222222,2 1,95.536 87.761
+bc_candidate_scorer,42,patrol,1,3,won,tories amoral patrol,111000 101202 222222,1 1 1,88.615 104.125 88.531
+bc_candidate_scorer,42,poison,1,3,won,tories cousin poison,020101 020212 222222,2 1 1,95.384 92.489 111.585
+bc_candidate_scorer,42,police,1,4,won,tories almice clypei police,020210 010222 110111 222222,2 1 1 1,99.381 106.680 93.178 97.020
+bc_candidate_scorer,42,prayer,1,4,won,tories dewcap player prayer,001020 010011 202222 222222,18 2 1 1,85.300 93.835 88.806 87.017
+bc_candidate_scorer,42,prints,1,3,won,tories brings prints,101102 022202 222222,2 1 1,102.062 84.901 109.303
+bc_candidate_scorer,42,public,1,3,won,tories philip public,000100 200220 222222,6 1 1,86.609 89.012 85.465
+bc_candidate_scorer,42,pushed,1,3,won,tories cheepy pushed,000021 011010 222222,9 1 1,87.863 99.372 88.340
+bc_candidate_scorer,42,reason,1,2,won,tories reason,011011 222222,1 1,93.240 89.122
+bc_candidate_scorer,42,recall,1,3,won,tories crural recall,001010 110012 222222,15 1 1,82.032 110.193 96.907
+bc_candidate_scorer,42,record,1,3,won,tories orange record,011010 110001 222222,7 2 1,97.118 85.341 97.688
+bc_candidate_scorer,42,resist,1,4,won,tories breast christ resist,101211 011022 001222 222222,1 1 1 1,89.835 87.738 101.723 92.106
+bc_candidate_scorer,42,return,1,3,won,tories centre return,101010 021120 222222,12 1 1,98.623 93.698 117.247
+bc_candidate_scorer,42,review,1,3,won,tories awhirl review,001220 010210 222222,2 1 1,96.807 96.480 90.330
+bc_candidate_scorer,42,rotten,1,3,won,tories bother rotten,121020 022021 222222,4 1 1,94.756 90.433 84.113
+bc_candidate_scorer,42,sample,1,4,won,tories abacay cheaps sample,000011 100000 001111 222222,13 2 1 1,104.785 88.843 95.631 88.814
+bc_candidate_scorer,42,series,1,3,won,tories buries series,002222 002222 222222,1 1 1,112.306 90.054 96.095
+bc_candidate_scorer,42,should,1,4,won,tories closky choush should,010001 012100 022210 222222,4 1 1 1,89.435 88.060 104.008 87.621
+bc_candidate_scorer,42,silent,1,3,won,tories bietle silent,100111 021110 222222,2 1 1,96.973 87.249 95.474
+bc_candidate_scorer,42,social,1,3,won,tories accupy social,020201 102000 222222,2 1 1,97.574 96.782 89.344
+bc_candidate_scorer,42,solved,1,3,won,tories comped solved,020021 020022 222222,1 1 1,88.172 103.805 87.529
+bc_candidate_scorer,42,spirit,1,3,won,tories astrid spirit,101101 011220 222222,1 1 1,95.918 87.453 92.061
+bc_candidate_scorer,42,status,1,6,won,tories abcess fastus flatus cactus status,100002 100012 011222 002222 010222 222222,3 2 1 1 1 1,87.111 88.479 119.194 89.212 103.156 87.801
+bc_candidate_scorer,42,stones,1,4,won,tories chosen atones stones,110022 002121 022222 222222,1 1 1 1,95.384 88.706 111.266 94.659
+bc_candidate_scorer,42,sudden,1,3,won,tories cheepy sudden,000021 001000 222222,9 1 1,89.083 87.771 115.296
+bc_candidate_scorer,42,summer,1,3,won,tories camped summer,001021 002020 222222,7 1 1,90.896 94.759 95.576
+bc_candidate_scorer,42,taking,1,3,won,tories acting taking,200200 101222 222222,2 1 1,102.415 90.644 101.844
+bc_candidate_scorer,42,talent,0,6,lost,tories heptal accent basest lateen caveat,200010 010111 100222 020202 121201 020202,4 1 1 1 1 1,92.185 94.760 84.019 89.557 117.047 85.012
+bc_candidate_scorer,42,toward,1,2,won,tories toward,221000 222222,1 1,86.506 100.465
+bc_candidate_scorer,42,trying,1,2,won,tories trying,201200 222222,1 1,94.565 93.293
+bc_candidate_scorer,42,twelve,1,3,won,tories heptal twelve,200010 010101 222222,4 1 1,90.810 87.924 105.900
+bc_candidate_scorer,42,virgin,1,3,won,tories afraid virgin,002100 002020 222222,2 1 1,88.524 108.007 89.915
+bc_candidate_scorer,42,wilson,1,3,won,tories bishop wilson,010101 021020 222222,2 1 1,90.458 83.547 98.227
+bc_candidate_scorer,42,worked,1,3,won,tories bedawn worked,022020 011010 222222,6 1 1,95.331 85.825 103.526
+bc_candidate_scorer,42,worthy,1,3,won,tories forgot worthy,122000 022001 222222,2 1 1,86.765 95.876 90.305

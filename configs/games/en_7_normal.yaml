@@ -1,0 +1,12 @@
+# English seven-letter game, Normal Mode.
+# Held out from multi-length training and used as the stage-6 transfer target.
+name: en_7_normal
+language: configs/languages/en.yaml
+word_length: 7
+max_attempts: 6
+mode: normal
+rule_set: classic_v1
+allow_repeat_guesses: false
+dictionary_version: multi_length_2026_v1
+manifest: data/en/multi_length_v1/manifest.yaml
+answer_prior: null

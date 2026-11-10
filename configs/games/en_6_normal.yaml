@@ -1,0 +1,11 @@
+# English six-letter game, Normal Mode (multi-length research configuration).
+name: en_6_normal
+language: configs/languages/en.yaml
+word_length: 6
+max_attempts: 6
+mode: normal
+rule_set: classic_v1
+allow_repeat_guesses: false
+dictionary_version: multi_length_2026_v1
+manifest: data/en/multi_length_v1/manifest.yaml
+answer_prior: null

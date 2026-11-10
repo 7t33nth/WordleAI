@@ -1,0 +1,76 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,adam,1,3,won,lase mdnt adam,0100 1200 2222,20 1 1,25.770 19.503 19.538
+bc_candidate_scorer,42,andy,1,3,won,lase mdnt andy,0100 0110 2222,20 1 1,18.584 17.009 19.474
+bc_candidate_scorer,42,army,1,4,won,lase mdnt akka army,0100 1000 2000 2222,20 1 1 1,19.940 17.639 17.687 18.866
+bc_candidate_scorer,42,babe,1,4,won,lase mktg dbrn babe,0202 0000 0100 2222,28 8 1 1,15.504 17.097 18.476 18.548
+bc_candidate_scorer,42,base,1,3,won,lase case base,0222 0222 2222,2 1 1,18.808 18.792 19.326
+bc_candidate_scorer,42,best,1,3,won,lase west best,0021 0222 2222,6 3 1,20.803 19.409 18.247
+bc_candidate_scorer,42,book,1,4,won,lase torn cmdg book,0000 0200 0000 2222,85 11 2 1,16.246 18.804 18.989 20.137
+bc_candidate_scorer,42,club,1,4,won,lase foil kwhr club,1000 0001 0000 2222,26 2 2 1,19.443 18.707 19.248 18.897
+bc_candidate_scorer,42,code,1,5,won,lase mktg dbrn hide code,0002 0000 1000 0022 2222,43 21 2 1 1,21.222 18.386 18.345 17.875 18.678
+bc_candidate_scorer,42,cool,1,4,won,lase foil kwhr cool,1000 0202 0000 2222,26 3 2 1,18.447 18.604 19.004 18.695
+bc_candidate_scorer,42,copy,1,6,won,lase torn cmdg cook chop copy,0000 0200 2000 2200 2011 2222,85 11 2 1 1 1,14.071 18.321 19.141 19.451 19.107 19.421
+bc_candidate_scorer,42,crew,1,3,won,lase teen crew,0001 0020 2222,37 7 1,18.345 18.370 19.023
+bc_candidate_scorer,42,dark,1,4,won,lase mdnt card dark,0200 0100 0221 2222,43 4 1 1,18.559 18.847 19.152 18.542
+bc_candidate_scorer,42,deal,1,4,won,lase meal akal deal,1101 0222 0022 2222,4 2 2 1,20.493 19.873 19.401 19.180
+bc_candidate_scorer,42,dear,1,6,won,lase meat adaw head dean dear,0101 0220 0120 0221 2220 2222,22 13 5 2 1 1,18.616 18.527 16.057 19.522 19.452 18.840
+bc_candidate_scorer,42,dick,1,6,won,lase torn cafh kick pick dick,0000 0000 1000 0222 0222 2222,85 8 3 2 1 1,18.385 19.928 21.046 18.990 19.223 18.630
+bc_candidate_scorer,42,down,1,4,won,lase torn djin down,0000 0202 2002 2222,85 6 1 1,19.081 18.249 19.473 18.682
+bc_candidate_scorer,42,dude,1,4,won,lase mktg dbrn dude,0002 0000 2000 2222,43 21 1 1,18.601 18.463 20.141 18.238
+bc_candidate_scorer,42,each,1,3,won,lase cath each,0201 1202 2222,1 1 1,18.301 19.233 18.821
+bc_candidate_scorer,42,eggs,1,3,won,lase need eggs,0011 0100 2222,18 1 1,18.981 18.441 19.224
+bc_candidate_scorer,42,ends,1,3,won,lase need ends,0011 1101 2222,18 1 1,18.634 18.213 18.760
+bc_candidate_scorer,42,even,1,3,won,lase teen even,0001 0122 2222,37 1 1,20.714 18.924 19.273
+bc_candidate_scorer,42,ever,1,4,won,lase teen crew ever,0001 0120 0120 2222,37 1 1 1,19.128 18.211 17.306 18.934
+bc_candidate_scorer,42,fair,1,4,won,lase mdnt bkpr fair,0200 0000 0002 2222,43 10 2 1,18.963 19.195 18.860 19.034
+bc_candidate_scorer,42,fall,1,5,won,lase chil kwhr ball fall,1200 0002 0000 0222 2222,15 5 4 2 1,20.843 18.524 18.318 18.196 18.327
+bc_candidate_scorer,42,fish,1,3,won,lase hopi fish,0020 1001 2222,17 2 1,18.896 18.367 18.063
+bc_candidate_scorer,42,gary,1,4,won,lase mdnt bkpr gary,0200 0000 0001 2222,43 10 1 1,18.342 18.541 18.236 16.468
+bc_candidate_scorer,42,good,1,4,won,lase torn cmdg good,0000 0200 0011 2222,85 11 1 1,18.495 18.982 18.532 18.841
+bc_candidate_scorer,42,hadn,1,4,won,lase mdnt dawn hadn,0200 0110 1202 2222,43 2 1 1,18.584 18.135 18.845 18.420
+bc_candidate_scorer,42,have,1,5,won,lase mktg dbrn face have,0202 0000 0000 0202 2222,28 8 2 1 1,19.849 18.968 19.927 18.800 18.867
+bc_candidate_scorer,42,head,1,4,won,lase meat adaw head,0101 0220 0120 2222,22 13 5 1,18.095 19.087 19.511 18.476
+bc_candidate_scorer,42,hear,1,4,won,lase meat adaw hear,0101 0220 0020 2222,22 13 6 1,19.199 18.888 19.186 15.792
+bc_candidate_scorer,42,hold,1,4,won,lase foil kwhr hold,1000 0201 0010 2222,26 5 2 1,20.249 18.973 19.888 18.989
+bc_candidate_scorer,42,hour,1,5,won,lase torn door four hour,0000 0210 0202 0222 2222,85 8 3 2 1,19.109 18.737 19.264 18.657 18.480
+bc_candidate_scorer,42,hurt,1,3,won,lase torn hurt,0000 1020 2222,85 1 1,19.356 18.736 21.165
+bc_candidate_scorer,42,jerk,1,5,won,lase teen adam jeff jerk,0001 0200 0000 2200 2222,37 5 5 1 1,18.346 18.261 19.114 18.228 17.696
+bc_candidate_scorer,42,john,1,4,won,lase torn djin john,0000 0202 0102 2222,85 6 1 1,16.494 17.876 18.305 19.675
+bc_candidate_scorer,42,join,1,4,won,lase torn djin join,0000 0202 0122 2222,85 6 1 1,18.897 20.195 18.534 18.978
+bc_candidate_scorer,42,josh,1,3,won,lase hopi josh,0020 1200 2222,17 2 1,18.160 18.301 15.978
+bc_candidate_scorer,42,jump,1,4,won,lase torn cafh jump,0000 0000 0000 2222,85 8 2 1,18.550 18.334 18.431 14.457
+bc_candidate_scorer,42,loss,1,4,won,lase lost bchs loss,2020 2220 0002 2222,3 1 1 1,18.721 19.453 19.897 18.708
+bc_candidate_scorer,42,made,1,4,won,lase mktg dbrn made,0202 2000 1000 2222,28 1 1 1,19.773 18.354 19.100 18.493
+bc_candidate_scorer,42,make,1,3,won,lase mktg make,0202 2100 2222,28 1 1,19.369 19.067 19.017
+bc_candidate_scorer,42,male,1,4,won,lase akka acle male,1202 1000 1022 2222,1 1 1 1,18.628 19.066 19.329 19.147
+bc_candidate_scorer,42,must,1,4,won,lase hopi just must,0020 0000 0222 2222,17 3 1 1,19.123 19.337 18.594 18.639
+bc_candidate_scorer,42,papa,1,5,won,lase mdnt bkpr capa papa,0200 0000 0020 0222 2222,43 10 1 1 1,19.029 19.215 18.650 17.370 15.070
+bc_candidate_scorer,42,pass,1,4,won,lase caph past pass,0220 0210 2220 2222,8 2 1 1,20.091 18.902 18.992 18.590
+bc_candidate_scorer,42,piss,1,3,won,lase hopi piss,0020 0011 2222,17 1 1,15.548 18.395 18.893
+bc_candidate_scorer,42,pray,1,4,won,lase mdnt crap pray,0100 0000 0221 2222,20 6 1 1,18.680 18.259 18.622 20.071
+bc_candidate_scorer,42,pure,1,5,won,lase mktg dbrn fire pure,0002 0000 0020 0022 2222,43 21 4 3 1,19.901 18.432 19.626 19.148 19.074
+bc_candidate_scorer,42,rich,1,4,won,lase torn kwhr rich,0000 0010 0011 2222,85 3 1 1,19.105 18.942 18.335 18.975
+bc_candidate_scorer,42,rise,1,4,won,lase nori echt rise,0022 0011 1000 2222,3 1 1 1,18.390 19.398 19.786 18.897
+bc_candidate_scorer,42,rose,1,4,won,lase nori awag rose,0022 0210 0000 2222,3 1 1 1,19.415 18.417 18.480 18.745
+bc_candidate_scorer,42,runs,1,4,won,lase gout bchs runs,0010 0010 0002 2222,34 3 1 1,19.406 19.210 18.805 18.499
+bc_candidate_scorer,42,sake,1,4,won,lase mktg akka sake,0212 0100 1020 2222,4 1 1 1,20.074 19.903 19.307 19.018
+bc_candidate_scorer,42,seat,1,3,won,lase adjt seat,0111 1002 2222,2 1 1,18.435 18.116 18.296
+bc_candidate_scorer,42,shit,1,4,won,lase gout chit shit,0010 0002 0222 2222,34 1 1 1,17.220 18.398 18.520 18.845
+bc_candidate_scorer,42,sign,0,6,lost,lase gout pkgs digs nibs gins,0010 1000 0021 0221 1201 1211,34 2 1 1 1 1,20.025 19.481 19.540 18.560 18.777 19.273
+bc_candidate_scorer,42,site,1,3,won,lase mktg site,0012 0020 2222,5 1 1,19.258 18.287 16.872
+bc_candidate_scorer,42,soft,1,4,won,lase gout bskt soft,0010 0202 0102 2222,34 2 2 1,18.411 18.372 19.498 20.428
+bc_candidate_scorer,42,soon,1,5,won,lase gout boys corn soon,0010 0200 0201 0202 2222,34 4 1 1 1,18.323 19.458 18.731 19.340 19.404
+bc_candidate_scorer,42,suck,1,4,won,lase gout bchs suck,0010 0010 0101 2222,34 3 1 1,19.063 19.148 19.125 18.532
+bc_candidate_scorer,42,take,1,4,won,lase mktg awfu take,0202 0110 1000 2222,28 1 1 1,20.286 19.729 18.458 18.432
+bc_candidate_scorer,42,taxi,1,4,won,lase mdnt bath taxi,0200 0001 0210 2222,43 3 1 1,18.952 19.042 19.168 19.051
+bc_candidate_scorer,42,they,1,4,won,lase teen them they,0001 2020 2220 2222,37 3 1 1,18.604 18.849 19.035 20.249
+bc_candidate_scorer,42,thou,1,3,won,lase torn thou,0000 2100 2222,85 1 1,20.155 19.104 18.847
+bc_candidate_scorer,42,tied,1,4,won,lase teen them tied,0001 2020 2020 2222,37 3 1 1,18.228 16.545 18.617 18.827
+bc_candidate_scorer,42,type,1,6,won,lase mktg auth fute ewte type,0002 0010 0010 0012 0012 2222,43 3 2 2 1 1,18.396 19.059 18.463 20.307 19.609 19.087
+bc_candidate_scorer,42,view,1,4,won,lase teen crew view,0001 0020 0022 2222,37 7 1 1,18.613 19.335 19.389 19.269
+bc_candidate_scorer,42,wash,1,3,won,lase caph wash,0220 0202 2222,8 1 1,18.928 19.371 19.180
+bc_candidate_scorer,42,wear,1,5,won,lase meat adaw weak wear,0101 0220 0021 2220 2222,22 13 2 1 1,19.415 19.029 19.316 18.831 19.416
+bc_candidate_scorer,42,when,1,4,won,lase teen open when,0001 0022 0022 2222,37 2 1 1,18.135 18.025 19.790 18.771
+bc_candidate_scorer,42,whoa,1,4,won,lase mdnt crap whoa,0100 0000 0010 2222,20 6 1 1,19.656 19.064 18.145 19.746
+bc_candidate_scorer,42,wood,1,5,won,lase torn cmdg food wood,0000 0200 0010 0222 2222,85 11 2 1 1,19.489 18.561 19.415 17.754 16.281
+bc_candidate_scorer,42,york,1,4,won,lase torn work york,0000 0220 0222 2222,85 4 1 1,15.619 13.947 17.218 19.374

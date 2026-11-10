@@ -121,8 +121,7 @@ def _load_game_and_split(args: argparse.Namespace):
         config_value = "configs/games/en_5_normal.yaml"
     config = load_game_config(root / str(config_value))
     split_seed = int(
-        getattr(args, "split_seed", None)
-        or experiment.get("split", {}).get("seed", 42)
+        getattr(args, "split_seed", None) or experiment.get("split", {}).get("seed", 42)
     )
     split = get_or_create_split(config, seed=split_seed, ratios=_split_ratios(experiment))
     return root, config, split, experiment
@@ -313,7 +312,11 @@ def command_env_check(args: argparse.Namespace) -> int:
 
     config = load_game_config(args.config)
     matrix = _load_matrix(config, use_cache=not args.no_cache)
-    table = FeatureTable(config)
+    table = FeatureTable(
+        config,
+        padded_length=args.padded_length,
+        length_features=args.length_features,
+    )
     env = WordleEnv(config, matrix, answer_pool=config.answer_words, table=table)
     check_environment(env)
 
@@ -360,7 +363,11 @@ def command_bc_generate(args: argparse.Namespace) -> int:
         return 2
 
     matrix = _load_matrix(config, use_cache=not args.no_cache)
-    table = FeatureTable(config)
+    table = FeatureTable(
+        config,
+        padded_length=args.padded_length,
+        length_features=args.length_features,
+    )
     expert_factory = _make_solver_factory(expert_name, matrix)
 
     _print(f"BC generation: {config.describe()}")
@@ -389,6 +396,17 @@ def command_bc_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_dataset_for(config, path: str, table):
+    """Load a dataset and validate it against an explicit (possibly padded) table."""
+    from solvers.imitation import ExpertDataset
+
+    dataset = ExpertDataset.load(path)
+    if dataset.metadata.get("config_fingerprint") != config.dictionary_fingerprint:
+        raise ValueError(f"BC dataset {path} was generated for a different game configuration")
+    dataset.validate_against(table)
+    return dataset
+
+
 def command_bc_train(args: argparse.Namespace) -> int:
     experiment: dict = {}
     if args.experiment:
@@ -407,17 +425,23 @@ def command_bc_train(args: argparse.Namespace) -> int:
 
     try:
         from environment.observations import FeatureTable
-        from solvers.imitation import BCTrainingConfig, ExpertDataset, train_bc
+        from solvers.imitation import BCTrainingConfig, train_bc
     except ImportError:
         _print("PyTorch is required for BC training; install with: pip install -e '.[ml]'")
         return 2
 
-    dataset = ExpertDataset.load(args.dataset, config)
+    table = FeatureTable(
+        config,
+        padded_length=args.padded_length,
+        length_features=args.length_features,
+    )
+    dataset = _load_dataset_for(config, args.dataset, table)
     validation_dataset = (
-        ExpertDataset.load(args.validation_dataset, config) if args.validation_dataset else None
+        _load_dataset_for(config, args.validation_dataset, table)
+        if args.validation_dataset
+        else None
     )
     training = BCTrainingConfig.from_dict(training_data)
-    table = FeatureTable(config)
     default_output = experiment.get("output") or f"models/bc_{config.name}"
     output = _output_path(default_project_root(), args.output, default_output)
 
@@ -453,6 +477,116 @@ def command_bc_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_config_dataset_pairs(values: list[str] | None) -> list[tuple[Path, Path]]:
+    pairs: list[tuple[Path, Path]] = []
+    for value in values or []:
+        config_value, separator, dataset_value = value.partition("=")
+        if not separator or not config_value.strip() or not dataset_value.strip():
+            raise SystemExit(
+                f"Expected GAME_CONFIG=DATASET, got {value!r}; "
+                "for example configs/games/en_4_normal.yaml=data/bc/en_4_normal/train.npz"
+            )
+        pairs.append((Path(config_value.strip()), Path(dataset_value.strip())))
+    return pairs
+
+
+def command_bc_train_multi(args: argparse.Namespace) -> int:
+    root = default_project_root()
+    experiment: dict = {}
+    if args.experiment:
+        experiment = _load_experiment(Path(args.experiment))
+    training_data = _training_overrides(
+        experiment.get("training", {}),
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        learning_rate=args.learning_rate,
+        device=args.device,
+        seed=args.seed,
+        max_batches=args.max_batches,
+    )
+
+    try:
+        from environment.observations import FeatureTable
+        from solvers.imitation import BCTrainingConfig, train_multilength_bc
+    except ImportError:
+        _print("PyTorch is required for BC training; install with: pip install -e '.[ml]'")
+        return 2
+
+    train_pairs = _parse_config_dataset_pairs(args.train)
+    validation_pairs = _parse_config_dataset_pairs(args.validation)
+    if not train_pairs:
+        raise SystemExit("Provide at least one --train GAME_CONFIG=DATASET pair")
+
+    def resolve(value: Path) -> Path:
+        return value if value.is_absolute() else root / value
+
+    configs = [load_game_config(resolve(path)) for path, _ in train_pairs]
+    validation_configs = [load_game_config(resolve(path)) for path, _ in validation_pairs]
+    all_configs = configs + validation_configs
+    padded_length = args.padded_length or max(config.word_length for config in all_configs)
+    length_features = args.length_features
+    tables = [
+        FeatureTable(config, padded_length=padded_length, length_features=length_features)
+        for config in all_configs
+    ]
+
+    datasets = [
+        (config, _load_dataset_for(config, str(resolve(dataset_path)), table))
+        for config, (_, dataset_path), table in zip(
+            configs, train_pairs, tables[: len(train_pairs)], strict=True
+        )
+    ]
+    validation_datasets = [
+        (config, _load_dataset_for(config, str(resolve(dataset_path)), table))
+        for config, (_, dataset_path), table in zip(
+            validation_configs, validation_pairs, tables[len(train_pairs) :], strict=True
+        )
+    ]
+
+    training = BCTrainingConfig.from_dict(training_data)
+    default_output = experiment.get("output") or "models/bc_multilength"
+    output = _output_path(root, args.output, default_output)
+
+    _print("BC multi-length training")
+    for config, dataset in datasets:
+        _print(
+            f"  train: {config.name} (L={config.word_length}, guesses={config.n_guesses}, "
+            f"samples={dataset.n_samples})"
+        )
+    for config, dataset in validation_datasets:
+        _print(
+            f"  validation: {config.name} (L={config.word_length}, "
+            f"guesses={config.n_guesses}, samples={dataset.n_samples})"
+        )
+    _print(
+        f"  padded_length={padded_length}, length_features={tables[0].length_features}, "
+        f"observation_dim={tables[0].observation_dim}, device={training.device}"
+    )
+
+    def progress(epoch: int, total_epochs: int, entry: dict) -> None:
+        train = entry["train"]
+        message = (
+            f"  epoch {epoch}/{total_epochs}: train_loss={train['loss']:.4f}, "
+            f"train_acc={train['accuracy']:.3f}"
+        )
+        if "validation" in entry:
+            validation = entry["validation"]
+            message += f", val_loss={validation['loss']:.4f}, val_acc={validation['accuracy']:.3f}"
+        _print(message)
+
+    metrics = train_multilength_bc(
+        datasets,
+        output,
+        validation_datasets=validation_datasets or None,
+        training=training,
+        tables=tables,
+        progress=progress,
+    )
+    _print(f"Saved BC checkpoint to {metrics['checkpoint']}")
+    _print(f"Best epoch: {metrics['best_epoch']} (monitor loss {metrics['best_monitor_loss']:.4f})")
+    return 0
+
+
 def command_evaluate(args: argparse.Namespace) -> int:
     root, config, split, _ = _load_game_and_split(args)
     answers = split.words(args.split)
@@ -468,7 +602,6 @@ def command_evaluate(args: argparse.Namespace) -> int:
     except ImportError:
         _print("The environment package is unavailable")
         return 2
-    table = FeatureTable(config)
 
     if args.kind == "bc":
         try:
@@ -479,18 +612,18 @@ def command_evaluate(args: argparse.Namespace) -> int:
         base = CandidateScorerSolver.from_checkpoint(
             config,
             model_path,
-            table=table,
             device=args.device,
             deterministic=not args.stochastic,
             seed=args.seed,
         )
+        table = base.table
 
         def factory(episode_seed_value: int):
             return CandidateScorerSolver(
                 config,
                 base.model,
                 base.scorer_config,
-                table=table,
+                table=base.table,
                 device=base.device,
                 deterministic=base.deterministic,
                 temperature=base.temperature,
@@ -499,6 +632,7 @@ def command_evaluate(args: argparse.Namespace) -> int:
 
         solver_name = "bc_candidate_scorer"
     else:
+        table = FeatureTable(config)
         try:
             from solvers.ppo_training import MaskablePPOSolver, load_ppo_model
         except ImportError:
@@ -646,7 +780,9 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_argument("--config", help="game config YAML (overrides experiment)")
     benchmark.add_argument("--split", choices=["train", "validation", "test"])
     benchmark.add_argument("--solvers", nargs="+", choices=list(SOLVER_NAMES))
-    benchmark.add_argument("--seed", type=int, help="solver evaluation seed (does not change the split)")
+    benchmark.add_argument(
+        "--seed", type=int, help="solver evaluation seed (does not change the split)"
+    )
     benchmark.add_argument(
         "--split-seed",
         type=int,
@@ -677,6 +813,17 @@ def build_parser() -> argparse.ArgumentParser:
     env_check.add_argument("--config", default="configs/games/en_5_normal.yaml")
     env_check.add_argument("--answer", help="explicit answer for the sample reset")
     env_check.add_argument("--seed", type=int, default=42)
+    env_check.add_argument(
+        "--padded-length",
+        type=int,
+        help="pad words to this length for multi-length observations",
+    )
+    env_check.add_argument(
+        "--length-features",
+        type=int,
+        choices=[0, 2],
+        help="number of explicit word-length scalars (default: 2 when padded)",
+    )
     env_check.add_argument("--no-cache", action="store_true")
     env_check.set_defaults(func=command_env_check)
 
@@ -691,6 +838,17 @@ def build_parser() -> argparse.ArgumentParser:
     bc_generate.add_argument("--seed", type=int, help="expert episode seed")
     bc_generate.add_argument("--split-seed", type=int, help="locked split seed")
     bc_generate.add_argument("--limit", type=int, help="generate only the first N answers")
+    bc_generate.add_argument(
+        "--padded-length",
+        type=int,
+        help="pad words to this length for multi-length models",
+    )
+    bc_generate.add_argument(
+        "--length-features",
+        type=int,
+        choices=[0, 2],
+        help="number of explicit word-length scalars (default: 2 when padded)",
+    )
     bc_generate.add_argument("--no-cache", action="store_true")
     bc_generate.set_defaults(func=command_bc_generate)
 
@@ -706,7 +864,55 @@ def build_parser() -> argparse.ArgumentParser:
     bc_train.add_argument("--device", help="auto, cpu or cuda")
     bc_train.add_argument("--seed", type=int)
     bc_train.add_argument("--max-batches", type=int, help="limit batches per epoch")
+    bc_train.add_argument(
+        "--padded-length",
+        type=int,
+        help="pad words to this length (default: the game word length)",
+    )
+    bc_train.add_argument(
+        "--length-features",
+        type=int,
+        choices=[0, 2],
+        help="number of explicit word-length scalars (default: 2 when padded)",
+    )
     bc_train.set_defaults(func=command_bc_train)
+
+    bc_train_multi = subparsers.add_parser(
+        "bc-train-multi",
+        help="train one BC scorer over several word lengths",
+    )
+    bc_train_multi.add_argument("--experiment", help="experiment YAML with a training section")
+    bc_train_multi.add_argument(
+        "--train",
+        action="append",
+        metavar="GAME_CONFIG=DATASET",
+        help="repeatable training pair, for example configs/games/en_4_normal.yaml=data.npz",
+    )
+    bc_train_multi.add_argument(
+        "--validation",
+        action="append",
+        metavar="GAME_CONFIG=DATASET",
+        help="repeatable validation pair with the same GAME_CONFIG=DATASET syntax",
+    )
+    bc_train_multi.add_argument("--output", help="output directory")
+    bc_train_multi.add_argument("--epochs", type=int)
+    bc_train_multi.add_argument("--batch-size", type=int)
+    bc_train_multi.add_argument("--learning-rate", type=float)
+    bc_train_multi.add_argument("--device", help="auto, cpu or cuda")
+    bc_train_multi.add_argument("--seed", type=int)
+    bc_train_multi.add_argument("--max-batches", type=int, help="limit batches per epoch")
+    bc_train_multi.add_argument(
+        "--padded-length",
+        type=int,
+        help="pad every word to this length (default: the longest game word length)",
+    )
+    bc_train_multi.add_argument(
+        "--length-features",
+        type=int,
+        choices=[0, 2],
+        help="number of explicit word-length scalars (default: 2 when padded)",
+    )
+    bc_train_multi.set_defaults(func=command_bc_train_multi)
 
     evaluate = subparsers.add_parser(
         "evaluate", help="evaluate a BC or PPO agent on a locked split"

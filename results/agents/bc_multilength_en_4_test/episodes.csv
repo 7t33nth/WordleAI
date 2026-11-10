@@ -1,0 +1,61 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,anna,1,3,won,lase mdnt anna,0100 0020 2222,20 1 1,24.381 19.244 18.857
+bc_candidate_scorer,42,baby,0,6,lost,lase mdnt bkpr bays bact baku,0200 0000 2000 2210 2200 2200,43 10 1 1 1 1,18.871 18.931 19.838 21.007 17.299 20.240
+bc_candidate_scorer,42,back,1,4,won,lase mdnt bkpr back,0200 0000 2100 2222,43 10 1 1,18.918 19.459 18.485 15.403
+bc_candidate_scorer,42,bags,1,4,won,lase arcs avys bags,0210 1002 1002 2222,6 4 1 1,18.465 15.163 18.308 16.378
+bc_candidate_scorer,42,ball,1,4,won,lase chil kwhr ball,1200 0002 0000 2222,15 5 4 1,20.986 17.072 19.792 18.359
+bc_candidate_scorer,42,bath,1,3,won,lase mdnt bath,0200 0001 2222,43 3 1,18.259 19.094 18.430
+bc_candidate_scorer,42,bear,0,6,lost,lase meat adaw hear fear near,0101 0220 0020 0222 0222 0222,22 13 6 4 3 2,19.152 18.371 18.522 18.539 17.897 18.563
+bc_candidate_scorer,42,bird,1,3,won,lase torn bird,0000 0020 2222,85 3 1,19.069 19.373 18.438
+bc_candidate_scorer,42,blue,1,3,won,lase hole blue,1002 0012 2222,5 1 1,18.461 18.990 18.376
+bc_candidate_scorer,42,boat,1,4,won,lase mdnt bkpt boat,0100 0002 2002 2222,20 4 1 1,14.192 18.151 15.457 19.551
+bc_candidate_scorer,42,body,1,4,won,lase torn cmdg body,0000 0200 0020 2222,85 11 1 1,19.580 19.509 19.917 19.609
+bc_candidate_scorer,42,born,1,3,won,lase torn born,0000 0222 2222,85 2 1,18.271 18.524 18.426
+bc_candidate_scorer,42,boss,1,4,won,lase hopi cost boss,0020 0200 0220 2222,17 3 1 1,19.125 18.773 18.380 19.773
+bc_candidate_scorer,42,both,1,3,won,lase torn both,0000 1200 2222,85 2 1,20.086 18.819 18.637
+bc_candidate_scorer,42,call,1,3,won,lase chil call,1200 2002 2222,15 2 1,19.267 18.311 14.028
+bc_candidate_scorer,42,case,1,2,won,lase case,0222 2222,2 1,19.233 19.096
+bc_candidate_scorer,42,damn,1,3,won,lase mdnt damn,0200 1110 2222,43 1 1,18.614 19.040 19.547
+bc_candidate_scorer,42,done,1,4,won,lase mktg dbrn done,0002 0000 2001 2222,43 21 1 1,19.599 18.217 19.876 19.022
+bc_candidate_scorer,42,drug,1,4,won,lase torn kwhr drug,0000 0010 0001 2222,85 3 1 1,18.386 18.075 18.937 19.107
+bc_candidate_scorer,42,duty,1,4,won,lase torn city duty,0000 1000 0022 2222,85 7 1 1,18.553 18.824 19.474 19.517
+bc_candidate_scorer,42,easy,1,4,won,lase east cays easy,0221 2220 0211 2222,2 1 1 1,18.141 18.371 18.314 18.632
+bc_candidate_scorer,42,edge,1,4,won,lase mktg huge edge,0002 0001 0022 2222,43 4 1 1,18.533 18.563 13.912 15.590
+bc_candidate_scorer,42,emma,1,4,won,lase meat ejam emma,0101 1110 2011 2222,22 1 1 1,19.239 18.260 15.670 14.412
+bc_candidate_scorer,42,fail,1,4,won,lase chil jail fail,1200 0022 0222 2222,15 3 2 1,19.026 19.300 17.487 18.416
+bc_candidate_scorer,42,fear,1,5,won,lase meat adaw hear fear,0101 0220 0020 0222 2222,22 13 6 4 1,21.072 19.123 18.157 19.158 18.794
+bc_candidate_scorer,42,fill,1,3,won,lase foil fill,1000 2012 2222,26 1 1,19.220 18.833 17.892
+bc_candidate_scorer,42,film,1,3,won,lase foil film,1000 2011 2222,26 1 1,18.866 18.331 18.793
+bc_candidate_scorer,42,fine,1,4,won,lase mktg dbrn fine,0002 0000 0001 2222,43 21 7 1,20.094 18.892 18.506 19.071
+bc_candidate_scorer,42,firm,1,4,won,lase torn bird firm,0000 0020 0220 2222,85 3 1 1,18.555 18.735 18.208 18.452
+bc_candidate_scorer,42,gets,1,4,won,lase need keys gets,0011 0200 0202 2222,18 3 1 1,19.351 19.061 18.906 20.753
+bc_candidate_scorer,42,give,1,5,won,lase mktg huge gone give,0002 0001 0012 2002 2222,43 4 2 1 1,19.010 19.030 18.838 18.186 18.509
+bc_candidate_scorer,42,goin,1,4,won,lase torn djin goin,0000 0202 0022 2222,85 6 1 1,18.974 18.676 18.403 19.069
+bc_candidate_scorer,42,guns,1,4,won,lase gout guys guns,0010 2010 2202 2222,34 2 1 1,18.249 19.960 18.566 18.936
+bc_candidate_scorer,42,hang,1,4,won,lase mdnt bagh hang,0200 0020 0211 2222,43 4 1 1,19.438 19.293 19.125 19.013
+bc_candidate_scorer,42,heat,1,4,won,lase meat beat heat,0101 0222 0222 2222,22 2 1 1,18.820 16.265 18.995 18.984
+bc_candidate_scorer,42,here,0,6,lost,lase mktg dbrn fire pure were,0002 0000 0020 0022 0022 0222,43 21 4 3 2 1,19.996 19.047 18.546 16.416 16.834 16.176
+bc_candidate_scorer,42,hero,1,5,won,lase teen adam jeff hero,0001 0200 0000 0200 2222,37 5 5 3 1,18.339 19.315 18.501 18.537 19.328
+bc_candidate_scorer,42,hunt,1,4,won,lase torn unit hunt,0000 1001 1102 2222,85 2 1 1,21.107 19.220 15.428 18.802
+bc_candidate_scorer,42,iron,1,4,won,lase torn dbrn iron,0000 0112 0012 2222,85 1 1 1,19.275 18.978 19.814 18.337
+bc_candidate_scorer,42,knew,1,3,won,lase teen knew,0001 0021 2222,37 1 1,19.015 18.488 18.401
+bc_candidate_scorer,42,laid,0,6,lost,lase arch acyl carl lake caca,2200 1000 1001 0201 2200 0200,3 3 2 2 2 2,21.112 16.284 14.885 15.294 17.173 18.775
+bc_candidate_scorer,42,lost,1,2,won,lase lost,2020 2222,3 1,18.015 18.219
+bc_candidate_scorer,42,lucy,1,4,won,lase toto cuke lucy,2000 0000 1200 2222,8 2 1 1,18.118 18.454 19.717 22.319
+bc_candidate_scorer,42,mail,1,5,won,lase chil jail fail mail,1200 0022 0222 0222 2222,15 3 2 1 1,19.964 21.480 20.396 20.529 19.680
+bc_candidate_scorer,42,mama,1,5,won,lase mdnt akka cath mama,0200 2000 1002 0200 2222,43 3 1 1 1,27.658 19.896 19.935 19.765 21.276
+bc_candidate_scorer,42,mean,1,4,won,lase meat adam mean,0101 2220 0021 2222,22 1 1 1,22.266 21.220 20.042 20.556
+bc_candidate_scorer,42,meat,1,2,won,lase meat,0101 2222,22 1,21.763 21.514
+bc_candidate_scorer,42,mike,1,3,won,lase mktg mike,0002 2100 2222,43 1 1,21.571 19.324 18.890
+bc_candidate_scorer,42,moon,1,5,won,lase torn djin chmn moon,0000 0202 0002 0012 2222,85 6 1 1 1,20.643 20.486 16.416 18.995 17.834
+bc_candidate_scorer,42,more,1,4,won,lase mktg dori more,0002 2000 0220 2222,43 3 1 1,16.528 18.549 18.389 15.830
+bc_candidate_scorer,42,much,1,4,won,lase torn cafh much,0000 0000 1002 2222,85 8 1 1,18.919 19.475 20.260 20.608
+bc_candidate_scorer,42,near,1,6,won,lase meat adaw hear fear near,0101 0220 0020 0222 0222 2222,22 13 6 4 3 1,20.193 18.989 18.872 18.837 18.374 19.082
+bc_candidate_scorer,42,nick,1,4,won,lase torn dawk nick,0000 0001 0002 2222,85 6 1 1,18.498 18.338 18.751 20.848
+bc_candidate_scorer,42,nose,1,4,won,lase nori adai nose,0022 2200 0000 2222,3 1 1 1,18.207 18.720 18.226 18.419
+bc_candidate_scorer,42,note,0,6,lost,lase mktg cute bite fute pete,0002 0020 0022 0022 0022 0022,43 5 4 3 3 2,18.704 15.224 18.514 19.494 19.302 18.750
+bc_candidate_scorer,42,okay,1,5,won,lase mdnt crap akka okay,0100 0000 0020 1200 2222,20 6 2 1 1,15.708 19.976 19.225 18.897 18.803
+bc_candidate_scorer,42,once,1,6,won,lase mktg dbrn fine nope once,0002 0000 0001 0012 1102 2222,43 21 7 2 1 1,18.660 18.360 18.556 18.325 19.620 18.774
+bc_candidate_scorer,42,onto,1,3,won,lase torn onto,0000 1101 2222,85 2 1,19.752 19.666 18.631
+bc_candidate_scorer,42,page,1,5,won,lase mktg awfu cave page,0202 0001 1000 0202 2222,28 2 2 1 1,19.071 18.374 18.398 18.245 18.757
+bc_candidate_scorer,42,past,1,3,won,lase caph past,0220 0210 2222,8 2 1,18.939 19.270 19.095

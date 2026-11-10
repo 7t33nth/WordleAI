@@ -96,7 +96,6 @@ def test_bc_training_smoke(bc_dataset, small_config, small_matrix, tmp_path):
     solver = CandidateScorerSolver.from_checkpoint(
         small_config,
         checkpoint,
-        table=table,
         device="cpu",
         deterministic=True,
         seed=1,

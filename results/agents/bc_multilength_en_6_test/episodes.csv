@@ -1,0 +1,41 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+bc_candidate_scorer,42,accent,1,3,won,tories heptal accent,100010 010110 222222,17 2 1,98.446 95.237 79.369
+bc_candidate_scorer,42,acting,1,2,won,tories acting,100200 222222,2 1,95.940 86.864
+bc_candidate_scorer,42,affair,1,3,won,tories afraid affair,001100 221220 222222,2 1 1,101.082 102.793 97.113
+bc_candidate_scorer,42,agents,1,2,won,tories agents,100012 222222,3 1,96.318 87.264
+bc_candidate_scorer,42,arthur,1,2,won,tories arthur,101000 222222,1 1,102.595 88.193
+bc_candidate_scorer,42,attack,1,3,won,tories batman attack,100000 012010 222222,5 1 1,95.319 87.626 98.918
+bc_candidate_scorer,42,attend,1,4,won,tories heptal accent attend,100010 010110 200221 222222,17 2 1 1,87.343 88.339 121.031 91.031
+bc_candidate_scorer,42,battle,1,3,won,tories heptal battle,100010 010211 222222,17 1 1,95.018 88.532 90.435
+bc_candidate_scorer,42,behave,1,3,won,tories gamble behave,000010 010102 222222,22 1 1,89.141 88.220 106.802
+bc_candidate_scorer,42,better,1,3,won,tories center better,101020 020222 222222,11 2 1,92.638 94.667 93.532
+bc_candidate_scorer,42,bigger,1,3,won,tories abrade bigger,001120 011001 222222,11 1 1,102.118 86.835 86.297
+bc_candidate_scorer,42,bloody,1,2,won,tories bloody,010000 222222,2 1,102.302 87.637
+bc_candidate_scorer,42,bottle,1,2,won,tories bottle,120010 222222,2 1,94.935 87.565
+bc_candidate_scorer,42,bullet,1,3,won,tories wanted bullet,100020 000120 222222,6 1 1,93.457 87.689 98.418
+bc_candidate_scorer,42,carter,1,3,won,tories canted carter,102020 220220 222222,2 1 1,109.011 97.869 97.497
+bc_candidate_scorer,42,cheers,1,3,won,tories breaks cheers,001012 012002 222222,5 1 1,86.363 101.598 88.222
+bc_candidate_scorer,42,choice,1,3,won,tories alchem choice,010210 001110 222222,4 1 1,93.639 84.017 93.145
+bc_candidate_scorer,42,choose,1,3,won,tories chosen choose,010011 222110 222222,4 1 1,90.079 107.138 105.699
+bc_candidate_scorer,42,church,1,3,won,tories branch church,001000 010022 222222,4 1 1,88.169 101.703 87.948
+bc_candidate_scorer,42,clears,1,3,won,tories breaks clears,001012 012202 222222,5 1 1,92.084 87.933 95.546
+bc_candidate_scorer,42,common,1,2,won,tories common,020000 222222,8 1,85.434 84.946
+bc_candidate_scorer,42,corpse,1,2,won,tories corpse,022011 222222,1 1,104.089 94.942
+bc_candidate_scorer,42,defend,1,3,won,tories gamble defend,000010 000001 222222,22 1 1,109.678 87.728 94.034
+bc_candidate_scorer,42,dennis,1,3,won,tories beings dennis,000112 021202 222222,3 1 1,90.416 91.976 89.428
+bc_candidate_scorer,42,dinner,1,4,won,tories abrade durned dinner,001120 001011 201220 222222,11 5 1 1,88.620 102.348 88.503 86.349
+bc_candidate_scorer,42,dollar,1,4,won,tories colour adoral dollar,021000 022002 011121 222222,5 1 1 1,97.448 90.254 87.480 88.680
+bc_candidate_scorer,42,driven,1,4,won,tories abrade durned driven,001120 001011 201120 222222,11 5 1 1,103.639 86.176 89.950 88.219
+bc_candidate_scorer,42,drives,1,3,won,tories crimes drives,001122 022022 222222,2 1 1,98.472 87.216 89.654
+bc_candidate_scorer,42,eating,1,3,won,tories active eating,100210 102201 222222,3 1 1,117.534 86.974 90.726
+bc_candidate_scorer,42,excuse,1,4,won,tories abacay cheese excuse,000011 000100 101022 222222,13 3 1 1,93.453 88.582 87.627 101.234
+bc_candidate_scorer,42,faster,1,2,won,tories faster,101021 222222,3 1,89.227 95.280
+bc_candidate_scorer,42,granny,1,3,won,tories branch granny,001000 022200 222222,4 1 1,89.290 94.592 96.092
+bc_candidate_scorer,42,groups,1,3,won,tories arccos groups,011002 020012 222222,3 2 1,91.603 87.191 88.761
+bc_candidate_scorer,42,grunts,1,3,won,tories astron grunts,101002 011101 222222,2 1 1,100.020 84.594 92.589
+bc_candidate_scorer,42,guests,1,3,won,tories agents guests,100012 012022 222222,3 1 1,89.804 96.046 89.797
+bc_candidate_scorer,42,harder,1,3,won,tories bedawn harder,002020 011100 222222,10 2 1,104.859 91.273 83.231
+bc_candidate_scorer,42,hardly,1,2,won,tories hardly,002000 222222,1 1,102.797 83.344
+bc_candidate_scorer,42,having,1,4,won,tories accupy making having,000200 100000 020222 222222,12 3 1 1,95.125 89.115 95.352 92.142
+bc_candidate_scorer,42,heroes,1,2,won,tories heroes,012022 222222,1 1,83.737 107.392
+bc_candidate_scorer,42,highly,1,3,won,tories philip highly,000100 011100 222222,6 1 1,96.956 101.255 85.670

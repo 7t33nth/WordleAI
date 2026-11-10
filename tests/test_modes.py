@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from tests.conftest import build_small_config
-from wordle.errors import ConfigError
 from wordle.game import WordleGame
 from wordle.modes import legal_action_mask
 from wordle.patterns import PatternMatrix
@@ -35,14 +33,6 @@ def test_strict_candidate_mode_limits_actions_to_candidates(tmp_path):
     state = game.state
     assert set(state.legal_guesses) == set(state.candidate_words)
     assert "aahed" not in state.legal_guesses
-
-
-def test_hard_mode_fails_explicitly_until_implemented(tmp_path):
-    _, config = build_small_config(tmp_path, mode="hard", rule_set="hard_v1")
-    matrix = PatternMatrix.from_config(config)
-    game = WordleGame(config, matrix)
-    with pytest.raises(ConfigError, match="stage 7"):
-        game.reset("crane")
 
 
 def test_mask_shape_and_used_words(small_config, small_matrix):

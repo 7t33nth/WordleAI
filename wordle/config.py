@@ -20,6 +20,11 @@ from .tokenizer import TOKENIZER_POLICIES, split_units
 
 GAME_MODES = frozenset({"normal", "hard", "strict_candidate"})
 RULE_SETS = frozenset({"classic_v1", "hard_v1", "strict_candidate_v1"})
+MODE_RULE_SETS = {
+    "normal": "classic_v1",
+    "hard": "hard_v1",
+    "strict_candidate": "strict_candidate_v1",
+}
 
 
 def default_project_root() -> Path:
@@ -106,6 +111,11 @@ class GameConfig:
             raise ConfigError(f"Unknown game mode: {self.mode!r}")
         if self.rule_set not in RULE_SETS:
             raise ConfigError(f"Unknown rule set: {self.rule_set!r}")
+        expected_rule_set = MODE_RULE_SETS[self.mode]
+        if self.rule_set != expected_rule_set:
+            raise ConfigError(
+                f"Mode {self.mode!r} requires rule set {expected_rule_set!r}; got {self.rule_set!r}"
+            )
 
         if self.answers.role != "answer" or self.guesses.role != "guess":
             raise ConfigError("Dictionary roles are swapped or invalid")

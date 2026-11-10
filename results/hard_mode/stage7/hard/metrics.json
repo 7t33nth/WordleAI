@@ -1,0 +1,420 @@
+{
+  "schema": "wordle-ai/report-v1",
+  "generated_at": "2026-11-10T17:17:46.109068+00:00",
+  "title": "Stage 7: Hard Mode (hard_v1)",
+  "config": {
+    "name": "en_5_hard",
+    "fingerprint": "5103d7840274d5950916b8a883b8933803e3bcce6bb3537d37ce4ab50889f2ba",
+    "dataset_version": "classic_2022_v1",
+    "language_id": "en",
+    "word_length": 5,
+    "max_attempts": 6,
+    "mode": "hard"
+  },
+  "split": {
+    "name": "test",
+    "n_answers": 60,
+    "seeds": [
+      42
+    ]
+  },
+  "solvers": [
+    {
+      "solver": "b0_random_guess",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 27,
+        "losses": 33,
+        "win_rate": 0.45,
+        "mean_attempts_on_wins": 4.777777777777778,
+        "mean_attempts_with_failure_penalty": 6.0,
+        "median_attempts_with_failure_penalty": 7.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 4,
+          "4": 6,
+          "5": 9,
+          "6": 8,
+          "failed": 33
+        },
+        "latency_median_ms": 0.007800001185387373,
+        "latency_p95_ms": 0.017550002667121582,
+        "throughput_episodes_per_s": 9.979244502003796,
+        "total_duration_s": 6.012479199998779
+      },
+      "win_rate_ci95": [
+        0.33093654406755235,
+        0.5750806411466566
+      ],
+      "mean_attempts_penalty_ci95": [
+        5.65,
+        6.316666666666666
+      ],
+      "mean_attempts_penalty_estimate": 6.0,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 27,
+            "losses": 33,
+            "win_rate": 0.45,
+            "mean_attempts_on_wins": 4.777777777777778,
+            "mean_attempts_with_failure_penalty": 6.0,
+            "median_attempts_with_failure_penalty": 7.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 0,
+              "3": 4,
+              "4": 6,
+              "5": 9,
+              "6": 8,
+              "failed": 33
+            },
+            "latency_median_ms": 0.007800001185387373,
+            "latency_p95_ms": 0.017550002667121582,
+            "throughput_episodes_per_s": 9.979244502003796,
+            "total_duration_s": 6.012479199998779
+          },
+          "duration_s": 6.012479199998779,
+          "generated_at": "2026-11-10T17:16:15.100746+00:00"
+        }
+      ]
+    },
+    {
+      "solver": "b1_random_candidate",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 59,
+        "losses": 1,
+        "win_rate": 0.9833333333333333,
+        "mean_attempts_on_wins": 4.084745762711864,
+        "mean_attempts_with_failure_penalty": 4.133333333333334,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 1,
+          "3": 16,
+          "4": 24,
+          "5": 13,
+          "6": 5,
+          "failed": 1
+        },
+        "latency_median_ms": 0.09959998715203255,
+        "latency_p95_ms": 1.478340005269274,
+        "throughput_episodes_per_s": 11.555105779468086,
+        "total_duration_s": 5.192509800006519
+      },
+      "win_rate_ci95": [
+        0.9114487027240993,
+        0.9970518402052136
+      ],
+      "mean_attempts_penalty_ci95": [
+        3.8833333333333333,
+        4.4
+      ],
+      "mean_attempts_penalty_estimate": 4.133333333333334,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 59,
+            "losses": 1,
+            "win_rate": 0.9833333333333333,
+            "mean_attempts_on_wins": 4.084745762711864,
+            "mean_attempts_with_failure_penalty": 4.133333333333334,
+            "median_attempts_with_failure_penalty": 4.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 1,
+              "3": 16,
+              "4": 24,
+              "5": 13,
+              "6": 5,
+              "failed": 1
+            },
+            "latency_median_ms": 0.09959998715203255,
+            "latency_p95_ms": 1.478340005269274,
+            "throughput_episodes_per_s": 11.555105779468086,
+            "total_duration_s": 5.192509800006519
+          },
+          "duration_s": 5.192509800006519,
+          "generated_at": "2026-11-10T17:16:20.293869+00:00"
+        }
+      ]
+    },
+    {
+      "solver": "b2_frequency",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.7666666666666666,
+        "mean_attempts_with_failure_penalty": 3.7666666666666666,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 2,
+          "3": 24,
+          "4": 22,
+          "5": 10,
+          "6": 2,
+          "failed": 0
+        },
+        "latency_median_ms": 0.5843500039190985,
+        "latency_p95_ms": 22.09907499855035,
+        "throughput_episodes_per_s": 10.607762187567147,
+        "total_duration_s": 5.656235399990692
+      },
+      "win_rate_ci95": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "mean_attempts_penalty_ci95": [
+        3.55,
+        3.9833333333333334
+      ],
+      "mean_attempts_penalty_estimate": 3.7666666666666666,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 60,
+            "losses": 0,
+            "win_rate": 1.0,
+            "mean_attempts_on_wins": 3.7666666666666666,
+            "mean_attempts_with_failure_penalty": 3.7666666666666666,
+            "median_attempts_with_failure_penalty": 4.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 2,
+              "3": 24,
+              "4": 22,
+              "5": 10,
+              "6": 2,
+              "failed": 0
+            },
+            "latency_median_ms": 0.5843500039190985,
+            "latency_p95_ms": 22.09907499855035,
+            "throughput_episodes_per_s": 10.607762187567147,
+            "total_duration_s": 5.656235399990692
+          },
+          "duration_s": 5.656235399990692,
+          "generated_at": "2026-11-10T17:16:25.950643+00:00"
+        }
+      ]
+    },
+    {
+      "solver": "b3_greedy_entropy",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.7333333333333334,
+        "mean_attempts_with_failure_penalty": 3.7333333333333334,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 17,
+          "4": 34,
+          "5": 5,
+          "6": 1,
+          "failed": 0
+        },
+        "latency_median_ms": 3.4354000017629005,
+        "latency_p95_ms": 391.4061400042556,
+        "throughput_episodes_per_s": 2.066219105930566,
+        "total_duration_s": 29.03854670000146
+      },
+      "win_rate_ci95": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "mean_attempts_penalty_ci95": [
+        3.55,
+        3.933333333333333
+      ],
+      "mean_attempts_penalty_estimate": 3.7333333333333334,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 60,
+            "losses": 0,
+            "win_rate": 1.0,
+            "mean_attempts_on_wins": 3.7333333333333334,
+            "mean_attempts_with_failure_penalty": 3.7333333333333334,
+            "median_attempts_with_failure_penalty": 4.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 3,
+              "3": 17,
+              "4": 34,
+              "5": 5,
+              "6": 1,
+              "failed": 0
+            },
+            "latency_median_ms": 3.4354000017629005,
+            "latency_p95_ms": 391.4061400042556,
+            "throughput_episodes_per_s": 2.066219105930566,
+            "total_duration_s": 29.03854670000146
+          },
+          "duration_s": 29.03854670000146,
+          "generated_at": "2026-11-10T17:16:54.989853+00:00"
+        }
+      ]
+    },
+    {
+      "solver": "b4_entropy_candidate_tiebreak",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.566666666666667,
+        "mean_attempts_with_failure_penalty": 3.566666666666667,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 25,
+          "4": 28,
+          "5": 3,
+          "6": 1,
+          "failed": 0
+        },
+        "latency_median_ms": 3.80070000392152,
+        "latency_p95_ms": 392.6568850009062,
+        "throughput_episodes_per_s": 2.0701500142494913,
+        "total_duration_s": 28.983406799990917
+      },
+      "win_rate_ci95": [
+        0.93982814785791,
+        0.9999999999999998
+      ],
+      "mean_attempts_penalty_ci95": [
+        3.3833333333333333,
+        3.7666666666666666
+      ],
+      "mean_attempts_penalty_estimate": 3.566666666666667,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 60,
+            "losses": 0,
+            "win_rate": 1.0,
+            "mean_attempts_on_wins": 3.566666666666667,
+            "mean_attempts_with_failure_penalty": 3.566666666666667,
+            "median_attempts_with_failure_penalty": 4.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 3,
+              "3": 25,
+              "4": 28,
+              "5": 3,
+              "6": 1,
+              "failed": 0
+            },
+            "latency_median_ms": 3.80070000392152,
+            "latency_p95_ms": 392.6568850009062,
+            "throughput_episodes_per_s": 2.0701500142494913,
+            "total_duration_s": 28.983406799990917
+          },
+          "duration_s": 28.983406799990917,
+          "generated_at": "2026-11-10T17:17:23.973032+00:00"
+        }
+      ]
+    },
+    {
+      "solver": "bc_candidate_scorer",
+      "aggregate": {
+        "n_episodes": 60,
+        "wins": 56,
+        "losses": 4,
+        "win_rate": 0.9333333333333333,
+        "mean_attempts_on_wins": 3.5535714285714284,
+        "mean_attempts_with_failure_penalty": 3.783333333333333,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 24,
+          "4": 24,
+          "5": 5,
+          "6": 0,
+          "failed": 4
+        },
+        "latency_median_ms": 3.928800011635758,
+        "latency_p95_ms": 32.64099999796599,
+        "throughput_episodes_per_s": 8.214033059432426,
+        "total_duration_s": 7.304572499997448
+      },
+      "win_rate_ci95": [
+        0.8407464268680284,
+        0.9737713012754937
+      ],
+      "mean_attempts_penalty_ci95": [
+        3.5,
+        4.067083333333331
+      ],
+      "mean_attempts_penalty_estimate": 3.783333333333333,
+      "runs": [
+        {
+          "seed": 42,
+          "metrics": {
+            "n_episodes": 60,
+            "wins": 56,
+            "losses": 4,
+            "win_rate": 0.9333333333333333,
+            "mean_attempts_on_wins": 3.5535714285714284,
+            "mean_attempts_with_failure_penalty": 3.783333333333333,
+            "median_attempts_with_failure_penalty": 4.0,
+            "worst_attempts": 6,
+            "attempt_distribution": {
+              "1": 0,
+              "2": 3,
+              "3": 24,
+              "4": 24,
+              "5": 5,
+              "6": 0,
+              "failed": 4
+            },
+            "latency_median_ms": 3.928800011635758,
+            "latency_p95_ms": 32.64099999796599,
+            "throughput_episodes_per_s": 8.214033059432426,
+            "total_duration_s": 7.304572499997448
+          },
+          "duration_s": 7.304572499997448,
+          "generated_at": "2026-11-10T17:17:31.474819+00:00"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Mean attempts on wins excludes losses.",
+    "Failure-penalized attempts encode a loss as max_attempts + 1.",
+    "Latency covers decision time only, not game bookkeeping.",
+    "Win-rate intervals are 95% Wilson intervals.",
+    "Mean-attempt intervals are 95% bootstrap percentile intervals."
+  ]
+}

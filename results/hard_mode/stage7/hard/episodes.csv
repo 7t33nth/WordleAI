@@ -1,0 +1,361 @@
+solver,seed,answer,solved,attempts,status,guesses,patterns,candidates_after,decision_latencies_ms
+b0_random_guess,42,abhor,1,4,won,goner vapor arbor abhor,01002 01022 20122 22222,26 5 1 1,0.022 0.015 0.008 0.006
+b0_random_guess,42,abyss,0,6,lost,chirt egged hules kuias parts doabs,00000 00000 00002 00012 01002 00112,459 143 2 2 2 1,0.011 0.014 0.019 0.016 0.011 0.009
+b0_random_guess,42,agora,1,5,won,pawed tiara antra anura agora,01000 00122 20022 20022 22222,235 1 1 1 1,0.014 0.016 0.008 0.007 0.008
+b0_random_guess,42,agree,1,5,won,flags togas gaumy agros agree,00110 00110 11000 22200 22222,37 10 3 1 1,0.010 0.016 0.013 0.008 0.005
+b0_random_guess,42,algae,1,4,won,exits teels glaze algae,10000 01010 12102 22222,427 65 1 1,0.011 0.020 0.021 0.009
+b0_random_guess,42,align,1,4,won,beans lunar angel align,00110 10110 21101 22222,55 3 1 1,0.012 0.010 0.010 0.006
+b0_random_guess,42,alive,1,6,won,costa palis sisal alike aline alive,00001 01110 01011 22202 22202 22222,284 11 6 1 1 1,0.009 0.011 0.018 0.010 0.006 0.004
+b0_random_guess,42,aloof,0,6,lost,nance gleam alane alloy allow algor,01000 02010 22000 22020 22020 22020,197 20 7 1 1 1,0.008 0.008 0.008 0.005 0.004 0.003
+b0_random_guess,42,alpha,1,5,won,yurta volta lytta repla alpha,00002 00102 10002 00212 22222,32 3 2 1 1,0.007 0.008 0.005 0.006 0.004
+b0_random_guess,42,ample,1,6,won,bevvy thelf duple caple apple ample,01000 00120 00222 01222 20222 22222,622 14 3 2 1 1,0.006 0.009 0.006 0.004 0.006 0.004
+b0_random_guess,42,angle,1,3,won,bungy aging angle,00110 21010 22222,50 4 1,0.007 0.009 0.006
+b0_random_guess,42,anime,1,4,won,yechy imbed maise anime,01000 11010 11202 22222,565 6 1 1,0.008 0.009 0.013 0.006
+b0_random_guess,42,anode,1,3,won,dunsh iodin anode,10100 01101 22222,26 3 1,0.007 0.008 0.007
+b0_random_guess,42,apart,0,6,lost,karma areas awarn award afars agars,01101 21010 20220 20220 20220 20220,4 2 1 1 1 1,0.009 0.006 0.007 0.004 0.004 0.004
+b0_random_guess,42,aping,0,6,lost,skols false ashen alane along axing,00000 01000 20001 20020 20022 20222,721 69 5 2 2 2,0.008 0.012 0.009 0.012 0.006 0.005
+b0_random_guess,42,apron,0,6,lost,saree moras ocrea aeros agros acros,01200 01210 10201 20220 20220 20220,13 2 2 2 2 2,0.009 0.008 0.014 0.013 0.006 0.004
+b0_random_guess,42,arise,1,6,won,hazer herma tread crake arose arise,01011 01101 02110 02102 22022 22222,65 41 12 3 1 1,0.009 0.015 0.011 0.008 0.005 0.005
+b0_random_guess,42,asset,0,6,lost,unwet quiet unset roset inset beset,00022 00022 00222 00222 00222 00222,19 16 3 2 2 1,0.013 0.009 0.005 0.007 0.005 0.004
+b0_random_guess,42,axion,0,6,lost,banak octan adorn ammon arson azlon,01100 10012 20102 20022 20022 20022,65 4 1 1 1 1,0.014 0.018 0.011 0.008 0.004 0.005
+b0_random_guess,42,banal,0,6,lost,ceric opine hogen kinos maned ganev,00000 00010 00001 00200 02200 02200,411 24 16 6 1 1,0.014 0.016 0.021 0.015 0.011 0.007
+b0_random_guess,42,baton,0,6,lost,stoae awato tacos gavot gator datos,01110 10011 12020 02021 02220 02220,13 4 1 1 1 1,0.009 0.012 0.010 0.008 0.004 0.005
+b0_random_guess,42,beard,1,5,won,shine pages relax derma beard,00001 01010 12010 12101 22222,274 54 5 1 1,0.009 0.009 0.009 0.006 0.005
+b0_random_guess,42,belch,0,6,lost,mythy hotly lunch clach filch welch,00010 10010 10022 01022 00222 02222,178 22 2 2 2 1,0.009 0.009 0.008 0.007 0.005 0.005
+b0_random_guess,42,below,1,5,won,scarp bitsy brawl bowls below,00000 20000 20011 21110 22222,390 23 1 1 1,0.008 0.019 0.020 0.013 0.009
+b0_random_guess,42,birch,0,6,lost,garni orris virls mired mirks fires,00201 00210 02200 02200 02200 02200,14 4 4 2 2 2,0.025 0.017 0.011 0.009 0.006 0.011
+b0_random_guess,42,bleep,0,6,lost,bocci bocca baffy bolos blays blads,20000 20000 20000 20100 22000 22000,79 41 29 11 7 5,0.010 0.008 0.005 0.006 0.006 0.004
+b0_random_guess,42,blood,0,6,lost,pyric thana skart mowas brook bhoot,00000 00000 00000 01000 20220 20220,499 75 51 4 1 1,0.011 0.009 0.025 0.017 0.013 0.010
+b0_random_guess,42,booby,0,6,lost,kelep decal woken doles wordy bobby,00000 00000 02000 02000 02002 22022,666 233 42 25 7 1,0.010 0.014 0.017 0.014 0.013 0.009
+b0_random_guess,42,boozy,0,6,lost,blash bonny booby booty booay boofy,20000 22002 22202 22202 22202 22202,49 4 2 1 1 1,0.009 0.006 0.006 0.004 0.004 0.003
+b0_random_guess,42,boxer,0,6,lost,senna ebbet bides bises barer breer,01000 01020 20020 20020 20022 20022,291 6 4 4 3 3,0.008 0.011 0.007 0.006 0.004 0.004
+b0_random_guess,42,brass,0,6,lost,eaved stoae arcus traps trats crans,01000 10010 12002 02202 02202 02202,284 21 2 2 2 2,0.018 0.008 0.011 0.007 0.005 0.006
+b0_random_guess,42,break,1,4,won,blade begad bream break,20101 21020 22220 22222,4 1 1 1,0.006 0.006 0.004 0.004
+b0_random_guess,42,bride,1,5,won,helot anole adobe abide bride,01000 00002 01012 01222 22222,270 46 2 1 1,0.013 0.020 0.012 0.010 0.005
+b0_random_guess,42,brine,0,6,lost,steak zetas urbex probe brose brome,00100 01000 02110 02012 22002 22002,320 227 4 2 2 2,0.010 0.013 0.009 0.009 0.006 0.004
+b0_random_guess,42,brink,0,6,lost,igged pling beins blins boing bling,10000 00220 20220 20220 20220 20220,277 14 2 2 2 2,0.009 0.010 0.008 0.004 0.004 0.004
+b0_random_guess,42,brook,0,6,lost,osmol croon trooz brool brood broos,10020 02220 02220 22220 22220 22220,14 5 4 2 1 1,0.011 0.008 0.013 0.009 0.008 0.006
+b0_random_guess,42,brunt,0,6,lost,samfu shute stumm fluyt mount count,00001 00210 01200 00202 00222 00222,199 10 10 5 2 2,0.010 0.013 0.010 0.008 0.004 0.005
+b0_random_guess,42,budge,0,6,lost,kreep aggie fugue purge surge bulge,00100 01002 02102 02022 02022 22022,294 12 5 5 5 1,0.008 0.008 0.007 0.005 0.004 0.005
+b0_random_guess,42,buggy,0,6,lost,hanse stars lerps segar argon kagos,00000 00000 00000 00200 00200 00200,257 119 38 2 1 1,0.008 0.010 0.010 0.010 0.009 0.005
+b0_random_guess,42,bully,1,6,won,bayts bufty bunjy buppy bubby bully,20100 22002 22002 22002 22002 22222,16 6 5 5 5 1,0.008 0.007 0.004 0.004 0.004 0.004
+b0_random_guess,42,cabal,1,6,won,pelau fugal tical copal comal cabal,00120 00022 00122 20022 20022 22222,35 25 3 2 2 1,0.008 0.008 0.006 0.004 0.004 0.004
+b0_random_guess,42,cacti,1,6,won,smirr first culti cesti coati cacti,00100 01001 20022 20022 20122 22222,184 17 1 1 1 1,0.015 0.015 0.016 0.009 0.005 0.004
+b0_random_guess,42,cagey,0,6,lost,shrug gamme raged waged jager eager,00001 12001 02220 02220 02220 02220,96 2 2 2 2 2,0.006 0.016 0.012 0.006 0.004 0.004
+b0_random_guess,42,camel,1,3,won,caids calms camel,22000 22110 22222,23 1 1,0.009 0.006 0.004
+b0_random_guess,42,caput,1,6,won,huger bousy bantu bahut kaput caput,01000 00100 02011 02022 02222 22222,89 11 2 1 1 1,0.013 0.010 0.008 0.007 0.004 0.010
+b0_random_guess,42,caste,1,3,won,scree cruse caste,11002 20012 22222,6 1 1,0.019 0.012 0.006
+b0_random_guess,42,chafe,1,5,won,emacs crape clame chave chafe,10210 20202 20202 22202 22222,5 1 1 1 1,0.016 0.009 0.006 0.004 0.005
+b0_random_guess,42,chant,1,6,won,zilch oshac chape chars chase chant,00011 00111 22200 22200 22200 22222,30 9 5 2 2 1,0.007 0.017 0.012 0.007 0.004 0.003
+b0_random_guess,42,chart,0,6,lost,fader trats stark swart smart liart,01001 11200 01220 00222 00222 00222,86 3 3 3 3 3,0.007 0.009 0.008 0.005 0.004 0.004
+b0_random_guess,42,check,0,6,lost,wedge bowes ameba sieth chewy chemo,01000 00010 00200 00201 22200 22200,239 47 14 1 1 1,0.007 0.010 0.009 0.006 0.005 0.004
+b0_random_guess,42,cheer,0,6,lost,toyos kokum quick conin corks coyer,00000 00000 00010 20000 20100 20022,644 378 28 18 11 2,0.013 0.024 0.014 0.014 0.009 0.007
+b0_random_guess,42,chime,0,6,lost,tonne pouke logie indue niece chile,00002 00002 00012 10002 01012 22202,200 119 17 12 2 1,0.008 0.006 0.006 0.007 0.006 0.005
+b0_random_guess,42,cinch,0,6,lost,horns north synch pinch linch ginch,10010 10002 00222 02222 02222 02222,18 11 10 3 3 3,0.007 0.008 0.006 0.004 0.005 0.004
+b0_random_guess,42,clamp,0,6,lost,karzy reran durra chaft crate champ,01000 00010 00001 20200 20200 20222,290 91 56 4 4 1,0.007 0.008 0.007 0.009 0.010 0.005
+b0_random_guess,42,clasp,1,5,won,mumsy guise hause lyssa clasp,00020 00020 01020 10021 22222,107 31 10 3 1,0.009 0.005 0.013 0.005 0.005
+b0_random_guess,42,climb,0,6,lost,style laser puzel calpa clies clint,00010 10000 00001 20100 22200 22200,138 44 23 7 5 3,0.008 0.008 0.008 0.008 0.007 0.005
+b0_random_guess,42,clock,0,6,lost,giust pinup shama sutta shape easts,00000 00000 00000 00000 00000 00000,579 361 117 117 39 39,0.007 0.009 0.010 0.016 0.020 0.019
+b0_random_guess,42,clued,1,4,won,truck count could clued,00210 20200 20212 22222,9 4 1 1,0.012 0.009 0.006 0.004
+b0_random_guess,42,cobra,1,5,won,whaps abets labra dobra cobra,00100 11000 00222 02222 22222,375 22 2 1 1,0.007 0.014 0.015 0.008 0.007
+b0_random_guess,42,comet,0,6,lost,vibex miter remet fumet armet unmet,00020 10120 00222 00222 00222 00222,190 2 2 1 1 1,0.015 0.010 0.006 0.005 0.004 0.005
+b1_random_candidate,42,abhor,1,4,won,fresh whirl honor abhor,01001 01010 10022 22222,27 6 1 1,1.510 0.057 0.028 0.011
+b1_random_candidate,42,abyss,1,4,won,cello gamut drain abyss,00000 01000 00100 22222,408 40 2 1,1.449 1.129 0.292 0.189
+b1_random_candidate,42,agora,1,5,won,plead tawny chair aroma agora,00010 01000 00101 21202 22222,238 45 4 1 1,1.425 0.441 0.221 0.050 0.014
+b1_random_candidate,42,agree,1,3,won,exalt vague agree,10100 01102 22222,111 1 1,1.443 0.201 0.023
+b1_random_candidate,42,algae,1,4,won,ebony tepid flame algae,10000 01000 02102 22222,488 114 1 1,1.503 0.723 0.414 0.019
+b1_random_candidate,42,align,1,4,won,batty flask alive align,01000 02100 22200 22222,341 15 1 1,1.430 0.370 0.029 0.013
+b1_random_candidate,42,alive,1,3,won,cling olive alive,02200 02222 22222,16 1 1,1.417 0.030 0.009
+b1_random_candidate,42,aloof,1,4,won,noise favor afoot aloof,01000 11020 21220 22222,114 2 1 1,1.389 0.236 0.015 0.010
+b1_random_candidate,42,alpha,1,3,won,wrath mocha alpha,00101 00022 22222,18 1 1,1.448 0.068 0.018
+b1_random_candidate,42,ample,1,5,won,bench tamer amuse amaze ample,01000 01110 22002 22002 22222,399 8 2 1 1,1.425 0.489 0.026 0.013 0.009
+b1_random_candidate,42,angle,1,4,won,briny angst angel angle,00010 22200 22211 22222,130 2 1 1,1.470 0.258 0.016 0.010
+b1_random_candidate,42,anime,1,4,won,wispy flair avian anime,01000 00110 20201 22222,245 11 2 1,1.454 0.298 0.066 0.014
+b1_random_candidate,42,anode,1,2,won,donor anode,11100 22222,3 1,1.424 0.020
+b1_random_candidate,42,apart,1,5,won,ideal ovary wharf stark apart,00010 00220 00220 01220 22222,219 14 7 2 1,1.406 0.442 0.041 0.028 0.013
+b1_random_candidate,42,aping,1,6,won,smock eerie dilly avian aging aping,00000 00010 01000 20201 20222 22222,727 76 13 2 1 1,1.442 1.173 0.308 0.175 0.022 0.010
+b1_random_candidate,42,apron,1,4,won,shall karma foray apron,00100 01200 01210 22222,285 6 2 1,1.484 0.435 0.033 0.011
+b1_random_candidate,42,arise,1,6,won,going plier weird bribe trice arise,00200 00211 01210 02202 02202 22222,155 13 7 4 1 1,1.455 0.156 0.023 0.018 0.012 0.012
+b1_random_candidate,42,asset,1,4,won,tulip satyr feast asset,10000 11100 01112 22222,181 7 1 1,1.527 0.322 0.030 0.010
+b1_random_candidate,42,axion,1,5,won,badly share antic aging axion,01000 00100 21010 20210 22222,253 20 4 2 1,1.433 0.352 0.192 0.020 0.013
+b1_random_candidate,42,banal,1,3,won,canny manor banal,02200 02200 22222,11 2 1,1.444 0.042 0.031
+b1_random_candidate,42,baton,1,3,won,steal antic baton,01010 11200 22222,80 1 1,1.422 0.134 0.016
+b1_random_candidate,42,beard,1,4,won,skulk midge heady beard,00000 00101 02210 22222,867 35 1 1,1.448 1.250 0.118 0.018
+b1_random_candidate,42,belch,1,4,won,niece mercy leach belch,00120 02020 12022 22222,15 7 2 1,1.441 0.032 0.017 0.008
+b1_random_candidate,42,below,1,5,won,sheer anime jetty debug below,00100 00001 02000 02100 22222,216 19 4 1 1,1.417 0.508 0.316 0.140 0.027
+b1_random_candidate,42,birch,1,4,won,flare robot scrub birch,00010 10100 01201 22222,135 10 1 1,1.465 0.363 0.049 0.013
+b1_random_candidate,42,bleep,1,5,won,bliss block blade bluer bleep,22000 22000 22001 22020 22222,24 14 2 1 1,1.452 0.027 0.023 0.011 0.009
+b1_random_candidate,42,blood,1,3,won,rebut bosom blood,00100 21020 22222,40 1 1,1.411 0.124 0.017
+b1_random_candidate,42,booby,1,4,won,impel chaos wrong booby,00000 00010 00200 22222,412 43 3 1,1.463 1.114 0.364 0.101
+b1_random_candidate,42,boozy,1,4,won,blade brisk booth boozy,20000 20000 22200 22222,37 13 2 1,1.459 0.098 0.093 0.014
+b1_random_candidate,42,boxer,1,5,won,shrug croak lover mower boxer,00100 01100 02022 02022 22222,368 31 6 2 1,1.497 0.377 0.077 0.025 0.016
+b1_random_candidate,42,brass,1,5,won,drama trail bravo brawn brass,02200 02200 22200 22200 22222,49 28 5 4 1,1.451 0.073 0.040 0.025 0.015
+b1_random_candidate,42,break,1,3,won,bison blaze break,20000 20101 22222,61 4 1,1.451 0.094 0.027
+b1_random_candidate,42,bride,1,6,won,goose amaze belie bribe brine bride,00002 00002 20012 22202 22202 22222,166 79 3 2 1 1,1.511 0.236 0.198 0.015 0.009 0.008
+b1_random_candidate,42,brine,1,4,won,stand young whine brine,00020 00020 00222 22222,50 6 1 1,1.462 0.113 0.087 0.014
+b1_random_candidate,42,brink,1,5,won,halve rotor briny bring brink,00000 10000 22220 22220 22222,364 30 2 1 1,1.502 1.127 0.332 0.015 0.008
+b1_random_candidate,42,brook,1,6,won,pence filmy torus agora brood brook,00000 00000 01100 00210 22220 22222,581 104 9 2 1 1,1.463 1.160 1.052 0.070 0.036 0.009
+b1_random_candidate,42,brunt,1,4,won,shaft pilot exert brunt,00002 00002 00012 22222,73 19 3 1,1.437 0.127 0.085 0.029
+b1_random_candidate,42,budge,1,3,won,jumpy audit budge,02000 02200 22222,89 4 1,1.426 0.171 0.017
+b1_random_candidate,42,buggy,1,4,won,glint soggy baggy buggy,10000 00222 20222 22222,50 2 1 1,1.420 0.125 0.018 0.015
+b1_random_candidate,42,bully,1,4,won,bathe brook bluff bully,20000 20000 21100 22222,41 11 2 1,1.466 0.100 0.098 0.014
+b1_random_candidate,42,cabal,1,4,won,poesy clank cavil cabal,00000 21100 22002 22222,312 2 1 1,1.422 1.120 0.022 0.013
+b1_random_candidate,42,cacti,1,3,won,soapy cabin cacti,00100 22010 22222,254 1 1,1.420 0.440 0.016
+b1_random_candidate,42,cagey,1,3,won,sleek dopey cagey,00020 00022 22222,135 3 1,1.488 0.303 0.029
+b1_random_candidate,42,camel,1,5,won,bulky flint lease hazel camel,00100 01000 11100 02022 22222,298 80 3 2 1,1.499 0.313 0.203 0.035 0.027
+b1_random_candidate,42,caput,1,3,won,guava acute caput,01100 11110 22222,31 1 1,1.520 0.086 0.017
+b1_random_candidate,42,caste,1,5,won,shire tense baste waste caste,10002 10012 02222 02222 22222,32 4 3 2 1,1.469 0.050 0.012 0.010 0.007
+b1_random_candidate,42,chafe,1,4,won,droll smash heave chafe,00000 00201 10202 22222,541 9 1 1,1.430 1.170 0.041 0.021
+b1_random_candidate,42,chant,1,4,won,wrote tipsy daunt chant,00010 10000 01022 22222,126 23 1 1,1.432 0.272 0.171 0.022
+b1_random_candidate,42,chart,1,3,won,eight shunt chart,00012 02002 22222,9 1 1,1.454 0.023 0.015
+b1_random_candidate,42,check,1,3,won,vista bulky check,00000 00010 22222,434 14 1,1.393 1.253 0.200
+b1_random_candidate,42,cheer,1,6,won,tilde maker rower never sheer cheer,00001 00022 00022 01022 02222 22222,179 37 13 3 1 1,1.471 0.460 0.093 0.072 0.020 0.009
+b1_random_candidate,42,chime,1,3,won,three shine chime,02002 02202 22222,22 3 1,1.470 0.032 0.014
+b1_random_candidate,42,cinch,0,6,lost,group missy vixen ninth finch winch,00000 02000 02001 02202 02222 02222,572 39 6 3 2 1,1.511 1.169 0.153 0.044 0.013 0.009
+b1_random_candidate,42,clamp,1,4,won,idiot repay psalm clamp,00000 00110 10211 22222,639 12 1 1,1.444 1.157 0.076 0.015
+b1_random_candidate,42,clasp,1,3,won,nasty scalp clasp,01100 11212 22222,85 1 1,1.488 0.152 0.011
+b1_random_candidate,42,climb,1,4,won,stock clung cliff climb,00010 22000 22200 22222,113 5 1 1,1.437 0.199 0.027 0.010
+b1_random_candidate,42,clock,1,5,won,foamy rhino spout globe clock,01000 00001 00200 02200 22222,216 41 8 1 1,1.425 0.271 0.186 0.083 0.023
+b1_random_candidate,42,clued,1,4,won,torus gauge equip clued,00010 00201 10200 22222,104 2 1 1,1.448 0.240 0.032 0.025
+b1_random_candidate,42,cobra,1,3,won,voter board cobra,02001 12120 22222,30 1 1,1.482 0.069 0.010
+b1_random_candidate,42,comet,1,5,won,unset filet cadet covet comet,00022 00022 20022 22022 22222,14 9 2 1 1,1.407 0.029 0.023 0.012 0.007
+b2_frequency,42,abhor,1,3,won,soare manor abhor,01110 01022 22222,27 4 1,21.958 0.241 0.034
+b2_frequency,42,abyss,1,3,won,soare pasty abyss,10100 01101 22222,23 1 1,21.920 1.905 0.055
+b2_frequency,42,agora,1,4,won,soare acorn abort agora,01120 20220 20220 22222,6 2 1 1,21.947 0.075 0.043 0.029
+b2_frequency,42,agree,1,3,won,soare barge agree,00112 01212 22222,7 1 1,22.066 0.150 0.021
+b2_frequency,42,algae,1,3,won,soare gable algae,00102 11012 22222,40 1 1,22.013 0.619 0.022
+b2_frequency,42,align,1,3,won,soare laity align,00100 11200 22222,138 4 1,22.100 6.195 0.081
+b2_frequency,42,alive,1,4,won,soare gable alike alive,00102 01012 22202 22222,40 2 1 1,21.904 0.603 0.051 0.020
+b2_frequency,42,aloof,1,3,won,soare talon aloof,01100 01120 22222,44 1 1,21.940 0.826 0.034
+b2_frequency,42,alpha,1,4,won,soare laity ampul alpha,00100 11000 20201 22222,138 5 1 1,21.958 6.227 0.722 0.026
+b2_frequency,42,ample,1,3,won,soare gable ample,00102 01022 22222,40 3 1,22.038 0.599 0.050
+b2_frequency,42,angle,1,4,won,soare gable agile angle,00102 11022 21022 22222,40 2 1 1,21.904 0.598 0.025 0.020
+b2_frequency,42,anime,1,4,won,soare gable acute anime,00102 01002 20002 22222,40 2 1 1,22.126 0.596 0.213 0.152
+b2_frequency,42,anode,1,2,won,soare anode,01102 22222,8 1,21.950 0.085
+b2_frequency,42,apart,1,4,won,soare chard quart apart,00220 00220 00222 22222,13 5 1 1,22.012 0.303 0.294 0.042
+b2_frequency,42,aping,1,3,won,soare laity aping,00100 01200 22222,138 4 1,21.855 6.217 0.240
+b2_frequency,42,apron,1,3,won,soare manor apron,01110 01121 22222,27 1 1,22.039 0.281 0.022
+b2_frequency,42,arise,1,3,won,soare raise arise,10112 11222 22222,3 1 1,21.994 0.046 0.022
+b2_frequency,42,asset,1,4,won,soare ashen askew asset,10101 22020 22020 22222,5 2 1 1,22.069 0.471 0.040 0.033
+b2_frequency,42,axion,1,3,won,soare talon axion,01100 01022 22222,44 1 1,22.001 0.832 0.040
+b2_frequency,42,banal,1,4,won,soare laity canal banal,00100 12000 02222 22222,138 6 1 1,22.017 6.187 0.512 0.019
+b2_frequency,42,baton,1,3,won,soare talon baton,01100 12022 22222,44 1 1,21.848 0.813 0.018
+b2_frequency,42,beard,1,3,won,soare teary beard,00221 02220 22222,9 5 1,21.914 0.085 0.065
+b2_frequency,42,belch,1,3,won,soare inlet belch,00001 00210 22222,120 4 1,21.965 6.239 0.207
+b2_frequency,42,below,1,3,won,soare melon below,01001 02220 22222,25 1 1,22.036 0.621 0.045
+b2_frequency,42,birch,1,3,won,soare bruit birch,00010 21010 22222,57 1 1,21.988 4.848 0.048
+b2_frequency,42,bleep,1,5,won,soare inlet bevel bleed bleep,00001 00120 21021 22220 22222,120 10 2 1 1,22.172 6.255 0.513 0.023 0.021
+b2_frequency,42,blood,1,4,won,soare lingo cloud blood,01000 10001 02202 22222,56 11 2 1,22.019 2.823 0.561 0.037
+b2_frequency,42,booby,1,6,won,soare youth dowly boofy boozy booby,02000 12000 02002 22202 22202 22222,87 27 7 2 1 1,21.983 3.188 0.538 0.433 0.033 0.024
+b2_frequency,42,boozy,1,5,won,soare youth dowly boofy boozy,02000 12000 02002 22202 22222,87 27 7 2 1,22.060 3.194 0.538 0.428 0.028
+b2_frequency,42,boxer,1,5,won,soare vower joker goner boxer,02011 02022 02022 02022 22222,22 8 6 4 1,22.109 0.262 0.138 0.129 0.122
+b2_frequency,42,brass,1,3,won,soare brash brass,10210 22220 22222,7 1 1,22.060 0.165 0.022
+b2_frequency,42,break,1,3,won,soare later break,00111 01011 22222,61 12 1,21.997 0.660 0.175
+b2_frequency,42,bride,1,4,won,soare price tribe bride,00012 02202 02212 22222,39 9 2 1,21.934 0.602 0.089 0.027
+b2_frequency,42,brine,1,5,won,soare price tribe bride brine,00012 02202 02212 22202 22222,39 9 2 1 1,22.053 0.608 0.088 0.025 0.019
+b2_frequency,42,brink,1,3,won,soare bruit brink,00010 22010 22222,57 4 1,22.026 4.822 0.068
+b2_frequency,42,brook,1,5,won,soare crout drown broom brook,01010 02200 02200 22220 22222,59 21 6 1 1,22.097 0.862 0.319 0.280 0.021
+b2_frequency,42,brunt,1,3,won,soare bruit brunt,00010 22202 22222,57 1 1,22.064 4.823 0.030
+b2_frequency,42,budge,1,4,won,soare tuile fudge budge,00002 02002 02222 22222,79 7 3 1,23.290 2.407 0.189 0.029
+b2_frequency,42,buggy,1,5,won,soare unity lumpy buddy buggy,00000 10002 02002 22002 22222,183 23 4 1 1,21.926 19.222 0.427 0.326 0.050
+b2_frequency,42,bully,1,5,won,soare unity lumpy bulky bully,00000 10002 12002 22202 22222,183 23 5 1 1,22.127 19.267 0.461 0.069 0.019
+b2_frequency,42,cabal,1,4,won,soare laity canal cabal,00100 12000 22022 22222,138 6 1 1,22.086 6.219 0.521 0.019
+b2_frequency,42,cacti,1,3,won,soare laity cacti,00100 02120 22222,138 1 1,22.190 6.241 0.045
+b2_frequency,42,cagey,1,3,won,soare laten cagey,00101 02020 22222,68 1 1,22.110 1.660 0.723
+b2_frequency,42,camel,1,4,won,soare laten bagel camel,00101 12020 02022 22222,68 4 2 1,22.168 1.633 0.106 0.039
+b2_frequency,42,caput,1,4,won,soare laity haunt caput,00100 02010 02102 22222,138 15 2 1,22.024 6.227 0.524 0.034
+b2_frequency,42,caste,1,4,won,soare paste baste caste,10102 02222 02222 22222,15 5 4 1,22.087 0.125 0.039 0.027
+b2_frequency,42,chafe,1,4,won,soare plage knave chafe,00202 00202 00202 22222,28 10 3 1,21.971 0.373 0.323 0.300
+b2_frequency,42,chant,1,3,won,soare clank chant,00200 20220 22222,40 1 1,22.046 1.921 0.037
+b2_frequency,42,chart,1,4,won,soare chard charm chart,00220 22220 22220 22222,13 2 1 1,21.962 0.299 0.032 0.025
+b2_frequency,42,check,1,4,won,soare inlet hedgy check,00001 00010 11000 22222,120 6 1 1,22.648 6.189 2.793 0.165
+b2_frequency,42,cheer,1,5,won,soare tiler nuder cyber cheer,00011 00022 00022 20022 22222,117 19 8 1 1,22.459 2.119 0.750 0.672 0.054
+b2_frequency,42,chime,1,5,won,soare tuile chine chide chime,00002 00202 22202 22202 22222,79 4 2 1 1,22.129 2.394 0.311 0.027 0.019
+b2_frequency,42,cinch,1,6,won,soare unity finch pinch winch cinch,00000 01100 02222 02222 02222 22222,183 5 3 2 1 1,22.090 19.282 0.856 0.042 0.026 0.020
+b2_frequency,42,clamp,1,4,won,soare clank claim clamp,00200 22200 22201 22222,40 2 1 1,22.057 1.935 0.061 0.019
+b2_frequency,42,clasp,1,3,won,soare clash clasp,10200 22220 22222,14 2 1,21.933 0.649 0.024
+b2_frequency,42,climb,1,4,won,soare unity child climb,00000 00200 20210 22222,183 11 3 1,22.046 19.268 1.648 0.063
+b2_frequency,42,clock,1,5,won,soare lingo cloud cloth clock,01000 10001 22200 22200 22222,56 11 2 1 1,22.094 2.846 0.572 0.066 0.054
+b2_frequency,42,clued,1,4,won,soare inlet bevel clued,00001 00120 00021 22222,120 10 1 1,21.925 6.222 0.510 0.321
+b2_frequency,42,cobra,1,2,won,soare cobra,02120 22222,1 1,22.002 0.042
+b2_frequency,42,comet,1,4,won,soare novel motey comet,02001 02020 12120 22222,26 5 1 1,21.995 0.746 0.678 0.030
+b3_greedy_entropy,42,abhor,1,4,won,soare maron arbor abhor,01110 01120 20122 22222,27 4 1 1,386.259 1.182 0.237 0.011
+b3_greedy_entropy,42,abyss,1,3,won,soare nyssa abyss,10100 01121 22222,23 1 1,391.411 11.996 0.012
+b3_greedy_entropy,42,agora,1,4,won,soare abord acorn agora,01120 20220 20220 22222,6 2 1 1,384.741 0.349 0.205 0.012
+b3_greedy_entropy,42,agree,1,3,won,soare carle agree,00112 01202 22222,7 1 1,394.195 0.817 0.011
+b3_greedy_entropy,42,algae,1,3,won,soare gable algae,00102 11012 22222,40 1 1,383.305 3.526 0.014
+b3_greedy_entropy,42,align,1,4,won,soare canty agrin align,00100 01100 21012 22222,138 7 1 1,390.796 39.688 2.973 0.013
+b3_greedy_entropy,42,alive,1,4,won,soare gable alike alive,00102 01012 22202 22222,40 2 1 1,381.833 3.419 0.269 0.011
+b3_greedy_entropy,42,aloof,1,5,won,soare bloat alods aloft aloof,01100 02210 22200 22210 22222,44 3 2 1 1,391.055 4.711 0.265 0.191 0.011
+b3_greedy_entropy,42,alpha,1,4,won,soare canty ahull alpha,00100 01000 21010 22222,138 10 1 1,381.253 39.782 17.515 0.013
+b3_greedy_entropy,42,ample,1,3,won,soare gable ample,00102 01022 22222,40 3 1,395.187 3.409 0.293
+b3_greedy_entropy,42,angle,1,4,won,soare gable agile angle,00102 11022 21022 22222,40 2 1 1,379.547 3.436 0.110 0.013
+b3_greedy_entropy,42,anime,1,4,won,soare gable abcee anime,00102 01002 20002 22222,40 2 1 1,379.097 3.558 1.396 0.021
+b3_greedy_entropy,42,anode,1,2,won,soare anode,01102 22222,8 1,381.815 0.447
+b3_greedy_entropy,42,apart,1,4,won,soare award alarm apart,00220 20220 20220 22222,13 2 1 1,384.037 1.694 0.218 0.012
+b3_greedy_entropy,42,aping,1,4,won,soare canty agrin aping,00100 01100 21011 22222,138 7 1 1,387.670 39.566 2.999 0.012
+b3_greedy_entropy,42,apron,1,3,won,soare maron apron,01110 01222 22222,27 1 1,380.842 1.179 0.014
+b3_greedy_entropy,42,arise,1,2,won,soare arise,10112 22222,3 1,391.379 0.219
+b3_greedy_entropy,42,asset,1,3,won,soare antes asset,10101 20121 22222,5 1 1,381.248 2.974 0.013
+b3_greedy_entropy,42,axion,1,4,won,soare bloat annoy axion,01100 00110 21020 22222,44 9 1 1,389.406 4.660 2.943 0.013
+b3_greedy_entropy,42,banal,1,4,won,soare canty bangs banal,00100 02200 22200 22222,138 3 1 1,382.301 40.127 2.158 0.012
+b3_greedy_entropy,42,baton,1,3,won,soare bloat baton,01100 20111 22222,44 1 1,387.313 4.747 0.014
+b3_greedy_entropy,42,beard,1,4,won,soare leary heard beard,00221 02220 02222 22222,9 4 1 1,382.916 0.422 0.385 0.011
+b3_greedy_entropy,42,belch,1,4,won,soare denet beigy belch,00001 02000 22000 22222,120 7 1 1,390.698 40.119 13.498 0.012
+b3_greedy_entropy,42,below,1,3,won,soare lento below,01001 12001 22222,25 1 1,381.813 3.435 0.013
+b3_greedy_entropy,42,birch,1,4,won,soare trild aarti birch,00010 01100 00201 22222,57 2 1 1,391.573 30.793 4.897 0.014
+b3_greedy_entropy,42,bleep,1,4,won,soare denet apeek bleep,00001 01020 01220 22222,120 5 1 1,384.147 40.057 1.736 0.012
+b3_greedy_entropy,42,blood,1,3,won,soare biont blood,01000 20200 22222,56 3 1,397.861 17.348 0.541
+b3_greedy_entropy,42,booby,1,4,won,soare tondo looby booby,02000 02001 02222 22222,87 7 1 1,382.202 20.197 3.146 0.011
+b3_greedy_entropy,42,boozy,1,4,won,soare tondo looby boozy,02000 02001 02212 22222,87 7 1 1,388.454 20.291 3.111 0.012
+b3_greedy_entropy,42,boxer,1,6,won,soare rowel cover yoker boner boxer,02011 12020 02022 02022 22022 22222,22 11 6 3 1 1,382.451 1.362 0.993 0.723 0.715 0.010
+b3_greedy_entropy,42,brass,1,3,won,soare brags brass,10210 22202 22222,7 1 1,395.975 0.921 0.012
+b3_greedy_entropy,42,break,1,4,won,soare taler bread break,00111 01011 22220 22222,61 12 1 1,389.052 3.577 0.993 0.012
+b3_greedy_entropy,42,bride,1,3,won,soare tripe bride,00012 02202 22222,39 7 1,380.583 3.527 0.456
+b3_greedy_entropy,42,brine,1,5,won,soare tripe bride bribe brine,00012 02202 22202 22202 22222,39 7 2 1 1,388.880 3.557 0.461 0.122 0.011
+b3_greedy_entropy,42,brink,1,4,won,soare trild prink brink,00010 02200 02222 22222,57 10 1 1,387.362 30.324 1.798 0.016
+b3_greedy_entropy,42,brook,1,4,won,soare griot droop brook,01010 02020 02220 22222,59 7 3 1,403.004 4.719 0.638 0.299
+b3_greedy_entropy,42,brunt,1,4,won,soare trild bract brunt,00010 12000 22002 22222,57 3 1 1,383.273 30.400 1.262 0.012
+b3_greedy_entropy,42,budge,1,4,won,soare tuile bunde budge,00002 02002 22012 22222,79 7 1 1,387.949 14.882 1.080 0.012
+b3_greedy_entropy,42,buggy,1,4,won,soare clint gymps buggy,00000 00000 11000 22222,183 15 1 1,378.959 127.987 122.549 0.017
+b3_greedy_entropy,42,bully,1,4,won,soare clint badly bully,00000 01000 20022 22222,183 8 1 1,391.243 127.895 22.781 0.012
+b3_greedy_entropy,42,cabal,1,3,won,soare canty cabal,00100 22000 22222,138 3 1,390.039 39.739 1.647
+b3_greedy_entropy,42,cacti,1,3,won,soare canty cacti,00100 22020 22222,138 1 1,381.474 39.288 0.012
+b3_greedy_entropy,42,cagey,1,4,won,soare tepal ahent cagey,00101 01010 10100 22222,68 8 1 1,397.096 10.617 6.799 0.020
+b3_greedy_entropy,42,camel,1,5,won,soare tepal angel babel camel,00101 01012 10022 02022 22222,68 7 3 2 1,383.194 10.141 0.329 0.240 0.248
+b3_greedy_entropy,42,caput,1,4,won,soare canty cadet caput,00100 22010 22002 22222,138 2 1 1,393.960 39.499 0.195 0.012
+b3_greedy_entropy,42,caste,1,4,won,soare passe basse caste,10102 02202 02202 22222,15 5 4 1,384.507 0.603 0.222 0.206
+b3_greedy_entropy,42,chafe,1,5,won,soare plage awave crake chafe,00202 00202 00202 20202 22222,28 10 3 1 1,402.150 2.035 1.970 1.955 0.012
+b3_greedy_entropy,42,chant,1,3,won,soare clank chant,00200 20220 22222,40 1 1,382.076 11.963 0.011
+b3_greedy_entropy,42,chart,1,3,won,soare award chart,00220 00220 22222,13 4 1,394.856 1.762 1.661
+b3_greedy_entropy,42,check,1,4,won,soare denet aleph check,00001 01000 00201 22222,120 5 1 1,380.558 40.181 25.792 0.015
+b3_greedy_entropy,42,cheer,1,4,won,soare direr peter cheer,00011 00022 01022 22222,117 21 3 1,392.376 12.162 4.354 0.399
+b3_greedy_entropy,42,chime,1,4,won,soare tuile amine chime,00002 00202 01202 22222,79 4 1 1,383.260 14.938 1.878 0.011
+b3_greedy_entropy,42,cinch,1,4,won,soare clint cabin cinch,00000 20110 20011 22222,183 3 1 1,385.742 127.928 0.310 0.012
+b3_greedy_entropy,42,clamp,1,4,won,soare clank claim clamp,00200 22200 22201 22222,40 2 1 1,380.619 11.937 0.374 0.012
+b3_greedy_entropy,42,clasp,1,3,won,soare chals clasp,10200 20211 22222,14 1 1,385.174 4.049 0.011
+b3_greedy_entropy,42,climb,1,5,won,soare clint click cliff climb,00000 22200 22200 22200 22222,183 3 2 1 1,381.698 127.858 0.248 0.217 0.011
+b3_greedy_entropy,42,clock,1,4,won,soare biont clods clock,01000 00200 22200 22222,56 8 1 1,388.994 17.590 8.017 0.013
+b3_greedy_entropy,42,clued,1,4,won,soare denet ached clued,00001 10020 01022 22222,120 2 1 1,387.278 39.906 5.905 0.012
+b3_greedy_entropy,42,cobra,1,2,won,soare cobra,02120 22222,1 1,391.234 0.016
+b3_greedy_entropy,42,comet,1,3,won,soare moten comet,02001 12120 22222,26 1 1,383.554 4.510 0.012
+b4_entropy_candidate_tiebreak,42,abhor,1,4,won,soare maron arbor abhor,01110 01120 20122 22222,27 4 1 1,380.806 1.199 0.245 0.011
+b4_entropy_candidate_tiebreak,42,abyss,1,3,won,soare nyssa abyss,10100 01121 22222,23 1 1,389.089 12.110 0.020
+b4_entropy_candidate_tiebreak,42,agora,1,4,won,soare acorn abort agora,01120 20220 20220 22222,6 2 1 1,387.396 0.358 0.215 0.011
+b4_entropy_candidate_tiebreak,42,agree,1,3,won,soare carle agree,00112 01202 22222,7 1 1,391.025 0.836 0.012
+b4_entropy_candidate_tiebreak,42,algae,1,3,won,soare gable algae,00102 11012 22222,40 1 1,384.089 3.460 0.013
+b4_entropy_candidate_tiebreak,42,align,1,4,won,soare canty agrin align,00100 01100 21012 22222,138 7 1 1,392.308 39.878 3.049 0.013
+b4_entropy_candidate_tiebreak,42,alive,1,4,won,soare gable alike alive,00102 01012 22202 22222,40 2 1 1,387.613 3.971 0.307 0.011
+b4_entropy_candidate_tiebreak,42,aloof,1,4,won,soare bloat along aloof,01100 02210 22200 22222,44 3 2 1,389.218 4.817 0.252 0.216
+b4_entropy_candidate_tiebreak,42,alpha,1,4,won,soare canty axial alpha,00100 01000 20011 22222,138 10 1 1,381.376 39.688 17.611 0.012
+b4_entropy_candidate_tiebreak,42,ample,1,3,won,soare gable ample,00102 01022 22222,40 3 1,394.728 3.456 0.289
+b4_entropy_candidate_tiebreak,42,angle,1,4,won,soare gable agile angle,00102 11022 21022 22222,40 2 1 1,394.213 3.363 0.122 0.013
+b4_entropy_candidate_tiebreak,42,anime,1,4,won,soare gable acute anime,00102 01002 20002 22222,40 2 1 1,402.435 3.433 1.293 0.011
+b4_entropy_candidate_tiebreak,42,anode,1,2,won,soare anode,01102 22222,8 1,383.162 0.460
+b4_entropy_candidate_tiebreak,42,apart,1,4,won,soare award alarm apart,00220 20220 20220 22222,13 2 1 1,381.458 1.725 0.211 0.012
+b4_entropy_candidate_tiebreak,42,aping,1,4,won,soare canty agrin aping,00100 01100 21011 22222,138 7 1 1,391.650 39.534 2.981 0.012
+b4_entropy_candidate_tiebreak,42,apron,1,3,won,soare maron apron,01110 01222 22222,27 1 1,379.664 1.238 0.012
+b4_entropy_candidate_tiebreak,42,arise,1,2,won,soare arise,10112 22222,3 1,390.282 0.236
+b4_entropy_candidate_tiebreak,42,asset,1,3,won,soare antes asset,10101 20121 22222,5 1 1,382.091 2.986 0.012
+b4_entropy_candidate_tiebreak,42,axion,1,4,won,soare bloat annoy axion,01100 00110 21020 22222,44 9 1 1,390.659 4.689 2.930 0.012
+b4_entropy_candidate_tiebreak,42,banal,1,4,won,soare canty manga banal,00100 02200 02201 22222,138 3 1 1,381.284 39.721 2.142 0.013
+b4_entropy_candidate_tiebreak,42,baton,1,3,won,soare bloat baton,01100 20111 22222,44 1 1,387.962 4.686 0.012
+b4_entropy_candidate_tiebreak,42,beard,1,4,won,soare leary heard beard,00221 02220 02222 22222,9 4 1 1,383.251 0.439 0.398 0.011
+b4_entropy_candidate_tiebreak,42,belch,1,3,won,soare denet belch,00001 02000 22222,120 7 1,391.466 40.159 13.873
+b4_entropy_candidate_tiebreak,42,below,1,3,won,soare lento below,01001 12001 22222,25 1 1,380.600 3.356 0.012
+b4_entropy_candidate_tiebreak,42,birch,1,3,won,soare trild birch,00010 01100 22222,57 2 1,395.097 30.683 4.903
+b4_entropy_candidate_tiebreak,42,bleep,1,3,won,soare denet bleep,00001 01020 22222,120 5 1,383.203 40.073 1.756
+b4_entropy_candidate_tiebreak,42,blood,1,3,won,soare biont blood,01000 20200 22222,56 3 1,399.148 17.400 0.511
+b4_entropy_candidate_tiebreak,42,booby,1,4,won,soare tondo looby booby,02000 02001 02222 22222,87 7 1 1,382.040 20.330 3.172 0.012
+b4_entropy_candidate_tiebreak,42,boozy,1,4,won,soare tondo looby boozy,02000 02001 02212 22222,87 7 1 1,395.601 20.513 3.120 0.011
+b4_entropy_candidate_tiebreak,42,boxer,1,6,won,soare rowel cover yoker boner boxer,02011 12020 02022 02022 22022 22222,22 11 6 3 1 1,381.605 1.415 0.988 0.754 0.700 0.012
+b4_entropy_candidate_tiebreak,42,brass,1,3,won,soare brags brass,10210 22202 22222,7 1 1,388.125 1.041 0.012
+b4_entropy_candidate_tiebreak,42,break,1,4,won,soare taler bread break,00111 01011 22220 22222,61 12 1 1,383.289 3.528 0.959 0.012
+b4_entropy_candidate_tiebreak,42,bride,1,3,won,soare tripe bride,00012 02202 22222,39 7 1,385.884 3.661 0.484
+b4_entropy_candidate_tiebreak,42,brine,1,5,won,soare tripe bride bribe brine,00012 02202 22202 22202 22222,39 7 2 1 1,397.180 3.568 0.500 0.137 0.015
+b4_entropy_candidate_tiebreak,42,brink,1,4,won,soare trild prink brink,00010 02200 02222 22222,57 10 1 1,382.049 30.141 1.755 0.012
+b4_entropy_candidate_tiebreak,42,brook,1,4,won,soare griot droop brook,01010 02020 02220 22222,59 7 3 1,388.770 4.801 0.668 0.293
+b4_entropy_candidate_tiebreak,42,brunt,1,3,won,soare trild brunt,00010 12000 22222,57 3 1,385.769 30.567 1.301
+b4_entropy_candidate_tiebreak,42,budge,1,4,won,soare tuile bunde budge,00002 02002 22012 22222,79 7 1 1,387.945 15.053 1.127 0.011
+b4_entropy_candidate_tiebreak,42,buggy,1,4,won,soare clint gymps buggy,00000 00000 11000 22222,183 15 1 1,383.092 127.765 125.297 0.015
+b4_entropy_candidate_tiebreak,42,bully,1,4,won,soare clint badly bully,00000 01000 20022 22222,183 8 1 1,382.063 127.822 22.757 0.012
+b4_entropy_candidate_tiebreak,42,cabal,1,3,won,soare canty cabal,00100 22000 22222,138 3 1,390.105 40.808 1.705
+b4_entropy_candidate_tiebreak,42,cacti,1,3,won,soare canty cacti,00100 22020 22222,138 1 1,379.063 39.437 0.013
+b4_entropy_candidate_tiebreak,42,cagey,1,4,won,soare tepal annex cagey,00101 01010 10020 22222,68 8 1 1,391.564 10.026 6.917 0.013
+b4_entropy_candidate_tiebreak,42,camel,1,4,won,soare tepal angel camel,00101 01012 10022 22222,68 7 3 1,379.939 10.141 0.379 0.247
+b4_entropy_candidate_tiebreak,42,caput,1,3,won,soare canty caput,00100 22010 22222,138 2 1,390.662 40.210 0.201
+b4_entropy_candidate_tiebreak,42,caste,1,4,won,soare passe baste caste,10102 02202 02222 22222,15 5 4 1,384.834 0.600 0.230 0.132
+b4_entropy_candidate_tiebreak,42,chafe,1,5,won,soare plage knave abate chafe,00202 00202 00202 00202 22222,28 10 3 1 1,393.256 2.063 1.982 1.957 0.012
+b4_entropy_candidate_tiebreak,42,chant,1,3,won,soare clank chant,00200 20220 22222,40 1 1,394.183 11.941 0.012
+b4_entropy_candidate_tiebreak,42,chart,1,3,won,soare award chart,00220 00220 22222,13 4 1,396.036 1.720 1.637
+b4_entropy_candidate_tiebreak,42,check,1,3,won,soare denet check,00001 01000 22222,120 5 1,392.531 40.111 26.012
+b4_entropy_candidate_tiebreak,42,cheer,1,4,won,soare direr peter cheer,00011 00022 01022 22222,117 21 3 1,392.330 12.188 4.405 0.403
+b4_entropy_candidate_tiebreak,42,chime,1,4,won,soare tuile chide chime,00002 00202 22202 22222,79 4 1 1,381.210 14.925 1.892 0.011
+b4_entropy_candidate_tiebreak,42,cinch,1,3,won,soare clint cinch,00000 20110 22222,183 3 1,386.050 128.270 0.328
+b4_entropy_candidate_tiebreak,42,clamp,1,4,won,soare clank claim clamp,00200 22200 22201 22222,40 2 1 1,382.886 12.015 0.375 0.011
+b4_entropy_candidate_tiebreak,42,clasp,1,3,won,soare chals clasp,10200 20211 22222,14 1 1,387.005 3.940 0.013
+b4_entropy_candidate_tiebreak,42,climb,1,5,won,soare clint click cliff climb,00000 22200 22200 22200 22222,183 3 2 1 1,381.438 127.666 0.251 0.233 0.012
+b4_entropy_candidate_tiebreak,42,clock,1,4,won,soare biont cloud clock,01000 00200 22200 22222,56 8 1 1,388.105 17.411 7.338 0.012
+b4_entropy_candidate_tiebreak,42,clued,1,3,won,soare denet clued,00001 10020 22222,120 2 1,380.384 40.516 5.886
+b4_entropy_candidate_tiebreak,42,cobra,1,2,won,soare cobra,02120 22222,1 1,392.890 0.015
+b4_entropy_candidate_tiebreak,42,comet,1,3,won,soare moten comet,02001 12120 22222,26 1 1,381.909 4.622 0.012
+bc_candidate_scorer,42,abhor,1,4,won,soare maron arbor abhor,01110 01120 20122 22222,27 4 1 1,28.615 5.206 1.479 0.851
+bc_candidate_scorer,42,abyss,1,3,won,soare nyssa abyss,10100 01121 22222,23 1 1,33.304 6.122 0.958
+bc_candidate_scorer,42,agora,1,5,won,soare acorn abort awork agora,01120 20220 20220 20220 22222,6 2 1 1 1,32.606 6.812 1.550 1.329 1.425
+bc_candidate_scorer,42,agree,1,3,won,soare carle agree,00112 01202 22222,7 1 1,30.983 5.533 1.031
+bc_candidate_scorer,42,algae,1,4,won,soare gable aglee algae,00102 11012 21102 22222,40 1 1 1,32.069 4.104 1.417 0.794
+bc_candidate_scorer,42,align,1,4,won,soare canty agrin align,00100 01100 21012 22222,138 7 1 1,29.270 10.846 2.305 0.933
+bc_candidate_scorer,42,alive,1,3,won,soare gable alive,00102 01012 22222,40 2 1,29.700 2.769 2.435
+bc_candidate_scorer,42,aloof,1,4,won,soare bloat along aloof,01100 02210 22200 22222,44 3 2 1,30.889 4.319 1.528 2.478
+bc_candidate_scorer,42,alpha,1,4,won,soare canty axial alpha,00100 01000 20011 22222,138 10 1 1,31.885 8.363 4.907 2.962
+bc_candidate_scorer,42,ample,1,3,won,soare gable ample,00102 01022 22222,40 3 1,30.352 4.604 1.617
+bc_candidate_scorer,42,angle,1,4,won,soare gable agile angle,00102 11022 21022 22222,40 2 1 1,31.955 4.895 2.215 0.894
+bc_candidate_scorer,42,anime,1,4,won,soare gable acute anime,00102 01002 20002 22222,40 2 1 1,32.858 5.616 2.601 1.939
+bc_candidate_scorer,42,anode,1,2,won,soare anode,01102 22222,8 1,34.359 1.860
+bc_candidate_scorer,42,apart,1,5,won,soare award awarn acari apart,00220 20220 20220 20220 22222,13 2 2 2 1,32.219 3.929 1.804 0.962 1.069
+bc_candidate_scorer,42,aping,0,6,lost,soare canty agrin aking acing axing,00100 01100 21011 20222 20222 20222,138 7 1 1 1 1,32.645 9.686 3.855 1.637 1.200 1.187
+bc_candidate_scorer,42,apron,1,3,won,soare maron apron,01110 01222 22222,27 1 1,32.678 4.991 0.918
+bc_candidate_scorer,42,arise,1,3,won,soare rasse arise,10112 11022 22222,3 1 1,32.766 3.064 0.936
+bc_candidate_scorer,42,asset,1,4,won,soare antes ashet asset,10101 20121 22022 22222,5 1 1 1,32.181 4.504 1.132 0.918
+bc_candidate_scorer,42,axion,1,4,won,soare bloat annoy axion,01100 00110 21020 22222,44 9 1 1,29.410 2.112 2.242 1.115
+bc_candidate_scorer,42,banal,1,3,won,soare canty banal,00100 02200 22222,138 3 1,29.997 10.407 1.926
+bc_candidate_scorer,42,baton,1,3,won,soare bloat baton,01100 20111 22222,44 1 1,33.384 2.379 1.075
+bc_candidate_scorer,42,beard,1,2,won,soare beard,00221 22222,9 1,31.855 4.839
+bc_candidate_scorer,42,belch,1,3,won,soare denet belch,00001 02000 22222,120 7 1,31.624 9.425 5.336
+bc_candidate_scorer,42,below,1,3,won,soare lento below,01001 12001 22222,25 1 1,33.005 3.706 2.345
+bc_candidate_scorer,42,birch,1,3,won,soare trild birch,00010 01100 22222,57 2 1,31.769 9.140 2.628
+bc_candidate_scorer,42,bleep,1,4,won,soare denet cheep bleep,00001 01020 00222 22222,120 5 1 1,32.207 9.498 1.979 1.243
+bc_candidate_scorer,42,blood,1,3,won,soare biont blood,01000 20200 22222,56 3 1,31.126 6.813 2.897
+bc_candidate_scorer,42,booby,1,5,won,soare tondo colog boofy booby,02000 02001 02010 22202 22222,87 7 3 2 1,31.636 6.315 2.264 1.748 1.276
+bc_candidate_scorer,42,boozy,0,6,lost,soare tondo colog boofy booby boomy,02000 02001 02010 22202 22202 22202,87 7 3 2 1 1,31.653 5.023 1.820 1.511 1.130 1.209
+bc_candidate_scorer,42,boxer,1,4,won,soare mower cover boxer,02011 02022 02022 22222,22 12 6 1,30.586 2.763 1.969 1.540
+bc_candidate_scorer,42,brass,1,3,won,soare brags brass,10210 22202 22222,7 1 1,32.221 2.747 0.963
+bc_candidate_scorer,42,break,1,4,won,soare taler bread break,00111 01011 22220 22222,61 12 1 1,30.360 4.392 2.069 1.149
+bc_candidate_scorer,42,bride,1,3,won,soare tripe bride,00012 02202 22222,39 7 1,32.170 3.497 1.517
+bc_candidate_scorer,42,brine,1,5,won,soare tripe bride bribe brine,00012 02202 22202 22202 22222,39 7 2 1 1,40.711 3.336 1.096 0.947 0.897
+bc_candidate_scorer,42,brink,1,4,won,soare trild prink brink,00010 02200 02222 22222,57 10 1 1,33.341 6.782 2.511 1.117
+bc_candidate_scorer,42,brook,1,4,won,soare griot droop brook,01010 02020 02220 22222,59 7 3 1,31.453 4.180 1.682 1.294
+bc_candidate_scorer,42,brunt,1,3,won,soare trild brunt,00010 12000 22222,57 3 1,31.354 7.558 3.514
+bc_candidate_scorer,42,budge,1,3,won,soare tuile budge,00002 02002 22222,79 7 1,28.676 4.191 2.764
+bc_candidate_scorer,42,buggy,1,5,won,soare clint simps buddy buggy,00000 00000 00000 22002 22222,183 15 3 1 1,27.753 24.284 26.353 25.909 3.152
+bc_candidate_scorer,42,bully,1,4,won,soare clint gilds bully,00000 01000 00200 22222,183 8 4 1,29.448 27.317 7.179 2.867
+bc_candidate_scorer,42,cabal,1,3,won,soare canty cabal,00100 22000 22222,138 3 1,28.849 9.540 1.680
+bc_candidate_scorer,42,cacti,1,3,won,soare canty cacti,00100 22020 22222,138 1 1,30.324 8.685 2.797
+bc_candidate_scorer,42,cagey,1,4,won,soare tepal annex cagey,00101 01010 10020 22222,68 8 1 1,29.231 4.155 3.290 2.480
+bc_candidate_scorer,42,camel,0,6,lost,soare tepal angel babel navel bagel,00101 01012 10022 02022 02022 02022,68 7 3 2 2 2,30.532 4.117 2.448 1.497 1.350 1.031
+bc_candidate_scorer,42,caput,1,3,won,soare canty caput,00100 22010 22222,138 2 1,32.488 9.368 1.149
+bc_candidate_scorer,42,caste,1,3,won,soare passe caste,10102 02202 22222,15 5 1,32.134 2.205 1.127
+bc_candidate_scorer,42,chafe,0,6,lost,soare plage knave abate buaze chave,00202 00202 00202 00202 00202 22202,28 10 3 1 1 1,30.902 2.516 1.750 1.917 1.939 1.669
+bc_candidate_scorer,42,chant,1,4,won,soare clank chang chant,00200 20220 22220 22222,40 1 1 1,31.928 4.579 1.990 1.092
+bc_candidate_scorer,42,chart,1,3,won,soare award chart,00220 00220 22222,13 4 1,31.134 2.842 1.936
+bc_candidate_scorer,42,check,1,3,won,soare denet check,00001 01000 22222,120 5 1,27.529 10.657 6.131
+bc_candidate_scorer,42,cheer,1,4,won,soare direr peter cheer,00011 00022 01022 22222,117 21 3 1,31.380 4.860 3.021 1.420
+bc_candidate_scorer,42,chime,1,4,won,soare tuile chide chime,00002 00202 22202 22222,79 4 1 1,35.058 4.483 3.040 1.000
+bc_candidate_scorer,42,cinch,1,3,won,soare clint cinch,00000 20110 22222,183 3 1,32.967 29.358 4.076
+bc_candidate_scorer,42,clamp,1,4,won,soare clank claim clamp,00200 22200 22201 22222,40 2 1 1,31.059 4.046 2.299 1.003
+bc_candidate_scorer,42,clasp,1,4,won,soare chals clash clasp,10200 20211 22220 22222,14 1 1 1,29.686 4.293 0.997 0.901
+bc_candidate_scorer,42,climb,1,4,won,soare clint click climb,00000 22200 22200 22222,183 3 2 1,30.427 28.566 1.927 0.954
+bc_candidate_scorer,42,clock,1,4,won,soare biont cloud clock,01000 00200 22200 22222,56 8 1 1,31.496 5.144 2.838 1.882
+bc_candidate_scorer,42,clued,1,4,won,soare denet clied clued,00001 10020 22022 22222,120 2 1 1,31.429 8.794 3.478 0.895
+bc_candidate_scorer,42,cobra,1,2,won,soare cobra,02120 22222,1 1,31.014 1.707
+bc_candidate_scorer,42,comet,1,3,won,soare moten comet,02001 12120 22222,26 1 1,29.818 3.345 1.335

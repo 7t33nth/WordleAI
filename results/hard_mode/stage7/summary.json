@@ -1,0 +1,432 @@
+{
+  "schema": "wordle-ai/hard-mode-v1",
+  "hard_rule_set": "hard_v1",
+  "normal_config": "en_5_normal",
+  "hard_config": "en_5_hard",
+  "normal_fingerprint": "36071115896534377d15d00be7cc69aba2a052419d81998351322e1c973b2498",
+  "hard_fingerprint": "5103d7840274d5950916b8a883b8933803e3bcce6bb3537d37ce4ab50889f2ba",
+  "shared_test_answers": 60,
+  "test_split_source": "normal en_5 test split, seed 42",
+  "hard_spec": {
+    "green_positions_fixed": true,
+    "yellow_letters_required": true,
+    "yellow_banned_from_previous_position": true,
+    "confirmed_multiplicity_lower_bound": true,
+    "grey_upper_bound_in_action_mask": false,
+    "repeat_guesses": "disallowed",
+    "strict_candidate_mode": "separate experimental mode"
+  },
+  "datasets": {
+    "normal_train_episodes": 400,
+    "normal_train_decisions": 1329,
+    "normal_validation_episodes": 80,
+    "normal_validation_decisions": 272,
+    "hard_train_episodes": 400,
+    "hard_train_decisions": 1336,
+    "hard_validation_episodes": 80,
+    "hard_validation_decisions": 280,
+    "normal_train_path": "data/bc/en_5_normal/train.npz",
+    "normal_validation_path": "data/bc/en_5_normal/validation.npz",
+    "hard_train_path": "data/bc/en_5_hard/train400.npz",
+    "hard_validation_path": "data/bc/en_5_hard/validation80.npz"
+  },
+  "training": {
+    "epochs": 20,
+    "batch_size": 32,
+    "learning_rate": 0.0008,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "hidden_size": 128,
+    "embedding_size": 32,
+    "conv_channels": 64,
+    "relation_hidden_size": 32,
+    "dropout": 0.1,
+    "device": "cpu",
+    "amp": false,
+    "early_stopping_patience": 4,
+    "max_batches_per_epoch": 20,
+    "seed": 42
+  },
+  "checkpoints": {
+    "normal_bc": "models/bc_en5_normal_subset/bc_model.pt",
+    "hard_bc": "models/bc_en5_hard_subset/bc_model.pt",
+    "normal_best_epoch": 15,
+    "hard_best_epoch": 12
+  },
+  "variants": [
+    {
+      "mode": "normal",
+      "solver": "b0_random_guess",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 0,
+        "losses": 60,
+        "win_rate": 0.0,
+        "mean_attempts_on_wins": null,
+        "mean_attempts_with_failure_penalty": 7.0,
+        "median_attempts_with_failure_penalty": 7.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "failed": 60
+        },
+        "latency_median_ms": 0.0022000021999701858,
+        "latency_p95_ms": 0.003399997513042763,
+        "throughput_episodes_per_s": 3812.452741201532,
+        "total_duration_s": 0.015737900001113303
+      }
+    },
+    {
+      "mode": "normal",
+      "solver": "b1_random_candidate",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 59,
+        "losses": 1,
+        "win_rate": 0.9833333333333333,
+        "mean_attempts_on_wins": 4.084745762711864,
+        "mean_attempts_with_failure_penalty": 4.133333333333334,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 1,
+          "3": 16,
+          "4": 24,
+          "5": 13,
+          "6": 5,
+          "failed": 1
+        },
+        "latency_median_ms": 0.9740999958012253,
+        "latency_p95_ms": 1.3175600004615262,
+        "throughput_episodes_per_s": 218.25364346893477,
+        "total_duration_s": 0.2749095000035595
+      }
+    },
+    {
+      "mode": "normal",
+      "solver": "b2_frequency",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.7666666666666666,
+        "mean_attempts_with_failure_penalty": 3.7666666666666666,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 2,
+          "3": 24,
+          "4": 22,
+          "5": 10,
+          "6": 2,
+          "failed": 0
+        },
+        "latency_median_ms": 18.92480000242358,
+        "latency_p95_ms": 22.313149998808512,
+        "throughput_episodes_per_s": 13.396990473289415,
+        "total_duration_s": 4.478617799992207
+      }
+    },
+    {
+      "mode": "normal",
+      "solver": "b3_greedy_entropy",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.6666666666666665,
+        "mean_attempts_with_failure_penalty": 3.6666666666666665,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 5,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 1,
+          "3": 22,
+          "4": 33,
+          "5": 4,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_median_ms": 121.84719999640947,
+        "latency_p95_ms": 392.80474499537377,
+        "throughput_episodes_per_s": 1.6884008599975204,
+        "total_duration_s": 35.53658459999133
+      }
+    },
+    {
+      "mode": "normal",
+      "solver": "b4_entropy_candidate_tiebreak",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.4,
+        "mean_attempts_with_failure_penalty": 3.4,
+        "median_attempts_with_failure_penalty": 3.0,
+        "worst_attempts": 5,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 2,
+          "3": 35,
+          "4": 20,
+          "5": 3,
+          "6": 0,
+          "failed": 0
+        },
+        "latency_median_ms": 121.99975000112318,
+        "latency_p95_ms": 393.2487550060614,
+        "throughput_episodes_per_s": 1.689257491881068,
+        "total_duration_s": 35.51856379999663
+      }
+    },
+    {
+      "mode": "normal",
+      "solver": "bc_candidate_scorer",
+      "kind": "bc",
+      "checkpoint": "models/bc_en5_normal_subset/bc_model.pt",
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 57,
+        "losses": 3,
+        "win_rate": 0.95,
+        "mean_attempts_on_wins": 3.5789473684210527,
+        "mean_attempts_with_failure_penalty": 3.75,
+        "median_attempts_with_failure_penalty": 3.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 31,
+          "4": 19,
+          "5": 7,
+          "6": 0,
+          "failed": 3
+        },
+        "latency_median_ms": 26.89650000684196,
+        "latency_p95_ms": 28.882794991659466,
+        "throughput_episodes_per_s": 9.97103961399881,
+        "total_duration_s": 6.017426699996577
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "b0_random_guess",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 27,
+        "losses": 33,
+        "win_rate": 0.45,
+        "mean_attempts_on_wins": 4.777777777777778,
+        "mean_attempts_with_failure_penalty": 6.0,
+        "median_attempts_with_failure_penalty": 7.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 0,
+          "3": 4,
+          "4": 6,
+          "5": 9,
+          "6": 8,
+          "failed": 33
+        },
+        "latency_median_ms": 0.007800001185387373,
+        "latency_p95_ms": 0.017550002667121582,
+        "throughput_episodes_per_s": 9.979244502003796,
+        "total_duration_s": 6.012479199998779
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "b1_random_candidate",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 59,
+        "losses": 1,
+        "win_rate": 0.9833333333333333,
+        "mean_attempts_on_wins": 4.084745762711864,
+        "mean_attempts_with_failure_penalty": 4.133333333333334,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 1,
+          "3": 16,
+          "4": 24,
+          "5": 13,
+          "6": 5,
+          "failed": 1
+        },
+        "latency_median_ms": 0.09959998715203255,
+        "latency_p95_ms": 1.478340005269274,
+        "throughput_episodes_per_s": 11.555105779468086,
+        "total_duration_s": 5.192509800006519
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "b2_frequency",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.7666666666666666,
+        "mean_attempts_with_failure_penalty": 3.7666666666666666,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 2,
+          "3": 24,
+          "4": 22,
+          "5": 10,
+          "6": 2,
+          "failed": 0
+        },
+        "latency_median_ms": 0.5843500039190985,
+        "latency_p95_ms": 22.09907499855035,
+        "throughput_episodes_per_s": 10.607762187567147,
+        "total_duration_s": 5.656235399990692
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "b3_greedy_entropy",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.7333333333333334,
+        "mean_attempts_with_failure_penalty": 3.7333333333333334,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 17,
+          "4": 34,
+          "5": 5,
+          "6": 1,
+          "failed": 0
+        },
+        "latency_median_ms": 3.4354000017629005,
+        "latency_p95_ms": 391.4061400042556,
+        "throughput_episodes_per_s": 2.066219105930566,
+        "total_duration_s": 29.03854670000146
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "b4_entropy_candidate_tiebreak",
+      "kind": "baseline",
+      "checkpoint": null,
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 60,
+        "losses": 0,
+        "win_rate": 1.0,
+        "mean_attempts_on_wins": 3.566666666666667,
+        "mean_attempts_with_failure_penalty": 3.566666666666667,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 25,
+          "4": 28,
+          "5": 3,
+          "6": 1,
+          "failed": 0
+        },
+        "latency_median_ms": 3.80070000392152,
+        "latency_p95_ms": 392.6568850009062,
+        "throughput_episodes_per_s": 2.0701500142494913,
+        "total_duration_s": 28.983406799990917
+      }
+    },
+    {
+      "mode": "hard",
+      "solver": "bc_candidate_scorer",
+      "kind": "bc",
+      "checkpoint": "models/bc_en5_hard_subset/bc_model.pt",
+      "metrics": {
+        "n_episodes": 60,
+        "wins": 56,
+        "losses": 4,
+        "win_rate": 0.9333333333333333,
+        "mean_attempts_on_wins": 3.5535714285714284,
+        "mean_attempts_with_failure_penalty": 3.783333333333333,
+        "median_attempts_with_failure_penalty": 4.0,
+        "worst_attempts": 6,
+        "attempt_distribution": {
+          "1": 0,
+          "2": 3,
+          "3": 24,
+          "4": 24,
+          "5": 5,
+          "6": 0,
+          "failed": 4
+        },
+        "latency_median_ms": 3.928800011635758,
+        "latency_p95_ms": 32.64099999796599,
+        "throughput_episodes_per_s": 8.214033059432426,
+        "total_duration_s": 7.304572499997448
+      }
+    }
+  ],
+  "normal_vs_hard_deltas": {
+    "b0_random_guess": {
+      "mean_attempts_delta": -1.0,
+      "win_rate_delta": 0.45
+    },
+    "b1_random_candidate": {
+      "mean_attempts_delta": 0.0,
+      "win_rate_delta": 0.0
+    },
+    "b2_frequency": {
+      "mean_attempts_delta": 0.0,
+      "win_rate_delta": 0.0
+    },
+    "b3_greedy_entropy": {
+      "mean_attempts_delta": 0.06666666666666687,
+      "win_rate_delta": 0.0
+    },
+    "b4_entropy_candidate_tiebreak": {
+      "mean_attempts_delta": 0.16666666666666696,
+      "win_rate_delta": 0.0
+    },
+    "bc_candidate_scorer": {
+      "mean_attempts_delta": 0.033333333333333215,
+      "win_rate_delta": -0.016666666666666607
+    }
+  }
+}

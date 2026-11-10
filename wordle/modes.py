@@ -3,11 +3,14 @@
 Modes implemented in the current stage:
 
 * ``normal`` - any guess from the guess dictionary that has not been used;
+* ``hard`` - ``hard_v1`` obligations: confirmed greens stay fixed, yellow
+  letters must be reused but not on their previous position, and confirmed
+  green/yellow multiplicities impose lower bounds;
 * ``strict_candidate`` - a stricter experimental mode where the guess must also
   remain a possible answer.
 
-Hard Mode (``hard_v1``) is added in a later roadmap stage; requesting it now
-fails with a clear error instead of silently using Normal Mode rules.
+Hard Mode is intentionally distinct from strict-candidate mode.  A guess that
+is legal in Hard Mode does not have to remain a possible answer.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import NDArray
 
+from .constraints import derive_constraints, matches_hard_constraints_units
 from .errors import ConfigError
 from .patterns import GREY, decode_pattern
 
@@ -53,10 +57,12 @@ def legal_action_mask(
         return mask & allowed
 
     if config.mode == "hard":
-        # Implemented in roadmap stage 7 together with hard-v1 trajectory
-        # generation and dedicated tests. Failing explicitly prevents a Hard
-        # Mode config from silently running with Normal Mode action masks.
-        raise ConfigError("Hard Mode is not implemented yet; it is added in roadmap stage 7")
+        constraints = derive_constraints(records, config.language, config.word_length)
+        allowed = np.zeros(config.n_guesses, dtype=np.bool_)
+        for index, units in enumerate(config.guess_units):
+            if matches_hard_constraints_units(units, constraints):
+                allowed[index] = True
+        return mask & allowed
 
     raise ConfigError(f"Unknown game mode: {config.mode!r}")
 

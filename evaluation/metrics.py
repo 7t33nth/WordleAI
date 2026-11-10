@@ -45,10 +45,14 @@ def _metrics_from_episodes(
     losses = len(episodes) - wins
     failure_penalty = np.where(solved, attempts, float(max_attempts + 1))
 
-    distribution: dict[str, int] = {
-        str(attempt): int(np.sum(attempts == attempt)) for attempt in range(1, max_attempts + 1)
-    }
-    distribution["failed"] = losses
+    # Solved games are bucketed by their winning attempt; failed games are
+    # counted only in "failed".  Counting a failed game in both the maximum
+    # attempt bucket and "failed" would double-count it.
+    distribution: dict[str, int] = {str(attempt): 0 for attempt in range(1, max_attempts + 1)}
+    distribution["failed"] = 0
+    for episode in episodes:
+        key = str(episode.attempts) if episode.solved else "failed"
+        distribution[key] += 1
 
     latencies = np.concatenate(
         [np.asarray(episode.decision_latencies_s, dtype=np.float64) for episode in episodes]

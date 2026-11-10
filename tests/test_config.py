@@ -120,6 +120,19 @@ def test_invalid_config_fields_are_rejected(tmp_path, kwargs):
         build_small_config(tmp_path, **kwargs)
 
 
+@pytest.mark.parametrize(
+    ("mode", "rule_set"),
+    [
+        ("normal", "hard_v1"),
+        ("hard", "classic_v1"),
+        ("strict_candidate", "classic_v1"),
+    ],
+)
+def test_mode_and_rule_set_must_match(tmp_path, mode, rule_set):
+    with pytest.raises(ConfigError, match="requires rule set"):
+        build_small_config(tmp_path, mode=mode, rule_set=rule_set)
+
+
 def test_wrong_length_word_is_rejected(tmp_path):
     answers = ("crane", "slat")
     guesses = ("crane", "slat")

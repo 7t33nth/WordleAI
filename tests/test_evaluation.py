@@ -111,6 +111,8 @@ def test_metrics_on_synthetic_episodes():
     assert metrics.median_attempts_with_failure_penalty == 5.0
     assert metrics.worst_attempts == 6
     assert metrics.attempt_distribution["3"] == 1
+    # The failed game used six attempts but must not also appear in the "6" bucket.
+    assert metrics.attempt_distribution["6"] == 0
     assert metrics.attempt_distribution["failed"] == 1
     assert metrics.latency_median_ms == pytest.approx(10.0)
     assert metrics.throughput_episodes_per_s == 1.0

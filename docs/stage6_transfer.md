@@ -69,7 +69,7 @@ test-сплита en_7), deterministic inference, seed 42.
 | Few-shot 10 | 21 | 17 | 1 | 1 | 0 | 0 |
 | Few-shot 25 | 15 | 23 | 2 | 0 | 0 | 0 |
 | Few-shot 50 | 17 | 21 | 2 | 0 | 0 | 0 |
-| Direct 50, scratch | 0 | 0 | 0 | 1 | 39 | 38 |
+| Direct 50, scratch | 0 | 0 | 0 | 1 | 1 | 38 |
 | B4 entropy | 24 | 16 | 0 | 0 | 0 | 0 |
 
 Наблюдения:

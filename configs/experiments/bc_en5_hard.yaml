@@ -1,0 +1,29 @@
+# Behavioral Cloning for the classic English five-letter Hard Mode (hard_v1) game.
+# Generate the train and validation datasets first:
+#   python main.py bc-generate --experiment configs/experiments/bc_en5_hard.yaml --split train
+#   python main.py bc-generate --experiment configs/experiments/bc_en5_hard.yaml --split validation
+name: bc_en5_hard
+game: configs/games/en_5_hard.yaml
+split:
+  seed: 42
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+expert: b4_entropy_candidate_tiebreak
+expert_seed: 42
+training:
+  epochs: 30
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  hidden_size: 128
+  embedding_size: 32
+  conv_channels: 64
+  relation_hidden_size: 32
+  dropout: 0.1
+  device: auto
+  amp: true
+  early_stopping_patience: 7
+  seed: 42
+output: models/bc_en5_hard

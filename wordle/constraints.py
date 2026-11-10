@@ -101,13 +101,18 @@ def derive_constraints(
     )
 
 
-def matches_hard_constraints(
-    word: str,
+def matches_hard_constraints_units(
+    units: tuple[str, ...],
     constraints: LetterConstraints,
-    language: LanguageConfig,
 ) -> bool:
-    """Check the project's ``hard_v1`` obligations (not grey-position bans)."""
-    units = split_units(word, language.tokenizer)
+    """Check ``hard_v1`` obligations for already-tokenized units.
+
+    Only the obligations from section 11.1 of the project plan are applied:
+    greens stay fixed, a yellow letter is present but banned from its previous
+    position, and every letter appears at least as often as its confirmed
+    green/yellow copies.  Grey-only upper bounds deliberately do not affect the
+    Hard Mode action mask.
+    """
     if len(units) != constraints.word_length:
         return False
 
@@ -123,3 +128,13 @@ def matches_hard_constraints(
         if counts.get(letter, 0) < minimum:
             return False
     return True
+
+
+def matches_hard_constraints(
+    word: str,
+    constraints: LetterConstraints,
+    language: LanguageConfig,
+) -> bool:
+    """Check the project's ``hard_v1`` obligations (not grey-position bans)."""
+    units = split_units(word, language.tokenizer)
+    return matches_hard_constraints_units(units, constraints)

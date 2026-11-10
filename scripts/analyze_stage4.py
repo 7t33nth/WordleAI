@@ -104,9 +104,7 @@ def _plot_test_comparison(payload: dict[str, Any], path: Path) -> None:
     rates = [payload["solvers"][name]["win_rate"] for name in names]
     lows = [payload["solvers"][name]["win_rate_ci95"][0] for name in names]
     highs = [payload["solvers"][name]["win_rate_ci95"][1] for name in names]
-    attempts = [
-        payload["solvers"][name]["mean_attempts_with_failure_penalty"] for name in names
-    ]
+    attempts = [payload["solvers"][name]["mean_attempts_with_failure_penalty"] for name in names]
     positions = np.arange(len(names))
     fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.8))
     axes[0].bar(positions, rates, color="#4C72B0", width=0.6)
@@ -169,18 +167,14 @@ def _plot_bc_curves(history: list[dict[str, Any]], path: Path) -> None:
     epochs = [entry["epoch"] for entry in history]
     fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.5))
     axes[0].plot(epochs, [entry["train"]["loss"] for entry in history], label="train")
-    axes[0].plot(
-        epochs, [entry["validation"]["loss"] for entry in history], label="validation"
-    )
+    axes[0].plot(epochs, [entry["validation"]["loss"] for entry in history], label="validation")
     axes[0].set_xlabel("epoch")
     axes[0].set_ylabel("cross-entropy")
     axes[0].set_title("BC loss")
     axes[0].legend()
     axes[0].grid(alpha=0.3)
     axes[1].plot(epochs, [entry["train"]["accuracy"] for entry in history], label="train")
-    axes[1].plot(
-        epochs, [entry["validation"]["accuracy"] for entry in history], label="validation"
-    )
+    axes[1].plot(epochs, [entry["validation"]["accuracy"] for entry in history], label="validation")
     axes[1].set_xlabel("epoch")
     axes[1].set_ylabel("top-1 accuracy")
     axes[1].set_ylim(0.0, 1.01)
@@ -343,9 +337,7 @@ def _run_extra_seeds(config, matrix, answers, bc_model_path: Path, ppo_model_pat
             {
                 "seed": seed,
                 "win_rate": result.win_rate,
-                "mean_attempts_penalty": compute_metrics(
-                    result
-                ).mean_attempts_with_failure_penalty,
+                "mean_attempts_penalty": compute_metrics(result).mean_attempts_with_failure_penalty,
             }
         )
     payload["solvers"]["bc_candidate_scorer_stochastic"] = runs
@@ -375,9 +367,7 @@ def _run_extra_seeds(config, matrix, answers, bc_model_path: Path, ppo_model_pat
             {
                 "seed": seed,
                 "win_rate": result.win_rate,
-                "mean_attempts_penalty": compute_metrics(
-                    result
-                ).mean_attempts_with_failure_penalty,
+                "mean_attempts_penalty": compute_metrics(result).mean_attempts_with_failure_penalty,
             }
         )
     payload["solvers"]["ppo_maskable_stochastic"] = runs
@@ -398,8 +388,9 @@ def _plot_seed_variability(payload: dict[str, Any], path: Path) -> None:
             alpha=0.8,
             label=name if index == 0 else None,
         )
-        axis.plot([positions[index] - 0.15, positions[index] + 0.15], [np.mean(values)] * 2,
-                  color="black")
+        axis.plot(
+            [positions[index] - 0.15, positions[index] + 0.15], [np.mean(values)] * 2, color="black"
+        )
     axis.set_xticks(positions)
     axis.set_xticklabels(names, rotation=20, ha="right")
     axis.set_ylabel("Win rate")
@@ -496,9 +487,7 @@ def main() -> int:
         ROOT / "results" / "agents" / "ppo_maskable_validation" / "results.json"
     )
     # The archived best checkpoint reproduces the recorded validation metrics.
-    ppo_validation_archived = _first(
-        output / "ppo_validation_best" / "results.json"
-    )
+    ppo_validation_archived = _first(output / "ppo_validation_best" / "results.json")
 
     payload: dict[str, Any] = {
         "generated_at": datetime.now(UTC).isoformat(),

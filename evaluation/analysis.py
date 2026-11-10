@@ -58,9 +58,7 @@ class EpisodeDiagnostic:
     @property
     def entropy_ratio(self) -> float:
         ratios = [
-            step.chosen_entropy / step.max_entropy
-            for step in self.steps
-            if step.max_entropy > 0.0
+            step.chosen_entropy / step.max_entropy for step in self.steps if step.max_entropy > 0.0
         ]
         return float(np.mean(ratios)) if ratios else 1.0
 
@@ -183,9 +181,7 @@ def summarize_diagnostics(
         "n_episodes": len(items),
         "n_losses": len(losses),
         "mean_entropy_ratio": float(np.mean(entropy_ratios)) if entropy_ratios else 1.0,
-        "top1_entropy_share": float(
-            np.mean([step.entropy_rank == 0 for step in steps])
-        )
+        "top1_entropy_share": float(np.mean([step.entropy_rank == 0 for step in steps]))
         if steps
         else 0.0,
         "candidate_guess_share": float(np.mean([step.is_candidate for step in steps]))

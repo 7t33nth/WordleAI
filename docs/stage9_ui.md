@@ -129,6 +129,10 @@ pip install -e ".[ui]"
 streamlit run ui/app.py
 ```
 
+Демонстрация: `docs/assets/ui_demo.gif` (цикл из трёх режимов), статические
+кадры — `docs/assets/ui_play.png`, `docs/assets/ui_ai_solve.png` и
+`docs/assets/ui_assistant.png`.
+
 Streamlit остаётся необязательной зависимостью (`[project.optional-dependencies] ui`),
 поэтому установка только исследовательского стека не требует UI.
 

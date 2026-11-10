@@ -47,7 +47,7 @@ analysis = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["wordle", "solvers", "environment", "evaluation"]
+packages = ["wordle", "solvers", "environment", "evaluation", "ui"]
 
 [tool.ruff]
 line-length = 100
@@ -63,6 +63,7 @@ ignore = ["E501"]
 "tests/test_russian.py" = ["RUF001", "RUF002", "RUF003"]
 "scripts/prepare_russian.py" = ["RUF001", "RUF002", "RUF003"]
 "scripts/run_stage8_russian.py" = ["RUF001", "RUF002", "RUF003"]
+"ui/**/*.py" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

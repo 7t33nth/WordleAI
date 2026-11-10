@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import secrets
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -761,6 +762,28 @@ def command_ppo_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_ui(args: argparse.Namespace) -> int:
+    try:
+        import streamlit  # noqa: F401
+    except ImportError:
+        _print("Streamlit is required for the UI; install with: pip install -e '.[ui]'")
+        return 2
+
+    app_path = default_project_root() / "ui" / "app.py"
+    command = [
+        sys.executable,
+        "-m",
+        "streamlit",
+        "run",
+        str(app_path),
+        "--server.port",
+        str(args.port),
+    ]
+    if args.headless:
+        command.extend(["--server.headless", "true"])
+    return int(subprocess.run(command, check=False).returncode)
+
+
 def command_cache_clear(args: argparse.Namespace) -> int:
     target = Path(args.cache_dir) if args.cache_dir else default_cache_dir()
     removed = clear_cache(target)
@@ -949,6 +972,11 @@ def build_parser() -> argparse.ArgumentParser:
     ppo_train.add_argument("--tensorboard-log", help="TensorBoard log directory")
     ppo_train.add_argument("--no-cache", action="store_true")
     ppo_train.set_defaults(func=command_ppo_train)
+
+    ui = subparsers.add_parser("ui", help="launch the Streamlit web application")
+    ui.add_argument("--port", type=int, default=8501)
+    ui.add_argument("--headless", action="store_true", help="do not open a browser")
+    ui.set_defaults(func=command_ui)
 
     clear = subparsers.add_parser("cache-clear", help="delete cached pattern matrices")
     clear.add_argument("--cache-dir")

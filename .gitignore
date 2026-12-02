@@ -13,6 +13,9 @@ dist/
 .coverage
 htmlcov/
 .coverage.*
+node_modules/
+web/playwright-report/
+web/test-results/
 
 # Caches and large generated artifacts
 data/cache/

@@ -1,0 +1,419 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AISolverPanel } from "../components/AISolverPanel";
+import { Board } from "../components/Board";
+import { ErrorBox, Loading } from "../components/Feedback";
+import { GameResult } from "../components/GameResult";
+import { Keyboard } from "../components/Keyboard";
+import { Modal } from "../components/Modal";
+import { useApp } from "../context/AppContext";
+import { api, ApiError } from "../lib/api";
+import { copyText } from "../lib/clipboard";
+import { errorMessage } from "../lib/errors";
+import { configSummary, normalizeInput } from "../lib/format";
+import { formatDailyDate } from "../lib/stats";
+import { recordFromState } from "../lib/records";
+import type { GameState, Hint } from "../types";
+
+export function GameScreen() {
+  const {
+    t,
+    locale,
+    active,
+    setActiveGame,
+    navigate,
+    addGame,
+    toast,
+    online,
+  } = useApp();
+  const [state, setState] = useState<GameState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [current, setCurrent] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [shake, setShake] = useState(false);
+  const [animateIndex, setAnimateIndex] = useState<number | null>(null);
+  const [modal, setModal] = useState<"hint" | "ai" | null>(null);
+  const [hint, setHint] = useState<Hint | null>(null);
+  const [hintLoading, setHintLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const saved = useRef<Set<string>>(new Set());
+
+  const persist = useCallback(
+    (value: GameState) => {
+      const record = recordFromState(value);
+      if (!record || saved.current.has(record.id)) return;
+      saved.current.add(record.id);
+      void addGame(record);
+    },
+    [addGame],
+  );
+
+  useEffect(() => {
+    if (!active) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    api
+      .getSession(active.sessionId)
+      .then((value) => {
+        if (cancelled) return;
+        setState(value);
+        setLoading(false);
+        persist(value);
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        setLoading(false);
+        if (caught instanceof ApiError && caught.code === "unknown_session") {
+          setActiveGame(null);
+          setLoadError(t("game.restoreFailed"));
+        } else {
+          setLoadError(errorMessage(caught, t));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [active, persist, setActiveGame, t]);
+
+  const triggerShake = () => {
+    setShake(true);
+    window.setTimeout(() => setShake(false), 450);
+  };
+
+  const submitGuess = useCallback(
+    async (raw: string) => {
+      if (!state || state.status !== "in_progress" || submitting) return;
+      const normalized = normalizeInput(
+        raw,
+        state.config.alphabet,
+        state.config.letter_variants,
+      );
+      if ([...normalized].length !== state.config.word_length) {
+        setMessage(t("error.invalid_word"));
+        triggerShake();
+        return;
+      }
+      setSubmitting(true);
+      setMessage(null);
+      try {
+        const next = await api.submitGuess(state.session_id, normalized);
+        setState(next);
+        setCurrent("");
+        setAnimateIndex(next.guesses.length - 1);
+        persist(next);
+        if (next.status !== "in_progress") toast(t("toast.gameSaved"));
+      } catch (caught) {
+        setMessage(errorMessage(caught, t));
+        triggerShake();
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [state, submitting, t, persist, toast],
+  );
+
+  const onKey = useCallback(
+    (key: string) => {
+      if (!state || state.status !== "in_progress") return;
+      setMessage(null);
+      if (key === "enter") {
+        void submitGuess(current);
+        return;
+      }
+      if (key === "backspace") {
+        setCurrent((value) => [...value].slice(0, -1).join(""));
+        return;
+      }
+      const normalized = normalizeInput(
+        key,
+        state.config.alphabet,
+        state.config.letter_variants,
+      );
+      if (!normalized) return;
+      setCurrent((value) =>
+        [...value].length < state.config.word_length ? `${value}${normalized}` : value,
+      );
+    },
+    [state, current, submitGuess],
+  );
+
+  useEffect(() => {
+    if (!state || state.status !== "in_progress" || modal) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        onKey("enter");
+      } else if (event.key === "Backspace") {
+        event.preventDefault();
+        onKey("backspace");
+      } else if ([...event.key].length === 1) {
+        onKey(event.key);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [state, modal, onKey]);
+
+  const confirmHint = async () => {
+    if (!state) return;
+    setHintLoading(true);
+    try {
+      const response = await api.hint(state.session_id);
+      setState(response.state);
+      setHint(response.hint);
+      setModal(null);
+      toast(t("toast.hintUsed"));
+    } catch (caught) {
+      setMessage(errorMessage(caught, t));
+      setModal(null);
+    } finally {
+      setHintLoading(false);
+    }
+  };
+
+  const nextGame = async () => {
+    if (!state) return;
+    setStarting(true);
+    try {
+      const next = await api.createGame(state.config.name);
+      setActiveGame({
+        sessionId: next.session_id,
+        kind: "infinite",
+        config: next.config.name,
+        language: next.config.language,
+        dailyDate: null,
+      });
+      setState(next);
+      setCurrent("");
+      setHint(null);
+      setAnimateIndex(null);
+      setMessage(null);
+      saved.current.delete(next.session_id);
+    } catch (caught) {
+      setMessage(errorMessage(caught, t));
+    } finally {
+      setStarting(false);
+    }
+  };
+
+  const copy = async (text: string) => {
+    const ok = await copyText(text);
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (!active) {
+    return (
+      <div className="screen game-screen">
+        <ErrorBox
+          message={t("game.restoreFailed")}
+          actionLabel={t("game.backHome")}
+          onAction={() => navigate("home")}
+        />
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="screen game-screen">
+        <Loading label={t("common.loading")} />
+      </div>
+    );
+  }
+
+  if (loadError || !state) {
+    return (
+      <div className="screen game-screen">
+        <ErrorBox
+          message={loadError ?? t("error.generic")}
+          actionLabel={t("game.backHome")}
+          onAction={() => navigate("home")}
+        />
+      </div>
+    );
+  }
+
+  const over = state.status !== "in_progress";
+  const dailyLabel =
+    state.kind === "daily" && state.daily_date
+      ? t("game.dailyBadge", { date: formatDailyDate(state.daily_date, locale) })
+      : t("game.title");
+
+  return (
+    <div className="screen game-screen">
+      <div className="game-header">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => navigate("home")}
+          aria-label={t("common.back")}
+        >
+          ←
+        </button>
+        <div className="game-title">
+          <p className="eyebrow">{dailyLabel}</p>
+          <h1>{configSummary(state.config, locale, t)}</h1>
+        </div>
+        <div className="game-actions">
+          <button
+            type="button"
+            className="button button-secondary button-small"
+            onClick={() => setModal("hint")}
+            disabled={over || submitting}
+          >
+            {t("game.hint")}
+          </button>
+          <button
+            type="button"
+            className="button button-secondary button-small"
+            onClick={() => setModal("ai")}
+          >
+            {t("game.solve")}
+          </button>
+        </div>
+      </div>
+
+      <div className="badges-row">
+        {state.kind === "daily" ? <span className="badge">{dailyLabel}</span> : null}
+        {state.assisted ? (
+          <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
+        ) : null}
+        <span className="badge badge-neutral">
+          {t("common.attemptsShort", { n: state.attempts_used })}
+        </span>
+      </div>
+
+      {!online ? (
+        <div className="offline-note" role="status">
+          <strong>{t("pwa.offlineTitle")}</strong>
+          <span>{t("pwa.offlineBody")}</span>
+        </div>
+      ) : null}
+
+      <Board
+        config={state.config}
+        guesses={state.guesses}
+        current={current}
+        status={state.status}
+        animateIndex={animateIndex}
+        shake={shake}
+      />
+
+      {message ? <p className="form-error" role="alert">{message}</p> : null}
+
+      {hint ? (
+        <section className="hint-card">
+          <div>
+            <p className="eyebrow">{t("game.hintSuggestion")}</p>
+            <p className="hint-word">{hint.word}</p>
+            <p className="muted small">
+              {hint.entropy !== null
+                ? t("game.hintEntropy", { value: hint.entropy.toFixed(2) })
+                : null}
+              {" · "}
+              {t("game.hintCandidates", { n: hint.candidates })}
+              {" · "}
+              {t("game.hintLegal", { n: hint.legal_guesses })}
+            </p>
+          </div>
+          <div className="hint-actions">
+            <button
+              type="button"
+              className="button button-secondary button-small"
+              onClick={() => setCurrent(hint.word)}
+              disabled={over}
+            >
+              {t("game.hintUse")}
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => setHint(null)}
+              aria-label={t("common.close")}
+            >
+              ×
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {over ? (
+        <GameResult
+          state={state}
+          onNext={() => void nextGame()}
+          onHome={() => navigate("home")}
+          onDaily={() => navigate("daily")}
+          onCopy={(text) => void copy(text)}
+          copied={copied}
+        />
+      ) : (
+        <>
+          <Keyboard
+            config={state.config}
+            guesses={state.guesses}
+            onKey={onKey}
+            disabled={submitting || !online}
+          />
+          <p className="muted small center">{t("game.keyboardHint")}</p>
+          <div className="legend" aria-label={t("game.usedLetters")}>
+            <span className="legend-item">
+              <i className="legend-swatch tile-green" /> 2
+            </span>
+            <span className="legend-item">
+              <i className="legend-swatch tile-yellow" /> 1
+            </span>
+            <span className="legend-item">
+              <i className="legend-swatch tile-grey" /> 0
+            </span>
+          </div>
+        </>
+      )}
+
+      {starting ? <Loading label={t("common.loading")} /> : null}
+
+      {modal === "hint" ? (
+        <Modal
+          title={t("game.hintConfirmTitle")}
+          onClose={() => setModal(null)}
+          closeLabel={t("common.close")}
+          footer={
+            <>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => setModal(null)}
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => void confirmHint()}
+                disabled={hintLoading}
+              >
+                {hintLoading ? t("common.loading") : t("game.hintConfirmAction")}
+              </button>
+            </>
+          }
+        >
+          <p>{t("game.hintConfirmBody")}</p>
+        </Modal>
+      ) : null}
+
+      {modal === "ai" ? (
+        <AISolverPanel config={state.config} onClose={() => setModal(null)} />
+      ) : null}
+    </div>
+  );
+}

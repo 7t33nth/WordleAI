@@ -1,0 +1,244 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { api } from "../lib/api";
+import { clearGames, getAllGames, putGame, putGames } from "../lib/db";
+import { translate, type TranslationKey } from "../i18n";
+import { loadSettings, saveSettings, type LocalSettings } from "../lib/storage";
+import {
+  clearActive,
+  loadActive,
+  saveActive,
+} from "../lib/storage";
+import type { ActiveGame, Catalog, GameRecord, Locale, ThemeMode } from "../types";
+import { useHashRoute, type Route } from "../hooks/useHashRoute";
+import { useInstallPrompt } from "../hooks/useInstallPrompt";
+import { useOnline } from "../hooks/useOnline";
+import { useTheme } from "../hooks/useTheme";
+
+interface Toast {
+  message: string;
+  kind: "info" | "error";
+}
+
+interface AppContextValue {
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+  dailyLanguage: string;
+  setDailyLanguage: (language: string) => void;
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string;
+  route: Route;
+  navigate: (route: Route) => void;
+  active: ActiveGame | null;
+  setActiveGame: (active: ActiveGame | null) => void;
+  online: boolean;
+  catalog: Catalog | null;
+  catalogError: string | null;
+  reloadCatalog: () => void;
+  games: GameRecord[];
+  gamesReady: boolean;
+  gamesError: string | null;
+  addGame: (record: GameRecord) => Promise<void>;
+  importRecords: (records: GameRecord[]) => Promise<number>;
+  clearAllGames: () => Promise<void>;
+  toast: (message: string, kind?: "info" | "error") => void;
+  toastState: Toast | null;
+  dismissToast: () => void;
+  canInstall: boolean;
+  installed: boolean;
+  install: () => Promise<boolean>;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState<LocalSettings>(loadSettings);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogNonce, setCatalogNonce] = useState(0);
+  const [games, setGames] = useState<GameRecord[]>([]);
+  const [gamesReady, setGamesReady] = useState(false);
+  const [gamesError, setGamesError] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<Toast | null>(null);
+  const [active, setActiveState] = useState<ActiveGame | null>(loadActive);
+  const online = useOnline();
+  const { route, navigate } = useHashRoute();
+  const { canInstall, installed, install } = useInstallPrompt();
+  useTheme(settings.theme);
+
+  useEffect(() => {
+    saveSettings(settings);
+  }, [settings]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getAllGames()
+      .then((loaded) => {
+        if (!cancelled) setGames(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setGamesError("IndexedDB is unavailable in this browser.");
+      })
+      .finally(() => {
+        if (!cancelled) setGamesReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setCatalogError(null);
+    api
+      .catalog()
+      .then((value) => {
+        if (!cancelled) setCatalog(value);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setCatalogError(error instanceof Error ? error.message : "Could not load the catalog.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [catalogNonce]);
+
+  useEffect(() => {
+    if (!toastState) return;
+    const timer = window.setTimeout(() => setToastState(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [toastState]);
+
+  const t = useCallback(
+    (key: TranslationKey, params?: Record<string, string | number>) =>
+      translate(settings.locale, key, params),
+    [settings.locale],
+  );
+
+  const setLocale = useCallback((locale: Locale) => {
+    setSettings((current) => ({ ...current, locale }));
+  }, []);
+
+  const setTheme = useCallback((theme: ThemeMode) => {
+    setSettings((current) => ({ ...current, theme }));
+  }, []);
+
+  const setDailyLanguage = useCallback((dailyLanguage: string) => {
+    setSettings((current) => ({ ...current, dailyLanguage }));
+  }, []);
+
+  const setActiveGame = useCallback((next: ActiveGame | null) => {
+    setActiveState(next);
+    if (next) saveActive(next);
+    else clearActive();
+  }, []);
+
+  const toast = useCallback((message: string, kind: "info" | "error" = "info") => {
+    setToastState({ message, kind });
+  }, []);
+
+  const addGame = useCallback(async (record: GameRecord) => {
+    try {
+      await putGame(record);
+      setGames((current) => {
+        const next = current.filter((game) => game.id !== record.id);
+        next.push(record);
+        return next.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+      });
+    } catch {
+      setGamesError("Could not save the game to IndexedDB.");
+    }
+  }, []);
+
+  const importRecords = useCallback(async (records: GameRecord[]) => {
+    await putGames(records);
+    const loaded = await getAllGames();
+    setGames(loaded);
+    return records.length;
+  }, []);
+
+  const clearAllGames = useCallback(async () => {
+    await clearGames();
+    setGames([]);
+  }, []);
+
+  const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      locale: settings.locale,
+      setLocale,
+      theme: settings.theme,
+      setTheme,
+      dailyLanguage: settings.dailyLanguage,
+      setDailyLanguage,
+      t,
+      route,
+      navigate,
+      active,
+      setActiveGame,
+      online,
+      catalog,
+      catalogError,
+      reloadCatalog,
+      games,
+      gamesReady,
+      gamesError,
+      addGame,
+      importRecords,
+      clearAllGames,
+      toast,
+      toastState,
+      dismissToast: () => setToastState(null),
+      canInstall,
+      installed,
+      install,
+    }),
+    [
+      settings.locale,
+      settings.theme,
+      settings.dailyLanguage,
+      setLocale,
+      setTheme,
+      setDailyLanguage,
+      t,
+      route,
+      navigate,
+      active,
+      setActiveGame,
+      online,
+      catalog,
+      catalogError,
+      reloadCatalog,
+      games,
+      gamesReady,
+      gamesError,
+      addGame,
+      importRecords,
+      clearAllGames,
+      toast,
+      toastState,
+      canInstall,
+      installed,
+      install,
+    ],
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppContextValue {
+  const context = useContext(AppContext);
+  if (!context) throw new Error("useApp must be used inside AppProvider");
+  return context;
+}

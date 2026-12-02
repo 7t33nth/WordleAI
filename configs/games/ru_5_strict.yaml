@@ -1,0 +1,14 @@
+# Russian five-letter game, Strict Candidate Mode (strict_candidate_v1).
+# Every guess must remain a possible answer. This is a real, separately tested
+# rule set and is intentionally distinct from Hard Mode.
+# All relative paths are resolved against the repository root.
+name: ru_5_strict
+language: configs/languages/ru.yaml
+word_length: 5
+max_attempts: 6
+mode: strict_candidate
+rule_set: strict_candidate_v1
+allow_repeat_guesses: false
+dictionary_version: ru_5_2026_v1
+manifest: data/ru/ru_5_v1/manifest.yaml
+answer_prior: null

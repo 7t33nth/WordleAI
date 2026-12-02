@@ -5,4 +5,6 @@
 #   pip install -e ".[dev,ml]"
 # Add the Streamlit UI with:
 #   pip install -e ".[dev,ui]"
+# Add the PWA product API with:
+#   pip install -e ".[dev,product]"
 -e .

@@ -1,0 +1,14 @@
+# Classic English five-letter game, Strict Candidate Mode (strict_candidate_v1).
+# Every guess must remain a possible answer. This is a real, separately tested
+# rule set and is intentionally distinct from Hard Mode.
+# All relative paths are resolved against the repository root.
+name: en_5_strict
+language: configs/languages/en.yaml
+word_length: 5
+max_attempts: 6
+mode: strict_candidate
+rule_set: strict_candidate_v1
+allow_repeat_guesses: false
+dictionary_version: classic_2022_v1
+manifest: data/en/classic_2022_v1/manifest.yaml
+answer_prior: null

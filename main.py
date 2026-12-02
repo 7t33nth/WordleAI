@@ -784,6 +784,23 @@ def command_ui(args: argparse.Namespace) -> int:
     return int(subprocess.run(command, check=False).returncode)
 
 
+def command_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+    except ImportError:
+        _print("FastAPI and uvicorn are required; install with: pip install -e '.[product]'")
+        return 2
+    uvicorn.run(
+        "api.main:create_app",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        reload=args.reload,
+        log_level=args.log_level,
+    )
+    return 0
+
+
 def command_cache_clear(args: argparse.Namespace) -> int:
     target = Path(args.cache_dir) if args.cache_dir else default_cache_dir()
     removed = clear_cache(target)
@@ -977,6 +994,13 @@ def build_parser() -> argparse.ArgumentParser:
     ui.add_argument("--port", type=int, default=8501)
     ui.add_argument("--headless", action="store_true", help="do not open a browser")
     ui.set_defaults(func=command_ui)
+
+    serve = subparsers.add_parser("serve", help="launch the WordleAI PWA product API")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
+    serve.add_argument("--reload", action="store_true")
+    serve.add_argument("--log-level", default="info")
+    serve.set_defaults(func=command_serve)
 
     clear = subparsers.add_parser("cache-clear", help="delete cached pattern matrices")
     clear.add_argument("--cache-dir")

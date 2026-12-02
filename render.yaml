@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: wordleai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: WORDLE_DAILY_SECRET
+        generateValue: true
+      - key: WORDLE_RATE_LIMIT
+        value: "true"
+      - key: WORDLE_MAX_BENCHMARK_EPISODES
+        value: "20"
+      - key: WORDLE_SESSION_TTL_DAYS
+        value: "400"

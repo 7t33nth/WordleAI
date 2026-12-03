@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { buildExport, parseExport } from "../lib/records";
 import { Modal } from "../components/Modal";
+import { ErrorBox } from "../components/Feedback";
 import type { Locale, ThemeMode } from "../types";
 
 function downloadJson(filename: string, data: unknown) {
@@ -24,6 +25,8 @@ export function SettingsScreen() {
     locale,
     setLocale,
     games,
+    gamesError,
+    reloadGames,
     importRecords,
     clearAllGames,
     toast,
@@ -50,9 +53,13 @@ export function SettingsScreen() {
   };
 
   const clear = async () => {
-    await clearAllGames();
-    setClearOpen(false);
-    toast(t("stats.clearDone"));
+    try {
+      await clearAllGames();
+      setClearOpen(false);
+      toast(t("stats.clearDone"));
+    } catch {
+      toast(t("error.storage"), "error");
+    }
   };
 
   return (
@@ -64,6 +71,10 @@ export function SettingsScreen() {
           <p className="muted">{t("settings.dataBody")}</p>
         </div>
       </header>
+
+      {gamesError ? (
+        <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
+      ) : null}
 
       <section className="card">
         <h2>{t("settings.appearance")}</h2>

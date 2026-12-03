@@ -1,9 +1,10 @@
 """Server-side selection of the shared daily word.
 
-The answer is derived from an HMAC over the language and UTC date.  The secret
-never reaches the client, so the answer cannot be computed from public
-dictionaries and the date alone.  A deterministic derivation also means every
-server instance agrees on today's word without a shared database.
+The answer is derived from an HMAC over the language, the configuration, the
+dictionary fingerprint and the UTC date.  The secret never reaches the client,
+so the answer cannot be computed from public dictionaries and the date alone.
+Including the fingerprint means that updating a dictionary starts a new daily
+epoch instead of silently changing an already published word.
 """
 
 from __future__ import annotations
@@ -14,11 +15,14 @@ from datetime import date
 
 from wordle.config import GameConfig
 
+DAILY_SCHEMA_VERSION = "2"
+
 
 def daily_answer(config: GameConfig, secret: bytes, day: date) -> str:
     message = (
-        f"wordleai-daily|{config.language.language_id}|{config.word_length}|"
-        f"{config.name}|{day.isoformat()}"
+        f"wordleai-daily|{DAILY_SCHEMA_VERSION}|{config.language.language_id}|"
+        f"{config.word_length}|{config.name}|{config.dictionary_fingerprint}|"
+        f"{config.n_answers}|{day.isoformat()}"
     ).encode()
     digest = hmac.new(secret, message, hashlib.sha256).digest()
     index = int.from_bytes(digest[:8], "big") % config.n_answers

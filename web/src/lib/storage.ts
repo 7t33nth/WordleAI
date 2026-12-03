@@ -3,6 +3,14 @@ import type { ActiveGame, Locale, ThemeMode } from "../types";
 const SETTINGS_KEY = "wordleai.settings.v1";
 const CLIENT_KEY = "wordleai.client.v1";
 const ACTIVE_KEY = "wordleai.active.v1";
+const CLIENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+
+let memoryClientId: string | null = null;
+
+function createClientId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+}
 
 export interface LocalSettings {
   theme: ThemeMode;
@@ -50,18 +58,32 @@ export function saveSettings(settings: LocalSettings): void {
 }
 
 export function getClientId(): string {
+  if (memoryClientId) return memoryClientId;
+  const created = createClientId();
   try {
     const existing = localStorage.getItem(CLIENT_KEY);
-    if (existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing;
-    const created =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    if (existing && CLIENT_ID_PATTERN.test(existing)) {
+      memoryClientId = existing;
+      return existing;
+    }
     localStorage.setItem(CLIENT_KEY, created);
+    memoryClientId = created;
     return created;
   } catch {
-    return `guest-${Math.random().toString(36).slice(2, 12)}`;
+    /* localStorage can be unavailable in private mode; keep a stable per-tab fallback. */
   }
+  try {
+    const existing = sessionStorage.getItem(CLIENT_KEY);
+    if (existing && CLIENT_ID_PATTERN.test(existing)) {
+      memoryClientId = existing;
+      return existing;
+    }
+    sessionStorage.setItem(CLIENT_KEY, created);
+  } catch {
+    /* sessionStorage can also be blocked; the in-memory value keeps requests consistent. */
+  }
+  memoryClientId = created;
+  return created;
 }
 
 export function loadActive(): ActiveGame | null {
@@ -71,6 +93,8 @@ export function loadActive(): ActiveGame | null {
     const parsed = JSON.parse(raw) as Partial<ActiveGame>;
     if (
       typeof parsed.sessionId !== "string" ||
+      typeof parsed.sessionToken !== "string" ||
+      parsed.sessionToken.length === 0 ||
       (parsed.kind !== "infinite" && parsed.kind !== "daily") ||
       typeof parsed.config !== "string" ||
       typeof parsed.language !== "string"
@@ -79,6 +103,7 @@ export function loadActive(): ActiveGame | null {
     }
     return {
       sessionId: parsed.sessionId,
+      sessionToken: parsed.sessionToken,
       kind: parsed.kind,
       config: parsed.config,
       language: parsed.language,

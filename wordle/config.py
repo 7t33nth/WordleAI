@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -28,7 +29,14 @@ MODE_RULE_SETS = {
 
 
 def default_project_root() -> Path:
-    """Return the repository root for an editable / source checkout."""
+    """Return the application root, independent of how the package was installed.
+
+    ``WORDLE_PROJECT_ROOT`` is the explicit production contract.  Without it the
+    function assumes an editable / source checkout next to the package.
+    """
+    configured = os.getenv("WORDLE_PROJECT_ROOT", "").strip()
+    if configured:
+        return Path(configured).expanduser().resolve()
     return Path(__file__).resolve().parents[1]
 
 
@@ -185,7 +193,13 @@ class GameConfig:
 
     @cached_property
     def dictionary_fingerprint(self) -> str:
-        """Stable fingerprint of everything that affects pattern-matrix content."""
+        """Stable fingerprint of everything that affects pattern-matrix content.
+
+        Mode and rule set are deliberately excluded: they change legal actions,
+        not the precomputed feedback table.  Keeping them out lets Normal, Hard
+        and Strict configurations share one matrix instead of duplicating tens
+        of megabytes per mode.
+        """
         payload = {
             "language_id": self.language.language_id,
             "alphabet": list(self.language.alphabet),
@@ -193,9 +207,6 @@ class GameConfig:
             "tokenizer": self.language.tokenizer,
             "letter_variants": [list(pair) for pair in self.language.letter_variants],
             "word_length": self.word_length,
-            "rule_set": self.rule_set,
-            "mode": self.mode,
-            "allow_repeat_guesses": self.allow_repeat_guesses,
             "answers_sha256": self.answers.sha256,
             "guesses_sha256": self.guesses.sha256,
             "n_answers": len(self.answers),

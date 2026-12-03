@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -46,6 +47,7 @@ interface AppContextValue {
   games: GameRecord[];
   gamesReady: boolean;
   gamesError: string | null;
+  reloadGames: () => void;
   addGame: (record: GameRecord) => Promise<void>;
   importRecords: (records: GameRecord[]) => Promise<number>;
   clearAllGames: () => Promise<void>;
@@ -55,6 +57,8 @@ interface AppContextValue {
   canInstall: boolean;
   installed: boolean;
   install: () => Promise<boolean>;
+  updateReady: boolean;
+  applyUpdate: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -67,8 +71,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [games, setGames] = useState<GameRecord[]>([]);
   const [gamesReady, setGamesReady] = useState(false);
   const [gamesError, setGamesError] = useState<string | null>(null);
+  const [gamesNonce, setGamesNonce] = useState(0);
   const [toastState, setToastState] = useState<Toast | null>(null);
   const [active, setActiveState] = useState<ActiveGame | null>(loadActive);
+  const [updateReady, setUpdateReady] = useState(false);
+  const reloadAfterUpdate = useRef(false);
   const online = useOnline();
   const { route, navigate } = useHashRoute();
   const { canInstall, installed, install } = useInstallPrompt();
@@ -80,18 +87,62 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let cancelled = false;
+    setGamesReady(false);
+    setGamesError(null);
     getAllGames()
       .then((loaded) => {
         if (!cancelled) setGames(loaded);
       })
       .catch(() => {
-        if (!cancelled) setGamesError("IndexedDB is unavailable in this browser.");
+        if (!cancelled) setGamesError(translate(settings.locale, "error.storage"));
       })
       .finally(() => {
         if (!cancelled) setGamesReady(true);
       });
     return () => {
       cancelled = true;
+    };
+  }, [gamesNonce, settings.locale]);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    if (!import.meta.env.PROD) return;
+
+    let cancelled = false;
+    const onControllerChange = () => {
+      if (reloadAfterUpdate.current) window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+
+    const watch = (registration: ServiceWorkerRegistration) => {
+      if (registration.waiting && navigator.serviceWorker.controller) setUpdateReady(true);
+      registration.addEventListener("updatefound", () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+            setUpdateReady(true);
+          }
+        });
+      });
+    };
+
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then((registration) => {
+        if (cancelled) return;
+        watch(registration);
+        void registration.update().catch(() => {
+          /* Updates are best-effort; the cached shell still works. */
+        });
+      })
+      .catch(() => {
+        /* The app still works online if service worker registration is blocked. */
+      });
+
+    return () => {
+      cancelled = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
     };
   }, []);
 
@@ -147,18 +198,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToastState({ message, kind });
   }, []);
 
-  const addGame = useCallback(async (record: GameRecord) => {
-    try {
-      await putGame(record);
-      setGames((current) => {
-        const next = current.filter((game) => game.id !== record.id);
-        next.push(record);
-        return next.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
-      });
-    } catch {
-      setGamesError("Could not save the game to IndexedDB.");
-    }
-  }, []);
+  const addGame = useCallback(
+    async (record: GameRecord) => {
+      try {
+        await putGame(record);
+        setGames((current) => {
+          const next = current.filter((game) => game.id !== record.id);
+          next.push(record);
+          return next.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+        });
+        setGamesError(null);
+      } catch {
+        const message = t("error.storage");
+        setGamesError(message);
+        toast(message, "error");
+      }
+    },
+    [t, toast],
+  );
 
   const importRecords = useCallback(async (records: GameRecord[]) => {
     await putGames(records);
@@ -173,6 +230,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
+  const reloadGames = useCallback(() => setGamesNonce((value) => value + 1), []);
+  const applyUpdate = useCallback(() => {
+    reloadAfterUpdate.current = true;
+    void navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => {
+        if (!registration?.waiting) {
+          reloadAfterUpdate.current = false;
+          return;
+        }
+        registration.waiting.postMessage({ type: "SKIP_WAITING" });
+      })
+      .catch(() => {
+        reloadAfterUpdate.current = false;
+      });
+  }, []);
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -194,6 +267,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       games,
       gamesReady,
       gamesError,
+      reloadGames,
       addGame,
       importRecords,
       clearAllGames,
@@ -203,6 +277,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       canInstall,
       installed,
       install,
+      updateReady,
+      applyUpdate,
     }),
     [
       settings.locale,
@@ -223,6 +299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       games,
       gamesReady,
       gamesError,
+      reloadGames,
       addGame,
       importRecords,
       clearAllGames,
@@ -231,6 +308,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       canInstall,
       installed,
       install,
+      updateReady,
+      applyUpdate,
     ],
   );
 

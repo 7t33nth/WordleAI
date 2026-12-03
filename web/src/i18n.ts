@@ -77,8 +77,8 @@ export const en = {
     "The app shell works offline. Game rules and the daily answer require a connection.",
 
   "mode.normal": "Normal",
-  "mode.hard": "Hard",
-  "mode.strict_candidate": "Strict candidate",
+  "mode.hard": "Hard mode",
+  "mode.strict_candidate": "Strict candidate mode",
 
   "game.title": "Infinite game",
   "game.dailyTitle": "Daily word",
@@ -140,6 +140,10 @@ export const en = {
   "error.solver_timeout": "The solver took too long. Try a shorter word.",
   "error.unsupported_daily_language": "Daily mode is not available for this language.",
   "error.unknown_session": "The game session was not found.",
+  "error.stale_state": "This game changed in another tab. The latest state has been reloaded.",
+  "error.session_limit": "Too many new games in a short period. Please wait before starting another.",
+  "error.ai_busy": "The AI queue is busy. Please retry shortly.",
+  "error.storage": "Could not save games in this browser. Check that storage is available and try again.",
   "error.generic": "Request failed.",
 
   "stats.title": "Statistics",
@@ -278,6 +282,8 @@ export const en = {
   "pwa.offlineTitle": "You are offline",
   "pwa.offlineBody":
     "The app shell is available, but new guesses and daily words need the server. Reconnect to continue.",
+  "pwa.updateBody": "A new version of WordleAI is ready.",
+  "pwa.updateAction": "Reload",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -359,9 +365,9 @@ export const ru: Record<TranslationKey, string> = {
   "home.features.offlineBody":
     "Оболочка работает офлайн. Правила и слово дня требуют соединения с сервером.",
 
-  "mode.normal": "Обычная",
-  "mode.hard": "Сложная",
-  "mode.strict_candidate": "Строгие кандидаты",
+  "mode.normal": "Обычный режим",
+  "mode.hard": "Сложный режим",
+  "mode.strict_candidate": "Режим строгих кандидатов",
 
   "game.title": "Бесконечная игра",
   "game.dailyTitle": "Слово дня",
@@ -423,6 +429,10 @@ export const ru: Record<TranslationKey, string> = {
   "error.solver_timeout": "Решатель работал слишком долго. Попробуйте слово короче.",
   "error.unsupported_daily_language": "Daily недоступен для этого языка.",
   "error.unknown_session": "Игровая сессия не найдена.",
+  "error.stale_state": "Партия изменилась в другой вкладке. Загружено актуальное состояние.",
+  "error.session_limit": "Слишком много новых игр за короткое время. Подождите перед началом следующей.",
+  "error.ai_busy": "Очередь ИИ занята. Повторите попытку чуть позже.",
+  "error.storage": "Не удалось сохранить игры в этом браузере. Проверьте доступность хранилища и повторите попытку.",
   "error.generic": "Запрос не выполнен.",
 
   "stats.title": "Статистика",
@@ -561,6 +571,8 @@ export const ru: Record<TranslationKey, string> = {
   "pwa.offlineTitle": "Нет соединения",
   "pwa.offlineBody":
     "Оболочка приложения доступна, но новые догадки и слово дня требуют сервера. Подключитесь к сети, чтобы продолжить.",
+  "pwa.updateBody": "Доступна новая версия WordleAI.",
+  "pwa.updateAction": "Обновить",
 };
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { en, ru };

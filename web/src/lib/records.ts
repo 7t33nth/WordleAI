@@ -17,7 +17,7 @@ export function recordFromState(state: GameState): GameRecord | null {
     assisted: state.assisted,
     answer: state.answer ?? "",
     guesses: state.guesses,
-    finishedAt: new Date().toISOString(),
+    finishedAt: state.updated_at ?? state.created_at ?? new Date().toISOString(),
     dailyDate: state.daily_date,
   };
 }

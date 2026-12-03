@@ -59,7 +59,7 @@ export function GameScreen() {
     setLoading(true);
     setLoadError(null);
     api
-      .getSession(active.sessionId)
+      .getSession(active.sessionId, active.sessionToken)
       .then((value) => {
         if (cancelled) return;
         setState(value);
@@ -102,20 +102,36 @@ export function GameScreen() {
       setSubmitting(true);
       setMessage(null);
       try {
-        const next = await api.submitGuess(state.session_id, normalized);
+        const next = await api.submitGuess(
+          state.session_id,
+          normalized,
+          active?.sessionToken ?? "",
+        );
         setState(next);
         setCurrent("");
         setAnimateIndex(next.guesses.length - 1);
         persist(next);
         if (next.status !== "in_progress") toast(t("toast.gameSaved"));
       } catch (caught) {
-        setMessage(errorMessage(caught, t));
+        if (caught instanceof ApiError && caught.code === "stale_state" && active) {
+          try {
+            const latest = await api.getSession(state.session_id, active.sessionToken);
+            setState(latest);
+            setCurrent("");
+            persist(latest);
+            setMessage(t("error.stale_state"));
+          } catch (refreshError) {
+            setMessage(errorMessage(refreshError, t));
+          }
+        } else {
+          setMessage(errorMessage(caught, t));
+        }
         triggerShake();
       } finally {
         setSubmitting(false);
       }
     },
-    [state, submitting, t, persist, toast],
+    [state, submitting, active, t, persist, toast],
   );
 
   const onKey = useCallback(
@@ -167,7 +183,7 @@ export function GameScreen() {
     if (!state) return;
     setHintLoading(true);
     try {
-      const response = await api.hint(state.session_id);
+      const response = await api.hint(state.session_id, active?.sessionToken ?? "");
       setState(response.state);
       setHint(response.hint);
       setModal(null);
@@ -187,6 +203,7 @@ export function GameScreen() {
       const next = await api.createGame(state.config.name);
       setActiveGame({
         sessionId: next.session_id,
+        sessionToken: next.session_token ?? "",
         kind: "infinite",
         config: next.config.name,
         language: next.config.language,

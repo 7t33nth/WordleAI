@@ -43,6 +43,8 @@ class GameStateOut(BaseModel):
     assisted: bool = False
     daily_date: str | None = None
     created_at: str | None = None
+    updated_at: str | None = None
+    session_token: str | None = None
 
 
 class LanguageGroupOut(BaseModel):
@@ -70,6 +72,7 @@ class DailyRequest(BaseModel):
 
 class DailyHistoryEntryOut(BaseModel):
     session_id: str
+    session_token: str
     daily_date: str
     status: GameStatusLiteral
     attempts_used: int

@@ -27,6 +27,8 @@ export default function App() {
     dismissToast,
     canInstall,
     install,
+    updateReady,
+    applyUpdate,
   } = useApp();
 
   useEffect(() => {
@@ -91,6 +93,15 @@ export default function App() {
         <div className="offline-banner" role="status">
           <strong>{t("pwa.offlineTitle")}</strong>
           <span>{t("pwa.offlineBody")}</span>
+        </div>
+      ) : null}
+
+      {updateReady ? (
+        <div className="update-banner" role="status">
+          <span>{t("pwa.updateBody")}</span>
+          <button type="button" className="button button-secondary button-small" onClick={applyUpdate}>
+            {t("pwa.updateAction")}
+          </button>
         </div>
       ) : null}
 

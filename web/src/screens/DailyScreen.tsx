@@ -54,6 +54,7 @@ export function DailyScreen() {
       const state = await api.startDaily(dailyLanguage);
       setActiveGame({
         sessionId: state.session_id,
+        sessionToken: state.session_token ?? "",
         kind: "daily",
         config: state.config.name,
         language: state.config.language,
@@ -70,6 +71,7 @@ export function DailyScreen() {
   const openEntry = (entry: DailyHistoryEntry) => {
     setActiveGame({
       sessionId: entry.session_id,
+      sessionToken: entry.session_token,
       kind: "daily",
       config: entry.config.name,
       language: entry.config.language,

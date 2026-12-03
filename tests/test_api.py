@@ -18,10 +18,15 @@ from api.daily import daily_answer
 from api.main import create_app
 from api.settings import Settings
 from api.store import SessionStore
+from api.tokens import issue_session_token
 from wordle.config import default_project_root
 from wordle.game import WordleGame
 
 CLIENT = {"X-Client-Id": "test-client-1234"}
+
+
+def _auth(settings: Settings, session_id: str) -> dict[str, str]:
+    return {"X-Session-Token": issue_session_token(settings.session_secret or b"", session_id)}
 
 
 @pytest.fixture(scope="module")
@@ -66,7 +71,12 @@ def _session(
 
 
 def _guess(app: TestClient, session_id: str, word: str):
-    return app.post(f"/api/sessions/{session_id}/guesses", json={"guess": word})
+    settings: Settings = app.app.state.settings
+    return app.post(
+        f"/api/sessions/{session_id}/guesses",
+        json={"guess": word},
+        headers=_auth(settings, session_id),
+    )
 
 
 def test_catalog_exposes_all_product_configurations(app: TestClient) -> None:
@@ -87,7 +97,9 @@ def test_catalog_exposes_all_product_configurations(app: TestClient) -> None:
 def test_infinite_game_hides_answer_until_finished(app: TestClient) -> None:
     session_id = _session(app, "en_5_normal", "crane")
 
-    state = app.get(f"/api/sessions/{session_id}").json()
+    state = app.get(
+        f"/api/sessions/{session_id}", headers=_auth(app.app.state.settings, session_id)
+    ).json()
     assert state["status"] == "in_progress"
     assert state["answer"] is None
     assert state["remaining_attempts"] == 6
@@ -160,7 +172,10 @@ def test_strict_candidate_limits_guesses_to_candidates(app: TestClient) -> None:
 
 def test_hint_marks_game_assisted_without_revealing_answer(app: TestClient) -> None:
     session_id = _session(app, "en_5_normal", "crane")
-    response = app.post(f"/api/sessions/{session_id}/hint")
+    response = app.post(
+        f"/api/sessions/{session_id}/hint",
+        headers=_auth(app.app.state.settings, session_id),
+    )
     assert response.status_code == 200
     payload = response.json()
     assert payload["hint"]["assisted"] is True
@@ -215,7 +230,10 @@ def test_daily_answer_is_deterministic_and_secret_dependent() -> None:
 
 def test_daily_assisted_flag_is_persisted(app: TestClient) -> None:
     started = app.post("/api/daily", json={"language": "ru"}, headers=CLIENT).json()
-    hint = app.post(f"/api/sessions/{started['session_id']}/hint")
+    hint = app.post(
+        f"/api/sessions/{started['session_id']}/hint",
+        headers={"X-Session-Token": started["session_token"]},
+    )
     assert hint.status_code == 200
     assert hint.json()["state"]["assisted"] is True
 
@@ -268,7 +286,7 @@ def test_unknown_session_and_config(app: TestClient) -> None:
     assert missing.status_code == 404
     assert missing.json()["detail"]["code"] == "unknown_session"
 
-    unknown = app.post("/api/games", json={"config": "nope_5_normal"})
+    unknown = app.post("/api/games", json={"config": "nope_5_normal"}, headers=CLIENT)
     assert unknown.status_code == 404
     assert unknown.json()["detail"]["code"] == "unknown_config"
 
@@ -283,10 +301,11 @@ def test_security_headers_and_api_no_store(app: TestClient) -> None:
 def test_answer_is_never_present_in_in_progress_payloads(app: TestClient) -> None:
     answer = "crane"
     session_id = _session(app, "en_5_normal", answer)
+    headers = _auth(app.app.state.settings, session_id)
     payloads = [
-        app.get(f"/api/sessions/{session_id}").text,
+        app.get(f"/api/sessions/{session_id}", headers=headers).text,
         _guess(app, session_id, "slate").text,
-        app.post(f"/api/sessions/{session_id}/hint").text,
+        app.post(f"/api/sessions/{session_id}/hint", headers=headers).text,
     ]
     for payload in payloads:
         assert '"answer":null' in payload

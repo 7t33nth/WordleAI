@@ -28,6 +28,8 @@ function state(overrides: Partial<GameState> = {}): GameState {
     assisted: false,
     daily_date: null,
     created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    session_token: "token-1",
     ...overrides,
   };
 }
@@ -44,6 +46,13 @@ describe("recordFromState", () => {
     expect(record?.answer).toBe("crane");
     expect(record?.assisted).toBe(true);
     expect(record?.id).toBe("session-1");
+  });
+
+  it("uses the server update time for the record timestamp", () => {
+    const record = recordFromState(
+      state({ updated_at: "2026-02-03T04:05:06Z", created_at: "2026-02-01T00:00:00Z" }),
+    );
+    expect(record?.finishedAt).toBe("2026-02-03T04:05:06Z");
   });
 });
 

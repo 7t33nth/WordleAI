@@ -34,6 +34,8 @@ export interface GameState {
   assisted: boolean;
   daily_date: string | null;
   created_at: string | null;
+  updated_at: string | null;
+  session_token: string | null;
 }
 
 export interface LanguageGroup {
@@ -62,6 +64,7 @@ export interface HintResponse {
 
 export interface DailyHistoryEntry {
   session_id: string;
+  session_token: string;
   daily_date: string;
   status: GameStatus;
   attempts_used: number;
@@ -173,6 +176,7 @@ export interface GameRecord {
 
 export interface ActiveGame {
   sessionId: string;
+  sessionToken: string;
   kind: SessionKind;
   config: string;
   language: string;

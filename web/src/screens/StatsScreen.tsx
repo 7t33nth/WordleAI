@@ -6,6 +6,7 @@ import {
   availableLengths,
   availableModes,
   computeStats,
+  dailyStatsByLanguage,
   EMPTY_FILTER,
   filterGames,
   formatDate,
@@ -14,7 +15,7 @@ import {
 } from "../lib/stats";
 import { languageName, modeLabel } from "../lib/format";
 import { Modal } from "../components/Modal";
-import { EmptyState } from "../components/Feedback";
+import { EmptyState, ErrorBox } from "../components/Feedback";
 import { copyText } from "../lib/clipboard";
 import type { GameRecord } from "../types";
 
@@ -41,7 +42,8 @@ function recordLabel(
 }
 
 export function StatsScreen() {
-  const { t, locale, games, importRecords, clearAllGames, toast } = useApp();
+  const { t, locale, games, gamesError, reloadGames, importRecords, clearAllGames, toast } =
+    useApp();
   const [filter, setFilter] = useState<StatsFilter>(EMPTY_FILTER);
   const [clearOpen, setClearOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -49,10 +51,7 @@ export function StatsScreen() {
 
   const filtered = useMemo(() => filterGames(games, filter), [games, filter]);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
-  const dailyStats = useMemo(
-    () => computeStats(games.filter((game) => game.kind === "daily")),
-    [games],
-  );
+  const dailyStats = useMemo(() => dailyStatsByLanguage(games), [games]);
   const languages = useMemo(() => availableLanguages(games), [games]);
   const lengths = useMemo(() => availableLengths(games), [games]);
   const modes = useMemo(() => availableModes(games), [games]);
@@ -124,6 +123,10 @@ export function StatsScreen() {
           />
         </div>
       </header>
+
+      {gamesError ? (
+        <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
+      ) : null}
 
       <div className="filters">
         <div className="pill-row">
@@ -247,11 +250,20 @@ export function StatsScreen() {
           <section className="card daily-stats-card">
             <div>
               <p className="eyebrow">{t("stats.daily")}</p>
-              <h2>{t("stats.currentStreak")}: {dailyStats.currentStreak}</h2>
-              <p className="muted small">
-                {t("stats.games")}: {dailyStats.total} · {t("stats.wins")}: {dailyStats.wins} ·{" "}
-                {t("stats.maxStreak")}: {dailyStats.maxStreak}
-              </p>
+              {dailyStats.length === 0 ? (
+                <p className="muted">{t("daily.noHistory")}</p>
+              ) : (
+                dailyStats.map((item) => (
+                  <div key={item.language} className="daily-stats-row">
+                    <h2>{languageName(item.language, locale)}</h2>
+                    <p className="muted small">
+                      {t("stats.currentStreak")}: {item.currentStreak} ·{" "}
+                      {t("stats.maxStreak")}: {item.maxStreak} · {t("stats.games")}: {item.total} ·{" "}
+                      {t("stats.wins")}: {item.wins}
+                    </p>
+                  </div>
+                ))
+              )}
             </div>
           </section>
 

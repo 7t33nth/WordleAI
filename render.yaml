@@ -4,13 +4,29 @@ services:
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
+      - key: WORDLE_ENV
+        value: production
+      - key: WORDLE_PROJECT_ROOT
+        value: /app
+      - key: WORDLE_WEB_DIST
+        value: /app/web/dist
+      - key: WORDLE_SESSION_DB
+        value: /data/sessions.sqlite3
       - key: WORDLE_DAILY_SECRET
         generateValue: true
+      - key: WORDLE_TRUST_PROXY
+        value: "true"
       - key: WORDLE_RATE_LIMIT
         value: "true"
+      - key: WORDLE_MAX_CONCURRENT_AI
+        value: "1"
+      - key: WORDLE_MATRIX_CACHE_SIZE
+        value: "2"
       - key: WORDLE_MAX_BENCHMARK_EPISODES
         value: "20"
       - key: WORDLE_SESSION_TTL_DAYS
         value: "400"
+      - key: WORDLE_MAX_SESSIONS_PER_CLIENT
+        value: "100"

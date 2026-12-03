@@ -51,7 +51,7 @@ export function HomeScreen() {
     }
     let cancelled = false;
     api
-      .getSession(active.sessionId)
+      .getSession(active.sessionId, active.sessionToken)
       .then((state) => {
         if (!cancelled) setActiveState(state);
       })
@@ -97,6 +97,7 @@ export function HomeScreen() {
       const state = await api.createGame(configName);
       setActiveGame({
         sessionId: state.session_id,
+        sessionToken: state.session_token ?? "",
         kind: "infinite",
         config: state.config.name,
         language: state.config.language,
@@ -119,6 +120,7 @@ export function HomeScreen() {
       setDailyLanguage(language);
       setActiveGame({
         sessionId: state.session_id,
+        sessionToken: state.session_token ?? "",
         kind: "daily",
         config: state.config.name,
         language: state.config.language,

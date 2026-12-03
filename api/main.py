@@ -12,22 +12,23 @@ Run in production (the built React app is served by the same process)::
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import re
 import secrets
 import sqlite3
 import threading
 import time
-from collections import deque
+from collections import OrderedDict, deque
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ui.services import get_config, get_matrix, load_catalog
+from ui.services import configure_matrix_cache, get_config, get_matrix, load_catalog
 from wordle.errors import GameOverError, IllegalGuessError, WordleAIError, WordValidationError
 
 from . import game_service
@@ -53,30 +54,58 @@ from .schemas import (
 )
 from .settings import Settings
 from .store import SessionStore
+from .tokens import issue_session_token, verify_session_token
 
 CLIENT_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
-MAX_GUESS_LENGTH = 32
 
 
 class RateLimiter:
-    """Small in-process sliding-window limiter for expensive endpoints."""
+    """Bounded in-process sliding-window limiter for expensive endpoints.
 
-    def __init__(self) -> None:
-        self._events: dict[str, deque[float]] = {}
+    Keys are evicted when the dictionary reaches ``max_keys`` and expired
+    entries are pruned periodically, so client-controlled headers cannot grow
+    memory without bound.
+    """
+
+    def __init__(self, *, max_keys: int = 4096) -> None:
+        self._events: OrderedDict[str, deque[float]] = OrderedDict()
         self._lock = threading.Lock()
+        self._max_keys = max(128, max_keys)
+        self._operations = 0
 
     def allow(self, key: str, limit: int, window_seconds: float) -> bool:
         now = time.monotonic()
         with self._lock:
-            events = self._events.setdefault(key, deque())
-            while events and now - events[0] > window_seconds:
-                events.popleft()
+            events = self._events.get(key)
+            if events is None:
+                if len(self._events) >= self._max_keys:
+                    self._prune(now, window_seconds)
+                if len(self._events) >= self._max_keys:
+                    self._events.popitem(last=False)
+                events = deque(maxlen=max(1, limit))
+                self._events[key] = events
+            else:
+                self._events.move_to_end(key)
+                while events and now - events[0] > window_seconds:
+                    events.popleft()
+
+            self._operations += 1
+            if self._operations % 256 == 0:
+                self._prune(now, window_seconds)
+
             if len(events) >= limit:
                 return False
             events.append(now)
-            if len(self._events) > 10_000:
-                self._events = {k: v for k, v in self._events.items() if v}
             return True
+
+    def _prune(self, now: float, window_seconds: float) -> None:
+        stale = [
+            key
+            for key, events in self._events.items()
+            if not events or now - events[-1] > window_seconds
+        ]
+        for key in stale:
+            self._events.pop(key, None)
 
 
 def _settings(request: Request) -> Settings:
@@ -101,26 +130,69 @@ def _client_id(
     return x_client_id
 
 
-def _rate_limit(name: str, limit: int, window_seconds: float):
+def _client_ip(request: Request, settings: Settings) -> str:
+    if settings.trust_proxy:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        candidate = forwarded.split(",")[0].strip()
+        if candidate:
+            try:
+                return str(ipaddress.ip_address(candidate))
+            except ValueError:
+                pass
+    if request.client is not None and request.client.host:
+        return request.client.host
+    return "unknown"
+
+
+def _rate_limit(
+    name: str,
+    limit: int,
+    window_seconds: float,
+    *,
+    per_ip: bool = True,
+):
     def dependency(request: Request) -> None:
         settings = _settings(request)
         if not settings.rate_limit_enabled:
             return
-        key = request.headers.get("x-client-id")
-        if not key and request.client is not None:
-            key = request.client.host
-        if not request.app.state.limiter.allow(
-            f"{name}:{key or 'anonymous'}", limit, window_seconds
-        ):
-            raise HTTPException(
-                status_code=429,
-                detail={
-                    "code": "rate_limited",
-                    "message": "Too many requests. Please wait a moment and try again.",
-                },
-            )
+
+        keys: list[str] = []
+        raw_client = request.headers.get("x-client-id")
+        if raw_client and CLIENT_ID_PATTERN.fullmatch(raw_client):
+            keys.append(f"client:{raw_client}")
+        if per_ip:
+            keys.append(f"ip:{_client_ip(request, settings)}")
+        if not keys:
+            keys.append("anonymous")
+
+        limiter: RateLimiter = request.app.state.limiter
+        for key in keys:
+            if not limiter.allow(f"{name}:{key}", limit, window_seconds):
+                raise HTTPException(
+                    status_code=429,
+                    detail={
+                        "code": "rate_limited",
+                        "message": "Too many requests. Please wait a moment and try again.",
+                    },
+                )
 
     return dependency
+
+
+def _session_token_header(
+    x_session_token: Annotated[str | None, Header(alias="X-Session-Token")] = None,
+) -> str | None:
+    return x_session_token
+
+
+def _authorized_live(request: Request, session_id: str, token: str | None):
+    settings = _settings(request)
+    if not verify_session_token(settings.session_secret or b"", session_id, token):
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "unknown_session", "message": "Game session not found or expired."},
+        )
+    return _live_or_404(_store(request), session_id)
 
 
 def _live_or_404(store: SessionStore, session_id: str):
@@ -133,9 +205,15 @@ def _live_or_404(store: SessionStore, session_id: str):
         ) from exc
 
 
-def _game_config(name: str):
+def _with_token(request: Request, state: GameStateOut, session_id: str) -> GameStateOut:
+    settings = _settings(request)
+    state.session_token = issue_session_token(settings.session_secret or b"", session_id)
+    return state
+
+
+def _game_config(name: str, root: str | Path | None = None):
     try:
-        return get_config(name)
+        return get_config(name, root)
     except KeyError as exc:
         raise HTTPException(
             status_code=404,
@@ -207,8 +285,57 @@ def _solver_or_400(config, key: str, root: Path) -> None:
         )
 
 
+async def _run_ai(
+    request: Request,
+    func,
+    *,
+    timeout: float,
+    queue_timeout: float = 5.0,
+) -> Any:
+    """Run a blocking AI task under a global admission semaphore.
+
+    The semaphore is released by the worker thread, not by the awaiting
+    coroutine.  A client timeout therefore returns a 504 while the worker keeps
+    its slot until it actually finishes, which prevents an unbounded pile-up of
+    CPU-heavy threads.
+    """
+    semaphore: asyncio.Semaphore = request.app.state.ai_semaphore
+    loop = asyncio.get_running_loop()
+    try:
+        await asyncio.wait_for(semaphore.acquire(), timeout=queue_timeout)
+    except TimeoutError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "ai_busy",
+                "message": "The AI queue is busy. Please retry shortly.",
+            },
+        ) from exc
+
+    def run():
+        try:
+            return func()
+        finally:
+            loop.call_soon_threadsafe(semaphore.release)
+
+    try:
+        return await asyncio.wait_for(asyncio.to_thread(run), timeout=timeout)
+    except TimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail={
+                "code": "solver_timeout",
+                "message": "The AI operation exceeded the server timeout.",
+            },
+        ) from exc
+
+
 def create_app(settings: Settings | None = None, *, store: SessionStore | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
+    configure_matrix_cache(
+        max_entries=settings.matrix_cache_size,
+        max_bytes=settings.matrix_cache_max_bytes,
+    )
     owns_store = store is None
     session_store = store or SessionStore(settings.session_db, max_sessions=settings.max_sessions)
 
@@ -219,25 +346,26 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         if owns_store:
             session_store.close()
 
+    docs_enabled = not settings.is_production
     app = FastAPI(
         title="WordleAI API",
         version="1.0.0",
-        docs_url="/api/docs",
+        docs_url="/api/docs" if docs_enabled else None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if docs_enabled else None,
         lifespan=lifespan,
     )
     app.state.settings = settings
     app.state.store = session_store
-    app.state.limiter = RateLimiter()
-    app.state.ai_semaphore = threading.BoundedSemaphore(2)
+    app.state.limiter = RateLimiter(max_keys=settings.rate_limit_max_keys)
+    app.state.ai_semaphore = asyncio.Semaphore(settings.max_concurrent_ai)
 
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),
             allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Content-Type", "X-Client-Id"],
+            allow_headers=["Content-Type", "X-Client-Id", "X-Session-Token"],
             max_age=3600,
         )
 
@@ -247,66 +375,163 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "connect-src 'self'; "
+            "font-src 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "frame-ancestors 'none'"
+        )
+        if settings.is_production:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        elif request.url.path.startswith("/assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
 
     router = APIRouter(prefix="/api")
 
     @router.get("/health")
-    def health(request: Request) -> dict:
-        return {
-            "status": "ok",
-            "daily_secret_source": _settings(request).daily_secret_source,
-            "sessions": _store(request).count(),
-            "web_built": (_settings(request).web_dist / "index.html").exists(),
-        }
+    def health() -> dict:
+        return {"status": "ok"}
+
+    @router.get("/ready")
+    def ready(request: Request) -> JSONResponse:
+        settings_ = _settings(request)
+        web_built = (settings_.web_dist / "index.html").exists()
+        try:
+            _store(request).count()
+            database_ok = True
+        except sqlite3.Error:
+            database_ok = False
+        ready_now = web_built and database_ok
+        return JSONResponse(
+            status_code=200 if ready_now else 503,
+            content={
+                "status": "ready" if ready_now else "not_ready",
+                "web_built": web_built,
+                "database": database_ok,
+            },
+        )
 
     @router.get("/catalog", response_model=CatalogOut)
     def catalog(request: Request) -> CatalogOut:
         return game_service.catalog_out(load_catalog(_settings(request).project_root))
 
-    @router.post("/games", response_model=GameStateOut)
-    def create_game(payload: CreateGameRequest, request: Request) -> GameStateOut:
-        config = _game_config(payload.config)
+    @router.post(
+        "/games",
+        response_model=GameStateOut,
+        dependencies=[Depends(_rate_limit("games", 30, 60))],
+    )
+    def create_game(
+        payload: CreateGameRequest,
+        request: Request,
+        client_id: Annotated[str, Depends(_client_id)],
+    ) -> GameStateOut:
+        settings_ = _settings(request)
+        store_ = _store(request)
+        if store_.count_for_client_since(client_id) >= settings_.max_sessions_per_client:
+            raise HTTPException(
+                status_code=429,
+                detail={
+                    "code": "session_limit",
+                    "message": "This client has created too many game sessions.",
+                },
+            )
+        config = _game_config(payload.config, settings_.project_root)
         answer = secrets.choice(config.answer_words)
-        record = _store(request).create(
+        record = store_.create(
             kind="infinite",
             config_name=config.name,
             answer=answer,
+            client_id=client_id,
         )
-        return game_service.state_out(game_service.live_from_record(record))
+        return _with_token(
+            request, game_service.state_out(game_service.live_from_record(record)), record.id
+        )
 
-    @router.get("/sessions/{session_id}", response_model=GameStateOut)
-    def get_session(session_id: str, request: Request) -> GameStateOut:
-        return game_service.state_out(_live_or_404(_store(request), session_id))
+    @router.get(
+        "/sessions/{session_id}",
+        response_model=GameStateOut,
+        dependencies=[Depends(_rate_limit("session_read", 240, 60))],
+    )
+    def get_session(
+        session_id: str,
+        request: Request,
+        token: Annotated[str | None, Depends(_session_token_header)] = None,
+    ) -> GameStateOut:
+        live = _authorized_live(request, session_id, token)
+        return _with_token(request, game_service.state_out(live), session_id)
 
     @router.post(
         "/sessions/{session_id}/guesses",
         response_model=GameStateOut,
         dependencies=[Depends(_rate_limit("guess", 120, 60))],
     )
-    def submit_guess(session_id: str, payload: GuessRequest, request: Request) -> GameStateOut:
-        live = _live_or_404(_store(request), session_id)
+    def submit_guess(
+        session_id: str,
+        payload: GuessRequest,
+        request: Request,
+        token: Annotated[str | None, Depends(_session_token_header)] = None,
+    ) -> GameStateOut:
+        live = _authorized_live(request, session_id, token)
         try:
-            return game_service.submit_guess(_store(request), live, payload.guess)
+            state = game_service.submit_guess(_store(request), live, payload.guess)
+        except game_service.StaleStateError as exc:
+            current = _live_or_404(_store(request), session_id)
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "stale_state",
+                    "message": "Another request changed this game. Reload the current state.",
+                    "state": _with_token(
+                        request, game_service.state_out(current), session_id
+                    ).model_dump(),
+                },
+            ) from exc
         except WordleAIError as exc:
             raise _guess_error(exc) from exc
+        return _with_token(request, state, session_id)
 
     @router.post(
         "/sessions/{session_id}/hint",
         response_model=HintResponse,
         dependencies=[Depends(_rate_limit("hint", 30, 60))],
     )
-    def hint(session_id: str, request: Request) -> HintResponse:
-        live = _live_or_404(_store(request), session_id)
+    async def hint(
+        session_id: str,
+        request: Request,
+        token: Annotated[str | None, Depends(_session_token_header)] = None,
+    ) -> HintResponse:
+        live = _authorized_live(request, session_id, token)
         if live.state.status.value != "in_progress":
             raise HTTPException(
                 status_code=409,
                 detail={"code": "game_over", "message": "This game is already finished."},
             )
-        hint_out, state = game_service.make_hint(_store(request), live)
-        return HintResponse(hint=hint_out, state=state)
+        try:
+            hint_out, state = await _run_ai(
+                request,
+                lambda: game_service.make_hint(_store(request), live),
+                timeout=_settings(request).ai_timeout_seconds,
+            )
+        except GameOverError as exc:
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "game_over", "message": "This game is already finished."},
+            ) from exc
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "unknown_session", "message": "Game session not found or expired."},
+            ) from exc
+        return HintResponse(hint=hint_out, state=_with_token(request, state, session_id))
 
     @router.post(
         "/daily",
@@ -328,7 +553,11 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             daily_date=day.isoformat(),
         )
         if existing is not None:
-            return game_service.state_out(game_service.live_from_record(existing))
+            return _with_token(
+                request,
+                game_service.state_out(game_service.live_from_record(existing)),
+                existing.id,
+            )
         answer = daily_answer(config, settings_.daily_secret or b"", day)
         try:
             record = store_.create(
@@ -348,7 +577,9 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             if existing is None:
                 raise
             record = existing
-        return game_service.state_out(game_service.live_from_record(record))
+        return _with_token(
+            request, game_service.state_out(game_service.live_from_record(record)), record.id
+        )
 
     @router.get(
         "/daily/history",
@@ -367,12 +598,14 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             language=config.language.language_id,
             limit=limit,
         )
+        secret = _settings(request).session_secret or b""
         entries: list[DailyHistoryEntryOut] = []
         for record in records:
             state = game_service.state_out(game_service.live_from_record(record))
             entries.append(
                 DailyHistoryEntryOut(
                     session_id=state.session_id,
+                    session_token=issue_session_token(secret, record.id),
                     daily_date=record.daily_date or "",
                     status=state.status,
                     attempts_used=state.attempts_used,
@@ -383,12 +616,16 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             )
         return DailyHistoryOut(language=config.language.language_id, entries=entries)
 
-    @router.get("/ai/solvers", response_model=list[SolverInfoOut])
+    @router.get(
+        "/ai/solvers",
+        response_model=list[SolverInfoOut],
+        dependencies=[Depends(_rate_limit("solvers", 60, 60))],
+    )
     def ai_solvers(
         request: Request,
         config: str = Query(default="en_5_normal", min_length=1, max_length=64),
     ) -> list[SolverInfoOut]:
-        game_config = _game_config(config)
+        game_config = _game_config(config, _settings(request).project_root)
         return game_service.solver_infos(game_config, _settings(request).project_root)
 
     @router.post(
@@ -398,51 +635,55 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
     )
     async def ai_solve(payload: AISolveRequest, request: Request) -> AISolveOut:
         settings_ = _settings(request)
-        config = _game_config(payload.config)
+        config = _game_config(payload.config, settings_.project_root)
         _solver_or_400(config, payload.solver, settings_.project_root)
         seed = payload.seed if payload.seed is not None else secrets.randbelow(2**31)
-        semaphore: threading.BoundedSemaphore = request.app.state.ai_semaphore
 
         def run():
-            if not semaphore.acquire(timeout=settings_.ai_timeout_seconds):
-                raise TimeoutError("The AI solver queue is busy. Please retry shortly.")
-            try:
-                return game_service.solve_with_ai(
-                    config,
-                    get_matrix(config),
-                    payload.solver,
-                    seed=seed,
-                    root=settings_.project_root,
-                )
-            finally:
-                semaphore.release()
+            return game_service.solve_with_ai(
+                config,
+                get_matrix(config),
+                payload.solver,
+                seed=seed,
+                root=settings_.project_root,
+            )
 
         try:
-            return await asyncio.wait_for(
-                asyncio.to_thread(run), timeout=settings_.ai_timeout_seconds
+            return await _run_ai(
+                request,
+                run,
+                timeout=settings_.ai_timeout_seconds,
             )
-        except TimeoutError as exc:
-            raise HTTPException(
-                status_code=504,
-                detail={
-                    "code": "solver_timeout",
-                    "message": str(exc) or "The AI solver timed out.",
-                },
-            ) from exc
+        except HTTPException:
+            raise
         except (WordleAIError, ValueError, FileNotFoundError, RuntimeError) as exc:
             raise HTTPException(
                 status_code=422,
                 detail={"code": "solver_failed", "message": f"{type(exc).__name__}: {exc}"},
             ) from exc
+        except Exception as exc:  # a corrupt optional model must not produce a 500
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "solver_unavailable",
+                    "message": f"{type(exc).__name__}: {exc}",
+                },
+            ) from exc
 
-    @router.get("/lab/overview", response_model=OverviewOut)
+    @router.get(
+        "/lab/overview",
+        response_model=OverviewOut,
+        dependencies=[Depends(_rate_limit("lab_overview", 60, 60))],
+    )
     def lab_overview(
         request: Request,
         config: str = Query(default="en_5_normal", min_length=1, max_length=64),
     ) -> OverviewOut:
         settings_ = _settings(request)
         catalog = load_catalog(settings_.project_root)
-        return game_service.overview(catalog, _game_config(config), settings_.project_root)
+        return game_service.overview(
+            catalog, _game_config(config, settings_.project_root), settings_.project_root
+        )
 
     @router.post(
         "/lab/benchmark",
@@ -462,7 +703,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                     ),
                 },
             )
-        config = _game_config(payload.config)
+        config = _game_config(payload.config, settings_.project_root)
         for solver in payload.solvers:
             _solver_or_400(config, solver, settings_.project_root)
 
@@ -476,30 +717,31 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                 root=settings_.project_root,
             )
 
-        try:
-            return await asyncio.wait_for(
-                asyncio.to_thread(run), timeout=settings_.ai_timeout_seconds * 3
-            )
-        except TimeoutError as exc:
-            raise HTTPException(
-                status_code=504,
-                detail={"code": "benchmark_timeout", "message": "The benchmark timed out."},
-            ) from exc
+        return await _run_ai(
+            request,
+            run,
+            timeout=settings_.ai_timeout_seconds * 3,
+        )
 
     @router.post(
         "/lab/analyze",
         response_model=AnalyzeOut,
         dependencies=[Depends(_rate_limit("analyze", 30, 60))],
     )
-    def lab_analyze(payload: AnalyzeRequest, request: Request) -> AnalyzeOut:
-        config = _game_config(payload.config)
+    async def lab_analyze(payload: AnalyzeRequest, request: Request) -> AnalyzeOut:
+        settings_ = _settings(request)
+        config = _game_config(payload.config, settings_.project_root)
         feedback = [(item.word, item.signals) for item in payload.guesses]
         try:
-            return game_service.analyze(
-                config,
-                get_matrix(config),
-                feedback,
-                include_hint=payload.include_hint,
+            return await _run_ai(
+                request,
+                lambda: game_service.analyze(
+                    config,
+                    get_matrix(config),
+                    feedback,
+                    include_hint=payload.include_hint,
+                ),
+                timeout=settings_.ai_timeout_seconds,
             )
         except (IllegalGuessError, WordValidationError, WordleAIError) as exc:
             raise _guess_error(exc) from exc

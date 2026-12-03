@@ -12,6 +12,8 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    WORDLE_PROJECT_ROOT=/app \
+    WORDLE_WEB_DIST=/app/web/dist \
     WORDLE_SESSION_DB=/data/sessions.sqlite3
 WORKDIR /app
 
@@ -28,7 +30,9 @@ COPY data/en ./data/en
 COPY data/ru ./data/ru
 COPY data/README.md ./data/README.md
 
-RUN pip install --upgrade pip && pip install ".[product]"
+# Editable install keeps ``wordle``/``api`` importable from /app even if a
+# different ASGI server or working directory is used later.
+RUN pip install --upgrade pip && pip install -e ".[product]"
 
 COPY --from=web /app/web/dist ./web/dist
 
@@ -40,6 +44,6 @@ VOLUME ["/data"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=4)"
 
 CMD ["uvicorn", "api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { GameRecord } from "../types";
 import {
+  computeDailyStreak,
   computeStats,
+  dailyStatsByLanguage,
   emojiGrid,
   filterGames,
   shareText,
@@ -66,6 +68,53 @@ describe("computeStats", () => {
     expect(stats.winRate).toBe(0);
     expect(stats.avgAttempts).toBe(0);
     expect(stats.distribution.every((count) => count === 0)).toBe(true);
+  });
+});
+
+describe("daily streaks", () => {
+  const today = new Date("2026-01-10T12:00:00Z");
+
+  it("counts consecutive calendar days, not consecutive records", () => {
+    const games = [
+      game({ id: "d1", kind: "daily", dailyDate: "2026-01-05", finishedAt: "2026-01-05T08:00:00Z" }),
+      game({ id: "d2", kind: "daily", dailyDate: "2026-01-06", finishedAt: "2026-01-06T08:00:00Z" }),
+      game({
+        id: "d3",
+        kind: "daily",
+        dailyDate: "2026-01-07",
+        won: false,
+        finishedAt: "2026-01-07T08:00:00Z",
+      }),
+      game({ id: "d4", kind: "daily", dailyDate: "2026-01-08", finishedAt: "2026-01-08T08:00:00Z" }),
+      game({ id: "d5", kind: "daily", dailyDate: "2026-01-09", finishedAt: "2026-01-09T08:00:00Z" }),
+      game({ id: "inf", finishedAt: "2026-01-10T08:00:00Z" }),
+    ];
+
+    expect(computeDailyStreak(games, { today })).toEqual({ current: 2, max: 2 });
+  });
+
+  it("expires the current streak when the latest daily is older than yesterday", () => {
+    const games = [
+      game({ id: "d1", kind: "daily", dailyDate: "2026-01-05", finishedAt: "2026-01-05T08:00:00Z" }),
+      game({ id: "d2", kind: "daily", dailyDate: "2026-01-06", finishedAt: "2026-01-06T08:00:00Z" }),
+    ];
+
+    expect(computeDailyStreak(games, { today })).toEqual({ current: 0, max: 2 });
+  });
+
+  it("splits daily results by language", () => {
+    const games = [
+      game({ id: "en1", kind: "daily", language: "en", dailyDate: "2026-01-05" }),
+      game({ id: "en2", kind: "daily", language: "en", dailyDate: "2026-01-06" }),
+      game({ id: "ru1", kind: "daily", language: "ru", dailyDate: "2026-01-05" }),
+      game({ id: "ru2", kind: "daily", language: "ru", dailyDate: "2026-01-07" }),
+    ];
+
+    const byLanguage = dailyStatsByLanguage(games, new Date("2026-01-06T12:00:00Z"));
+    expect(byLanguage).toEqual([
+      { language: "en", total: 2, wins: 2, currentStreak: 2, maxStreak: 2 },
+      { language: "ru", total: 2, wins: 2, currentStreak: 0, maxStreak: 1 },
+    ]);
   });
 });
 

@@ -5,7 +5,7 @@
  * network-only: offline play is intentionally not simulated.  When the network
  * is unavailable the UI explains that a connection is required.
  */
-const CACHE_VERSION = "wordleai-shell-v1";
+const CACHE_VERSION = "wordleai-shell-v2";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -31,8 +31,13 @@ self.addEventListener("install", (event) => {
           ),
         ),
       )
-      .then(() => self.skipWaiting()),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    event.waitUntil(self.skipWaiting());
+  }
 });
 
 self.addEventListener("activate", (event) => {

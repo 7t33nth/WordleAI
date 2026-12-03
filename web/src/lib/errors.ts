@@ -18,6 +18,9 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   solver_timeout: "error.solver_timeout",
   unsupported_daily_language: "error.unsupported_daily_language",
   unknown_session: "error.unknown_session",
+  stale_state: "error.stale_state",
+  session_limit: "error.session_limit",
+  ai_busy: "error.ai_busy",
 };
 
 export function errorKey(error: unknown): TranslationKey {

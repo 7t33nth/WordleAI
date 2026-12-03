@@ -14,16 +14,16 @@ from pathlib import Path
 
 from solvers.entropy import CandidateTieBreakEntropySolver
 from ui.services import (
-    BC_CHECKPOINTS,
     SOLVER_LABELS,
     AssistantSession,
     available_solvers,
+    checkpoint_status,
     get_config,
     get_matrix,
     run_ai_game,
 )
 from wordle.config import GameConfig, default_project_root
-from wordle.errors import WordleAIError
+from wordle.errors import GameOverError, WordleAIError
 from wordle.game import GameStateView, GameStatus, WordleGame
 from wordle.patterns import PatternMatrix
 
@@ -44,6 +44,14 @@ from .schemas import (
     SolverInfoOut,
 )
 from .store import SessionStore, StoredSession
+
+
+class StaleStateError(Exception):
+    """Raised when a concurrent request already changed the stored session."""
+
+    def __init__(self, current: StoredSession) -> None:
+        super().__init__("The game state changed while this request was in flight.")
+        self.current = current
 
 
 @dataclass
@@ -138,48 +146,50 @@ def state_out(live: LiveGame) -> GameStateOut:
         assisted=live.record.assisted,
         daily_date=live.record.daily_date,
         created_at=live.record.created_at,
+        updated_at=live.record.updated_at,
     )
 
 
 def submit_guess(store: SessionStore, live: LiveGame, guess: str) -> GameStateOut:
     live.game.step(guess)
-    updated = store.save_progress(
+    updated = store.save_guesses(
         live.record.id,
         guesses=live.game.guesses,
-        assisted=live.record.assisted,
+        expected_version=live.record.version,
     )
-    if updated is not None:
-        live.record = updated
+    if updated is None:
+        current = store.get(live.record.id)
+        if current is None:
+            raise KeyError(live.record.id)
+        raise StaleStateError(current)
+    live.record = updated
     return state_out(live)
 
 
 def make_hint(store: SessionStore, live: LiveGame) -> tuple[HintOut, GameStateOut]:
-    solver = CandidateTieBreakEntropySolver(live.matrix)
-    word = solver.select_guess(live.state)
+    # Marking the game as assisted must not write guesses or bump the version:
+    # a concurrent guess is allowed to win without being overwritten by a hint.
+    updated = store.mark_assisted(live.record.id)
+    if updated is None:
+        raise KeyError(live.record.id)
+    current = live_from_record(updated)
+    if current.state.status is not GameStatus.IN_PROGRESS:
+        raise GameOverError("This game is already finished.")
+
+    solver = CandidateTieBreakEntropySolver(current.matrix)
+    word = solver.select_guess(current.state)
     entropy = getattr(solver, "last_entropy", None)
-    updated = store.save_progress(
-        live.record.id,
-        guesses=live.game.guesses,
-        assisted=True,
-    )
-    if updated is not None:
-        live.record = updated
     hint = HintOut(
         word=word,
         entropy=float(entropy) if entropy is not None else None,
-        candidates=live.state.n_candidates,
-        legal_guesses=int(live.state.legal_guess_indices.size),
+        candidates=current.state.n_candidates,
+        legal_guesses=int(current.state.legal_guess_indices.size),
     )
-    return hint, state_out(live)
+    return hint, state_out(current)
 
 
 def _bc_reason(config: GameConfig, root: Path) -> str | None:
-    checkpoint = BC_CHECKPOINTS.get(config.name)
-    if checkpoint is None:
-        return "No behavioral-cloning checkpoint is registered for this configuration."
-    if not (root / checkpoint).exists():
-        return "The behavioral-cloning checkpoint is not deployed on this server."
-    return None
+    return checkpoint_status(config, root).reason
 
 
 def solver_infos(config: GameConfig, root: str | Path | None = None) -> list[SolverInfoOut]:
@@ -347,9 +357,11 @@ def overview(catalog, config: GameConfig, root: str | Path | None = None) -> Ove
         daily_languages=catalog_out(catalog).daily_languages,
         config_count=len(catalog.configs),
         notes=[
-            "Daily answers are derived on the server from a private HMAC secret and "
-            "the UTC date; clients never receive the answer before the game ends.",
-            "BC options appear only when a compatible checkpoint is deployed.",
+            "Daily answers are derived on the server from a private HMAC secret, "
+            "the dictionary fingerprint and the UTC date; clients never receive "
+            "the answer before the game ends.",
+            "BC options appear only when a checkpoint is deployed and passes a real "
+            "load and compatibility check.",
             "PPO remains an experimental negative result and is not presented as working.",
             "Dictionary provenance and licensing are documented in data/README.md and "
             "must be reviewed before a public launch.",

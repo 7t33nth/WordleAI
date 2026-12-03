@@ -8,8 +8,11 @@ Streamlit, so the service layer can be tested without the optional UI stack.
 
 from __future__ import annotations
 
+import importlib.util
 import random
+import threading
 import time
+from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -48,7 +51,7 @@ SOLVER_LABELS: tuple[tuple[str, str], ...] = (
 
 MODE_LABELS = {
     "normal": "Normal Mode",
-    "hard": "Hard Mode (hard_v1)",
+    "hard": "Hard Mode (hard_v1, custom rules)",
     "strict_candidate": "Strict candidate (experimental)",
 }
 
@@ -88,8 +91,23 @@ class ConfigCatalog:
         )
 
 
-_CATALOG: ConfigCatalog | None = None
-_MATRICES: dict[str, PatternMatrix] = {}
+_CATALOGS: dict[Path, ConfigCatalog] = {}
+_CATALOGS_LOCK = threading.RLock()
+
+_MATRICES: OrderedDict[str, PatternMatrix] = OrderedDict()
+_MATRIX_LOCKS: dict[str, threading.Lock] = {}
+_MATRIX_GUARD = threading.RLock()
+_MATRIX_CACHE_SIZE = 4
+_MATRIX_CACHE_MAX_BYTES = 256 * 1024 * 1024
+
+
+def configure_matrix_cache(*, max_entries: int = 4, max_bytes: int = 256 * 1024 * 1024) -> None:
+    """Bound the process-local matrix cache (LRU + byte budget)."""
+    global _MATRIX_CACHE_SIZE, _MATRIX_CACHE_MAX_BYTES
+    with _MATRIX_GUARD:
+        _MATRIX_CACHE_SIZE = max(1, int(max_entries))
+        _MATRIX_CACHE_MAX_BYTES = max(32 * 1024 * 1024, int(max_bytes))
+        _evict_matrices_locked()
 
 
 def load_catalog(
@@ -97,40 +115,75 @@ def load_catalog(
     *,
     force: bool = False,
 ) -> ConfigCatalog:
-    """Load and validate every game config once per process."""
-    global _CATALOG
-    if _CATALOG is not None and not force:
-        return _CATALOG
-
+    """Load and validate every game config once per project root."""
     project_root = Path(root).resolve() if root is not None else default_project_root()
-    configs: list[GameConfig] = []
-    errors: list[str] = []
-    for path in sorted((project_root / "configs" / "games").glob("*.yaml")):
-        try:
-            configs.append(load_game_config(path, project_root=project_root))
-        except WordleAIError as exc:
-            errors.append(f"{path.name}: {exc}")
-    _CATALOG = ConfigCatalog(tuple(configs), tuple(errors))
-    return _CATALOG
+    with _CATALOGS_LOCK:
+        if not force and project_root in _CATALOGS:
+            return _CATALOGS[project_root]
+
+        configs: list[GameConfig] = []
+        errors: list[str] = []
+        for path in sorted((project_root / "configs" / "games").glob("*.yaml")):
+            try:
+                configs.append(load_game_config(path, project_root=project_root))
+            except WordleAIError as exc:
+                errors.append(f"{path.name}: {exc}")
+        catalog = ConfigCatalog(tuple(configs), tuple(errors))
+        _CATALOGS[project_root] = catalog
+        return catalog
 
 
-def get_config(name: str) -> GameConfig:
-    return load_catalog().by_name(name)
+def get_config(name: str, root: str | Path | None = None) -> GameConfig:
+    return load_catalog(root).by_name(name)
+
+
+def _evict_matrices_locked() -> None:
+    while len(_MATRICES) > 1 and (
+        len(_MATRICES) > _MATRIX_CACHE_SIZE
+        or sum(matrix.memory_bytes for matrix in _MATRICES.values()) > _MATRIX_CACHE_MAX_BYTES
+    ):
+        _MATRICES.popitem(last=False)
 
 
 def get_matrix(config: GameConfig) -> PatternMatrix:
-    """Return the cached pattern matrix, building it on first use."""
+    """Return the cached pattern matrix, building it on first use.
+
+    The cache is a byte-bounded LRU and each key has a single-flight lock, so
+    concurrent requests for the same matrix do not build it twice.
+    """
     key = f"{config.name}:{config.dictionary_fingerprint}"
-    if key not in _MATRICES:
-        _MATRICES[key] = load_or_build_matrix(config, cache_dir=default_cache_dir())
-    return _MATRICES[key]
+    with _MATRIX_GUARD:
+        cached = _MATRICES.get(key)
+        if cached is not None:
+            _MATRICES.move_to_end(key)
+            return cached
+        lock = _MATRIX_LOCKS.setdefault(key, threading.Lock())
+
+    with lock:
+        with _MATRIX_GUARD:
+            cached = _MATRICES.get(key)
+            if cached is not None:
+                _MATRICES.move_to_end(key)
+                return cached
+
+        matrix = load_or_build_matrix(config, cache_dir=default_cache_dir())
+        with _MATRIX_GUARD:
+            _MATRICES[key] = matrix
+            _MATRICES.move_to_end(key)
+            _MATRIX_LOCKS.pop(key, None)
+            _evict_matrices_locked()
+        return matrix
 
 
 def clear_runtime_cache() -> None:
-    """Drop process-local config/matrix caches (used by tests)."""
-    global _CATALOG
-    _CATALOG = None
-    _MATRICES.clear()
+    """Drop process-local config/matrix/checkpoint caches (used by tests)."""
+    with _CATALOGS_LOCK:
+        _CATALOGS.clear()
+    with _MATRIX_GUARD:
+        _MATRICES.clear()
+        _MATRIX_LOCKS.clear()
+    with _BC_STATUS_LOCK:
+        _BC_STATUS.clear()
 
 
 @dataclass(frozen=True)
@@ -339,13 +392,75 @@ class AssistantSession:
         return _make_hint(CandidateTieBreakEntropySolver(self.matrix), self.state)
 
 
+@dataclass(frozen=True)
+class CheckpointStatus:
+    available: bool
+    reason: str | None = None
+
+
+_BC_STATUS: dict[tuple[str, int, int], CheckpointStatus] = {}
+_BC_STATUS_LOCK = threading.RLock()
+
+
+def _validate_checkpoint(config: GameConfig, path: Path) -> CheckpointStatus:
+    if importlib.util.find_spec("torch") is None:
+        return CheckpointStatus(
+            False,
+            "PyTorch is not installed on this server, so behavioral cloning is unavailable.",
+        )
+    try:
+        from solvers.policy import CandidateScorerSolver
+
+        CandidateScorerSolver.from_checkpoint(config, path, device="cpu")
+    except Exception as exc:  # any load failure must be reported, not raised
+        return CheckpointStatus(
+            False,
+            f"The behavioral-cloning checkpoint is corrupt or incompatible: "
+            f"{type(exc).__name__}: {exc}",
+        )
+    return CheckpointStatus(True, None)
+
+
+def checkpoint_status(config: GameConfig, root: str | Path | None = None) -> CheckpointStatus:
+    """Validate that a BC checkpoint exists *and* can actually be loaded."""
+    checkpoint = BC_CHECKPOINTS.get(config.name)
+    if checkpoint is None:
+        return CheckpointStatus(
+            False,
+            "No behavioral-cloning checkpoint is registered for this configuration.",
+        )
+    project_root = Path(root) if root is not None else default_project_root()
+    path = project_root / checkpoint
+    try:
+        stat = path.stat()
+    except OSError:
+        return CheckpointStatus(
+            False,
+            "The behavioral-cloning checkpoint is not deployed on this server.",
+        )
+    if not path.is_file() or stat.st_size == 0:
+        return CheckpointStatus(
+            False,
+            "The behavioral-cloning checkpoint is missing or empty.",
+        )
+
+    cache_key = (str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+    with _BC_STATUS_LOCK:
+        cached = _BC_STATUS.get(cache_key)
+        if cached is not None:
+            return cached
+
+    status = _validate_checkpoint(config, path)
+    with _BC_STATUS_LOCK:
+        _BC_STATUS[cache_key] = status
+    return status
+
+
 def available_solvers(
     config: GameConfig, root: str | Path | None = None
 ) -> tuple[tuple[str, str], ...]:
     """Return solver choices that are actually usable for this config."""
-    project_root = Path(root) if root is not None else default_project_root()
-    checkpoint = BC_CHECKPOINTS.get(config.name)
-    has_bc = checkpoint is not None and (project_root / checkpoint).exists()
+    has_bc = checkpoint_status(config, root).available
     return tuple((key, label) for key, label in SOLVER_LABELS if key != "bc" or has_bc)
 
 

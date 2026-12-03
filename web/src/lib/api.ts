@@ -30,6 +30,7 @@ interface RequestOptions {
   method?: "GET" | "POST";
   body?: unknown;
   clientId?: boolean;
+  sessionToken?: string;
   signal?: AbortSignal;
 }
 
@@ -37,6 +38,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.clientId) headers["X-Client-Id"] = getClientId();
+  if (options.sessionToken) headers["X-Session-Token"] = options.sessionToken;
 
   let response: Response;
   try {
@@ -87,20 +89,22 @@ export const api = {
   catalog: () => request<Catalog>("/api/catalog"),
 
   createGame: (config: string) =>
-    request<GameState>("/api/games", { method: "POST", body: { config } }),
+    request<GameState>("/api/games", { method: "POST", body: { config }, clientId: true }),
 
-  getSession: (sessionId: string) =>
-    request<GameState>(`/api/sessions/${encodeURIComponent(sessionId)}`),
+  getSession: (sessionId: string, sessionToken: string) =>
+    request<GameState>(`/api/sessions/${encodeURIComponent(sessionId)}`, { sessionToken }),
 
-  submitGuess: (sessionId: string, guess: string) =>
+  submitGuess: (sessionId: string, guess: string, sessionToken: string) =>
     request<GameState>(`/api/sessions/${encodeURIComponent(sessionId)}/guesses`, {
       method: "POST",
       body: { guess },
+      sessionToken,
     }),
 
-  hint: (sessionId: string) =>
+  hint: (sessionId: string, sessionToken: string) =>
     request<HintResponse>(`/api/sessions/${encodeURIComponent(sessionId)}/hint`, {
       method: "POST",
+      sessionToken,
     }),
 
   startDaily: (language: string) =>

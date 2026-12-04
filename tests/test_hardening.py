@@ -2,8 +2,7 @@
 
 These tests reproduce the concrete failure modes found by the audit: lost
 updates, hint/guess races, IDOR, rate-limit rotation, unbounded session
-creation, corrupt checkpoints, concurrent matrix builds and unstable daily
-words.
+creation, corrupt checkpoints and concurrent matrix builds.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ import json
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 from pathlib import Path
 
 import httpx
@@ -21,7 +19,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import game_service
-from api.daily import daily_answer
 from api.main import RateLimiter, create_app
 from api.schemas import AISolveOut
 from api.settings import Settings
@@ -39,7 +36,7 @@ def _settings(tmp_path: Path, **overrides) -> Settings:
         "project_root": default_project_root(),
         "session_db": tmp_path / "sessions.sqlite3",
         "web_dist": tmp_path / "dist",
-        "daily_secret": SECRET,
+        "session_secret": SECRET,
         "rate_limit_enabled": False,
     }
     values.update(overrides)
@@ -51,7 +48,7 @@ def _client(app, settings: Settings, session_id: str) -> dict[str, str]:
 
 
 def _create_session(store: SessionStore, answer: str = "crane") -> str:
-    return store.create(kind="infinite", config_name="en_5_normal", answer=answer).id
+    return store.create(config_name="en_5_normal", answer=answer).id
 
 
 def test_two_concurrent_guesses_do_not_lose_a_move(tmp_path: Path) -> None:
@@ -172,7 +169,6 @@ def test_session_creation_limit_uses_a_rolling_window(tmp_path: Path) -> None:
     store = SessionStore(tmp_path / "sessions.sqlite3")
     for _ in range(2):
         store.create(
-            kind="infinite",
             config_name="en_5_normal",
             answer="crane",
             client_id="same-client-1234",
@@ -191,40 +187,27 @@ def test_rate_limiter_memory_is_bounded() -> None:
     assert len(limiter._events) <= 128
 
 
-def test_production_requires_a_long_stable_daily_secret(tmp_path: Path) -> None:
-    with pytest.raises(RuntimeError, match="WORDLE_DAILY_SECRET"):
+def test_production_requires_a_long_stable_session_secret(tmp_path: Path) -> None:
+    with pytest.raises(RuntimeError, match="WORDLE_SESSION_SECRET"):
         Settings(
             project_root=tmp_path,
             environment="production",
-            daily_secret=None,
+            session_secret=None,
         )
     with pytest.raises(ValueError, match="at least 32 bytes"):
         Settings(
             project_root=tmp_path,
             environment="production",
-            daily_secret=b"short",
+            session_secret=b"short",
         )
 
 
 def test_development_file_secret_is_created_atomically(tmp_path: Path) -> None:
     first = Settings(project_root=tmp_path)
     second = Settings(project_root=tmp_path)
-    assert first.daily_secret == second.daily_secret
-    assert (tmp_path / "data" / "cache" / "daily_secret").exists()
-
-
-def test_daily_word_depends_on_dictionary_fingerprint(tmp_path: Path) -> None:
-    _, first = build_small_config(tmp_path / "one", answers=("crane", "slate", "trace"))
-    _, second = build_small_config(tmp_path / "two", answers=("eagle", "label", "llama"))
-    day = date(2026, 12, 3)
-    assert daily_answer(first, SECRET, day) != daily_answer(second, SECRET, day)
-    assert daily_answer(first, SECRET, day) == daily_answer(first, SECRET, day)
-
-
-def test_daily_word_changes_with_the_secret(tmp_path: Path) -> None:
-    _, config = build_small_config(tmp_path)
-    day = date(2026, 12, 3)
-    assert daily_answer(config, SECRET, day) != daily_answer(config, SECRET + b"x", day)
+    assert first.session_secret == second.session_secret
+    assert len(first.session_secret or b"") >= 32
+    assert (tmp_path / "data" / "cache" / "session_secret").exists()
 
 
 def test_corrupt_bc_checkpoint_is_not_advertised(tmp_path: Path, monkeypatch) -> None:
@@ -358,29 +341,12 @@ def test_readiness_reports_frontend_state(tmp_path: Path) -> None:
         assert client.get("/api/health").json() == {"status": "ok"}
 
 
-def test_daily_history_entries_are_openable_with_their_token(tmp_path: Path) -> None:
-    settings = _settings(tmp_path)
-    app = create_app(settings)
-    headers = {"X-Client-Id": "daily-client-1234"}
-    with TestClient(app) as client:
-        started = client.post("/api/daily", json={"language": "en"}, headers=headers).json()
-        history = client.get("/api/daily/history?language=en", headers=headers).json()
-        entry = history["entries"][0]
-        assert entry["session_id"] == started["session_id"]
-        assert entry["session_token"]
-        opened = client.get(
-            f"/api/sessions/{entry['session_id']}",
-            headers={"X-Session-Token": entry["session_token"]},
-        )
-        assert opened.status_code == 200
-
-
 def test_settings_resolve_relative_paths_against_project_root(tmp_path: Path) -> None:
     settings = Settings(
         project_root=tmp_path,
         session_db=Path("custom") / "sessions.sqlite3",
         web_dist=Path("custom") / "dist",
-        daily_secret=SECRET,
+        session_secret=SECRET,
     )
     assert settings.session_db == tmp_path / "custom" / "sessions.sqlite3"
     assert settings.web_dist == tmp_path / "custom" / "dist"
@@ -411,6 +377,9 @@ def test_sqlite_schema_migrates_old_database(tmp_path: Path) -> None:
     connection.execute(
         "INSERT INTO sessions VALUES ('old', 'infinite', 'en_5_normal', 'crane', '[]', 0, NULL, NULL, NULL, '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')"
     )
+    connection.execute(
+        "INSERT INTO sessions VALUES ('old-daily', 'daily', 'en_5_normal', 'slate', '[]', 0, NULL, '2026-01-01', 'en', '2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00')"
+    )
     connection.commit()
     connection.close()
 
@@ -419,4 +388,7 @@ def test_sqlite_schema_migrates_old_database(tmp_path: Path) -> None:
     assert record is not None
     assert record.version == 0
     assert json.loads(json.dumps(record.guesses)) == []
+    # Legacy Daily rows are disposable server state and are removed on migration.
+    assert store.get("old-daily") is None
+    assert store.count() == 1
     store.close()

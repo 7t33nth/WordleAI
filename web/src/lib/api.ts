@@ -4,7 +4,6 @@ import type {
   Benchmark,
   Catalog,
   Config,
-  DailyHistory,
   GameState,
   Health,
   HintResponse,
@@ -106,19 +105,6 @@ export const api = {
       method: "POST",
       sessionToken,
     }),
-
-  startDaily: (language: string) =>
-    request<GameState>("/api/daily", {
-      method: "POST",
-      body: { language },
-      clientId: true,
-    }),
-
-  dailyHistory: (language: string, limit = 30) =>
-    request<DailyHistory>(
-      `/api/daily/history?language=${encodeURIComponent(language)}&limit=${limit}`,
-      { clientId: true },
-    ),
 
   solvers: (config: string) =>
     request<SolverInfo[]>(`/api/ai/solvers?config=${encodeURIComponent(config)}`),

@@ -16,7 +16,6 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   solver_unavailable: "error.solver_unavailable",
   solver_failed: "error.solver_failed",
   solver_timeout: "error.solver_timeout",
-  unsupported_daily_language: "error.unsupported_daily_language",
   unknown_session: "error.unknown_session",
   stale_state: "error.stale_state",
   session_limit: "error.session_limit",

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ACTIVE_KEY = "wordleai.active.v1";
 const CLIENT_KEY = "wordleai.client.v1";
+const SETTINGS_KEY = "wordleai.settings.v1";
 
 beforeEach(() => {
   localStorage.clear();
@@ -52,10 +53,8 @@ describe("loadActive", () => {
       ACTIVE_KEY,
       JSON.stringify({
         sessionId: "session-1",
-        kind: "infinite",
         config: "en_5_normal",
         language: "en",
-        dailyDate: null,
       }),
     );
 
@@ -63,15 +62,15 @@ describe("loadActive", () => {
     expect(loadActive()).toBeNull();
   });
 
-  it("restores a session token for authenticated requests", async () => {
+  it("restores a session and ignores removed Daily fields", async () => {
     localStorage.setItem(
       ACTIVE_KEY,
       JSON.stringify({
         sessionId: "session-1",
         sessionToken: "signed-token",
-        kind: "daily",
         config: "en_5_normal",
         language: "en",
+        kind: "daily",
         dailyDate: "2026-01-01",
       }),
     );
@@ -80,10 +79,20 @@ describe("loadActive", () => {
     expect(loadActive()).toEqual({
       sessionId: "session-1",
       sessionToken: "signed-token",
-      kind: "daily",
       config: "en_5_normal",
       language: "en",
-      dailyDate: "2026-01-01",
     });
+  });
+});
+
+describe("loadSettings", () => {
+  it("drops the removed Daily language field without breaking settings", async () => {
+    localStorage.setItem(
+      SETTINGS_KEY,
+      JSON.stringify({ theme: "dark", locale: "ru", dailyLanguage: "en" }),
+    );
+
+    const { loadSettings } = await import("./storage");
+    expect(loadSettings()).toEqual({ theme: "dark", locale: "ru" });
   });
 });

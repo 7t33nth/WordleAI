@@ -33,7 +33,7 @@ export default defineConfig({
     env: {
       WORDLE_RATE_LIMIT: "false",
       WORDLE_SESSION_TTL_DAYS: "1",
-      // A fresh database per run keeps daily/session state deterministic.
+      // A fresh database per run keeps session state deterministic.
       WORDLE_SESSION_DB: `data/cache/e2e-${Date.now()}.sqlite3`,
     },
   },

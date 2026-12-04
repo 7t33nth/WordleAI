@@ -8,13 +8,9 @@ so no rule is duplicated in the tests.
 
 from __future__ import annotations
 
-from datetime import date
-
 import pytest
 from fastapi.testclient import TestClient
 
-from api.clock import utc_today
-from api.daily import daily_answer
 from api.main import create_app
 from api.settings import Settings
 from api.store import SessionStore
@@ -36,7 +32,7 @@ def settings(tmp_path_factory: pytest.TempPathFactory) -> Settings:
         project_root=default_project_root(),
         session_db=root / "sessions.sqlite3",
         web_dist=root / "dist",
-        daily_secret=b"test-secret-" * 4,
+        session_secret=b"test-secret-" * 4,
         rate_limit_enabled=False,
     )
 
@@ -53,19 +49,13 @@ def _session(
     config: str,
     answer: str,
     *,
-    kind: str = "infinite",
     client_id: str | None = None,
-    daily_date: str | None = None,
-    language: str | None = None,
 ) -> str:
     store: SessionStore = app.app.state.store
     record = store.create(
-        kind=kind,
         config_name=config,
         answer=answer,
         client_id=client_id,
-        daily_date=daily_date,
-        language=language,
     )
     return record.id
 
@@ -84,7 +74,7 @@ def test_catalog_exposes_all_product_configurations(app: TestClient) -> None:
     assert response.status_code == 200
     payload = response.json()
     assert payload["errors"] == []
-    assert set(payload["daily_languages"]) == {"en", "ru"}
+    assert "daily_languages" not in payload
 
     languages = {group["id"]: group for group in payload["languages"]}
     assert set(languages["en"]["lengths"]) >= {"4", "5", "6", "7"}
@@ -185,60 +175,21 @@ def test_hint_marks_game_assisted_without_revealing_answer(app: TestClient) -> N
     assert payload["state"]["answer"] is None
 
 
-def test_daily_is_shared_hidden_and_reopenable(app: TestClient) -> None:
-    first = app.post("/api/daily", json={"language": "en"}, headers=CLIENT)
-    assert first.status_code == 200
-    body = first.json()
-    assert body["kind"] == "daily"
-    assert body["status"] == "in_progress"
-    assert body["answer"] is None
-    assert body["daily_date"] == utc_today().isoformat()
+def test_daily_mode_is_absent_from_the_api(app: TestClient) -> None:
+    assert app.post("/api/daily", json={"language": "en"}, headers=CLIENT).status_code == 404
+    assert app.get("/api/daily/history?language=en", headers=CLIENT).status_code == 404
 
-    second = app.post("/api/daily", json={"language": "en"}, headers=CLIENT)
-    assert second.status_code == 200
-    assert second.json()["session_id"] == body["session_id"]
+    catalog = app.get("/api/catalog").json()
+    assert "daily_languages" not in catalog
+    overview = app.get("/api/lab/overview?config=en_5_normal").json()
+    assert "daily_languages" not in overview
 
-    history = app.get("/api/daily/history?language=en", headers=CLIENT)
-    assert history.status_code == 200
-    entries = history.json()["entries"]
-    assert entries[0]["session_id"] == body["session_id"]
-    assert entries[0]["answer"] is None
-
-
-def test_daily_requires_client_id_and_supported_language(app: TestClient) -> None:
-    missing = app.post("/api/daily", json={"language": "en"})
-    assert missing.status_code == 400
-    assert missing.json()["detail"]["code"] == "invalid_client_id"
-
-    unsupported = app.post("/api/daily", json={"language": "de"}, headers=CLIENT)
-    assert unsupported.status_code == 404
-    assert unsupported.json()["detail"]["code"] == "unsupported_daily_language"
-
-
-def test_daily_answer_is_deterministic_and_secret_dependent() -> None:
-    from ui.services import get_config
-
-    en5 = get_config("en_5_normal")
-    day = date(2026, 12, 3)
-    first = daily_answer(en5, b"secret-a" * 4, day)
-    again = daily_answer(en5, b"secret-a" * 4, day)
-    other = daily_answer(en5, b"secret-b" * 4, day)
-    assert first == again
-    assert first != other
-    assert first in en5.answer_words
-
-
-def test_daily_assisted_flag_is_persisted(app: TestClient) -> None:
-    started = app.post("/api/daily", json={"language": "ru"}, headers=CLIENT).json()
-    hint = app.post(
-        f"/api/sessions/{started['session_id']}/hint",
-        headers={"X-Session-Token": started["session_token"]},
-    )
-    assert hint.status_code == 200
-    assert hint.json()["state"]["assisted"] is True
-
-    history = app.get("/api/daily/history?language=ru", headers=CLIENT).json()
-    assert history["entries"][0]["assisted"] is True
+    session_id = _session(app, "en_5_normal", "crane")
+    state = app.get(
+        f"/api/sessions/{session_id}", headers=_auth(app.app.state.settings, session_id)
+    ).json()
+    assert "kind" not in state
+    assert "daily_date" not in state
 
 
 def test_solver_inventory_never_fakes_ppo(app: TestClient) -> None:

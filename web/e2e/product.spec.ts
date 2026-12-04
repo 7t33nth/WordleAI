@@ -8,6 +8,12 @@ async function startInfinite(page: Page) {
   await expect(page.locator(".board")).toBeVisible();
 }
 
+async function guess(page: Page, word: string) {
+  await page.keyboard.type(word);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".badges-row")).toContainText(/tries/i);
+}
+
 async function finishWithHints(page: Page) {
   for (let attempt = 0; attempt < 7; attempt += 1) {
     const result = page.locator(".result-card");
@@ -45,6 +51,8 @@ test.describe("infinite game", () => {
     expect(guessBody.answer).toBeNull();
     expect(guessBody.status).toBe("in_progress");
     expect(guessBody.guesses[0].word).toBe("slate");
+    expect(guessBody.kind).toBeUndefined();
+    expect(guessBody.daily_date).toBeUndefined();
 
     await page.reload();
     await expect(page.locator(".board")).toBeVisible();
@@ -94,26 +102,86 @@ test.describe("infinite game", () => {
   });
 });
 
-test.describe("daily word", () => {
-  test("opens, restores and completes the shared daily game", async ({ page }) => {
-    await page.goto("/");
-    await nav(page, "Daily");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Daily word/i);
+test.describe("game streak", () => {
+  test("counts one local day per accepted guess and survives reload", async ({ page }) => {
+    await startInfinite(page);
+    await guess(page, "slate");
 
-    await page.getByRole("button", { name: /Play today's word/i }).click();
+    await nav(page, "Play");
+    const streakValues = page.locator(".streak-card .stat-value");
+    await expect(streakValues.first()).toHaveText("1");
+    await expect(streakValues.nth(1)).toHaveText("1");
+
+    // A second accepted guess on the same local date must not increment it.
+    await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.locator(".board")).toBeVisible();
-    await expect(page.locator(".game-title")).toContainText(/Daily/i);
+    await guess(page, "crane");
+    await nav(page, "Play");
+    await expect(streakValues.first()).toHaveText("1");
 
+    // The streak is local state backed by IndexedDB, not the server session.
     await page.reload();
-    await expect(page.locator(".board")).toBeVisible();
-    await expect(page.locator(".game-title")).toContainText(/Daily/i);
+    await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
 
+    await nav(page, "Stats");
+    const statsStreak = page.locator(".streak-card .stat-value");
+    await expect(statsStreak.first()).toHaveText("1");
+    await expect(statsStreak.nth(1)).toHaveText("1");
+  });
+});
+
+test.describe("local data", () => {
+  test("keeps streak and history available while the server is unreachable", async ({
+    page,
+    context,
+  }) => {
+    await startInfinite(page);
     await finishWithHints(page);
-    await expect(page.locator(".result-card")).toBeVisible();
 
-    await nav(page, "Daily");
-    await expect(page.locator(".daily-today-card")).toContainText(/Won|Lost|Completed/i);
-    await expect(page.locator(".daily-history-row").first()).toBeVisible();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+    await context.setOffline(true);
+    try {
+      await page.reload();
+      await expect(page.locator(".app")).toBeVisible();
+
+      await nav(page, "Stats");
+      await expect(page.locator(".history-item").first()).toBeVisible();
+      await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
+
+      await nav(page, "Play");
+      await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+});
+
+test.describe("daily mode removal", () => {
+  test("has no Daily navigation, route or API endpoints", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+
+    const navLabels = await page.locator(".bottom-nav-link").allTextContents();
+    expect(navLabels.join(" ")).not.toMatch(/daily/i);
+    await expect(page.getByRole("button", { name: /^Daily$/i })).toHaveCount(0);
+
+    await page.goto("/#/daily");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+
+    const daily = await page.request.post("/api/daily", {
+      data: { language: "en" },
+      headers: { "X-Client-Id": "e2e-client-1234" },
+    });
+    expect(daily.status()).toBe(404);
+    const history = await page.request.get("/api/daily/history?language=en", {
+      headers: { "X-Client-Id": "e2e-client-1234" },
+    });
+    expect(history.status()).toBe(404);
   });
 });
 
@@ -128,6 +196,8 @@ test.describe("PWA", () => {
     expect(manifest.icons.some((icon: { purpose?: string }) => icon.purpose === "maskable")).toBe(
       true,
     );
+    const shortcuts = JSON.stringify(manifest.shortcuts ?? []);
+    expect(shortcuts).not.toMatch(/daily/i);
 
     const swResponse = await page.request.get("/sw.js");
     expect(swResponse.ok()).toBeTruthy();

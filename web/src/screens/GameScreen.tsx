@@ -10,7 +10,6 @@ import { api, ApiError } from "../lib/api";
 import { copyText } from "../lib/clipboard";
 import { errorMessage } from "../lib/errors";
 import { configSummary, normalizeInput } from "../lib/format";
-import { formatDailyDate } from "../lib/stats";
 import { recordFromState } from "../lib/records";
 import type { GameState, Hint } from "../types";
 
@@ -22,6 +21,7 @@ export function GameScreen() {
     setActiveGame,
     navigate,
     addGame,
+    recordActivity,
     toast,
     online,
   } = useApp();
@@ -111,6 +111,9 @@ export function GameScreen() {
         setCurrent("");
         setAnimateIndex(next.guesses.length - 1);
         persist(next);
+        // The server accepted this guess, so the local calendar day counts
+        // toward the game streak regardless of the final result.
+        await recordActivity();
         if (next.status !== "in_progress") toast(t("toast.gameSaved"));
       } catch (caught) {
         if (caught instanceof ApiError && caught.code === "stale_state" && active) {
@@ -131,7 +134,7 @@ export function GameScreen() {
         setSubmitting(false);
       }
     },
-    [state, submitting, active, t, persist, toast],
+    [state, submitting, active, t, persist, recordActivity, toast],
   );
 
   const onKey = useCallback(
@@ -204,10 +207,8 @@ export function GameScreen() {
       setActiveGame({
         sessionId: next.session_id,
         sessionToken: next.session_token ?? "",
-        kind: "infinite",
         config: next.config.name,
         language: next.config.language,
-        dailyDate: null,
       });
       setState(next);
       setCurrent("");
@@ -262,10 +263,6 @@ export function GameScreen() {
   }
 
   const over = state.status !== "in_progress";
-  const dailyLabel =
-    state.kind === "daily" && state.daily_date
-      ? t("game.dailyBadge", { date: formatDailyDate(state.daily_date, locale) })
-      : t("game.title");
 
   return (
     <div className="screen game-screen">
@@ -279,7 +276,7 @@ export function GameScreen() {
           ←
         </button>
         <div className="game-title">
-          <p className="eyebrow">{dailyLabel}</p>
+          <p className="eyebrow">{t("game.title")}</p>
           <h1>{configSummary(state.config, locale, t)}</h1>
         </div>
         <div className="game-actions">
@@ -302,7 +299,6 @@ export function GameScreen() {
       </div>
 
       <div className="badges-row">
-        {state.kind === "daily" ? <span className="badge">{dailyLabel}</span> : null}
         {state.assisted ? (
           <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
         ) : null}
@@ -370,7 +366,6 @@ export function GameScreen() {
           state={state}
           onNext={() => void nextGame()}
           onHome={() => navigate("home")}
-          onDaily={() => navigate("daily")}
           onCopy={(text) => void copy(text)}
           copied={copied}
         />

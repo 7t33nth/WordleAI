@@ -9,13 +9,31 @@ import {
   type ReactNode,
 } from "react";
 import { api } from "../lib/api";
-import { clearGames, getAllGames, putGame, putGames } from "../lib/db";
+import {
+  addActivityDay,
+  computeGameStreak,
+  deriveActivityDaysFromGames,
+  mergeActivityDays,
+  type GameStreak,
+} from "../lib/activity";
+import {
+  clearAllLocalData,
+  getAllActivityDays,
+  getAllGames,
+  putActivityDay,
+  putActivityDays,
+  putGame,
+  putGames,
+} from "../lib/db";
+import { localDateKey, millisecondsUntilNextLocalMidnight } from "../lib/localDate";
 import { translate, type TranslationKey } from "../i18n";
-import { loadSettings, saveSettings, type LocalSettings } from "../lib/storage";
 import {
   clearActive,
   loadActive,
+  loadSettings,
   saveActive,
+  saveSettings,
+  type LocalSettings,
 } from "../lib/storage";
 import type { ActiveGame, Catalog, GameRecord, Locale, ThemeMode } from "../types";
 import { useHashRoute, type Route } from "../hooks/useHashRoute";
@@ -33,8 +51,6 @@ interface AppContextValue {
   setLocale: (locale: Locale) => void;
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
-  dailyLanguage: string;
-  setDailyLanguage: (language: string) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   route: Route;
   navigate: (route: Route) => void;
@@ -49,8 +65,12 @@ interface AppContextValue {
   gamesError: string | null;
   reloadGames: () => void;
   addGame: (record: GameRecord) => Promise<void>;
-  importRecords: (records: GameRecord[]) => Promise<number>;
+  importRecords: (records: GameRecord[], activityDays?: readonly string[]) => Promise<number>;
   clearAllGames: () => Promise<void>;
+  activityDays: string[];
+  activityReady: boolean;
+  streak: GameStreak;
+  recordActivity: (date?: Date) => Promise<void>;
   toast: (message: string, kind?: "info" | "error") => void;
   toastState: Toast | null;
   dismissToast: () => void;
@@ -72,6 +92,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [gamesReady, setGamesReady] = useState(false);
   const [gamesError, setGamesError] = useState<string | null>(null);
   const [gamesNonce, setGamesNonce] = useState(0);
+  const [activityDays, setActivityDays] = useState<string[]>([]);
+  const [activityReady, setActivityReady] = useState(false);
+  const [todayKey, setTodayKey] = useState(localDateKey);
   const [toastState, setToastState] = useState<Toast | null>(null);
   const [active, setActiveState] = useState<ActiveGame | null>(loadActive);
   const [updateReady, setUpdateReady] = useState(false);
@@ -85,24 +108,72 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveSettings(settings);
   }, [settings]);
 
+  // Load completed games and activity days together.  Databases created by
+  // older releases only have the games store; when the activity store is empty,
+  // the streak is seeded from the local date of each completed game.
   useEffect(() => {
     let cancelled = false;
     setGamesReady(false);
+    setActivityReady(false);
     setGamesError(null);
     getAllGames()
-      .then((loaded) => {
-        if (!cancelled) setGames(loaded);
+      .then(async (loaded) => {
+        let days: string[] = [];
+        try {
+          days = await getAllActivityDays();
+        } catch {
+          days = [];
+        }
+        const derived = deriveActivityDaysFromGames(loaded);
+        const merged = mergeActivityDays(days, derived);
+        if (merged.length > days.length) {
+          try {
+            await putActivityDays(merged);
+          } catch {
+            /* Keep the derived streak available for this session. */
+          }
+          days = merged;
+        }
+        if (!cancelled) {
+          setGames(loaded);
+          setActivityDays(days);
+        }
       })
       .catch(() => {
         if (!cancelled) setGamesError(translate(settings.locale, "error.storage"));
       })
       .finally(() => {
-        if (!cancelled) setGamesReady(true);
+        if (!cancelled) {
+          setGamesReady(true);
+          setActivityReady(true);
+        }
       });
     return () => {
       cancelled = true;
     };
   }, [gamesNonce, settings.locale]);
+
+  // Keep the local day (and therefore the current streak) correct across
+  // midnight, tab focus and a time-zone change while the app stays open.
+  useEffect(() => {
+    let timer = 0;
+    const refresh = () => setTodayKey(localDateKey());
+    const schedule = () => {
+      refresh();
+      timer = window.setTimeout(schedule, millisecondsUntilNextLocalMidnight());
+    };
+    schedule();
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
@@ -184,10 +255,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setSettings((current) => ({ ...current, theme }));
   }, []);
 
-  const setDailyLanguage = useCallback((dailyLanguage: string) => {
-    setSettings((current) => ({ ...current, dailyLanguage }));
-  }, []);
-
   const setActiveGame = useCallback((next: ActiveGame | null) => {
     setActiveState(next);
     if (next) saveActive(next);
@@ -197,6 +264,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((message: string, kind: "info" | "error" = "info") => {
     setToastState({ message, kind });
   }, []);
+
+  const streak = useMemo(
+    () => computeGameStreak(activityDays, todayKey),
+    [activityDays, todayKey],
+  );
+
+  const recordActivity = useCallback(
+    async (date: Date = new Date()) => {
+      const day = localDateKey(date);
+      setActivityDays((current) => addActivityDay(current, day));
+      setTodayKey(localDateKey());
+      try {
+        await putActivityDay(day);
+      } catch {
+        toast(translate(settings.locale, "error.storage"), "error");
+      }
+    },
+    [settings.locale, toast],
+  );
 
   const addGame = useCallback(
     async (record: GameRecord) => {
@@ -217,16 +303,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [t, toast],
   );
 
-  const importRecords = useCallback(async (records: GameRecord[]) => {
-    await putGames(records);
-    const loaded = await getAllGames();
-    setGames(loaded);
-    return records.length;
-  }, []);
+  const importRecords = useCallback(
+    async (records: GameRecord[], days: readonly string[] = []) => {
+      const derived = mergeActivityDays(days, deriveActivityDaysFromGames(records));
+      await putGames(records);
+      if (derived.length > 0) await putActivityDays(derived);
+      try {
+        const [loaded, loadedDays] = await Promise.all([getAllGames(), getAllActivityDays()]);
+        setGames(loaded);
+        setActivityDays(loadedDays.length > 0 ? loadedDays : derived);
+      } catch {
+        setActivityDays((current) => mergeActivityDays(current, derived));
+        setGames((current) => {
+          const byId = new Map(current.map((game) => [game.id, game]));
+          for (const record of records) byId.set(record.id, record);
+          return [...byId.values()].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+        });
+      }
+      return records.length;
+    },
+    [],
+  );
 
   const clearAllGames = useCallback(async () => {
-    await clearGames();
+    await clearAllLocalData();
     setGames([]);
+    setActivityDays([]);
   }, []);
 
   const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
@@ -253,8 +355,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLocale,
       theme: settings.theme,
       setTheme,
-      dailyLanguage: settings.dailyLanguage,
-      setDailyLanguage,
       t,
       route,
       navigate,
@@ -271,6 +371,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addGame,
       importRecords,
       clearAllGames,
+      activityDays,
+      activityReady,
+      streak,
+      recordActivity,
       toast,
       toastState,
       dismissToast: () => setToastState(null),
@@ -283,10 +387,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [
       settings.locale,
       settings.theme,
-      settings.dailyLanguage,
       setLocale,
       setTheme,
-      setDailyLanguage,
       t,
       route,
       navigate,
@@ -303,6 +405,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addGame,
       importRecords,
       clearAllGames,
+      activityDays,
+      activityReady,
+      streak,
+      recordActivity,
       toast,
       toastState,
       canInstall,

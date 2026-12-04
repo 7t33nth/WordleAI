@@ -32,8 +32,6 @@ from ui.services import configure_matrix_cache, get_config, get_matrix, load_cat
 from wordle.errors import GameOverError, IllegalGuessError, WordleAIError, WordValidationError
 
 from . import game_service
-from .clock import utc_today
-from .daily import daily_answer, daily_config_name
 from .schemas import (
     AISolveOut,
     AISolveRequest,
@@ -43,9 +41,6 @@ from .schemas import (
     BenchmarkRequest,
     CatalogOut,
     CreateGameRequest,
-    DailyHistoryEntryOut,
-    DailyHistoryOut,
-    DailyRequest,
     GameStateOut,
     GuessRequest,
     HintResponse,
@@ -244,29 +239,6 @@ def _guess_error(exc: Exception) -> HTTPException:
     return HTTPException(status_code=422, detail={"code": code, "message": message})
 
 
-def _daily_config(language: str):
-    name = daily_config_name(language)
-    try:
-        config = get_config(name)
-    except KeyError as exc:
-        raise HTTPException(
-            status_code=404,
-            detail={
-                "code": "unsupported_daily_language",
-                "message": f"No daily configuration exists for language {language!r}.",
-            },
-        ) from exc
-    if config.word_length != 5 or config.mode != "normal":
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "code": "invalid_daily_config",
-                "message": "Daily mode requires a five-letter Normal configuration.",
-            },
-        )
-    return config
-
-
 def _solver_or_400(config, key: str, root: Path) -> None:
     infos = {info.key: info for info in game_service.solver_infos(config, root)}
     info = infos.get(key)
@@ -447,7 +419,6 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         config = _game_config(payload.config, settings_.project_root)
         answer = secrets.choice(config.answer_words)
         record = store_.create(
-            kind="infinite",
             config_name=config.name,
             answer=answer,
             client_id=client_id,
@@ -532,89 +503,6 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                 detail={"code": "unknown_session", "message": "Game session not found or expired."},
             ) from exc
         return HintResponse(hint=hint_out, state=_with_token(request, state, session_id))
-
-    @router.post(
-        "/daily",
-        response_model=GameStateOut,
-        dependencies=[Depends(_rate_limit("daily", 60, 60))],
-    )
-    def start_daily(
-        payload: DailyRequest,
-        request: Request,
-        client_id: Annotated[str, Depends(_client_id)],
-    ) -> GameStateOut:
-        config = _daily_config(payload.language)
-        settings_ = _settings(request)
-        day = utc_today()
-        store_ = _store(request)
-        existing = store_.find_daily(
-            client_id=client_id,
-            language=config.language.language_id,
-            daily_date=day.isoformat(),
-        )
-        if existing is not None:
-            return _with_token(
-                request,
-                game_service.state_out(game_service.live_from_record(existing)),
-                existing.id,
-            )
-        answer = daily_answer(config, settings_.daily_secret or b"", day)
-        try:
-            record = store_.create(
-                kind="daily",
-                config_name=config.name,
-                answer=answer,
-                client_id=client_id,
-                daily_date=day.isoformat(),
-                language=config.language.language_id,
-            )
-        except sqlite3.IntegrityError:
-            existing = store_.find_daily(
-                client_id=client_id,
-                language=config.language.language_id,
-                daily_date=day.isoformat(),
-            )
-            if existing is None:
-                raise
-            record = existing
-        return _with_token(
-            request, game_service.state_out(game_service.live_from_record(record)), record.id
-        )
-
-    @router.get(
-        "/daily/history",
-        response_model=DailyHistoryOut,
-        dependencies=[Depends(_rate_limit("daily_history", 60, 60))],
-    )
-    def daily_history(
-        request: Request,
-        client_id: Annotated[str, Depends(_client_id)],
-        language: str = Query(default="en", min_length=2, max_length=8),
-        limit: int = Query(default=30, ge=1, le=365),
-    ) -> DailyHistoryOut:
-        config = _daily_config(language)
-        records = _store(request).list_daily(
-            client_id=client_id,
-            language=config.language.language_id,
-            limit=limit,
-        )
-        secret = _settings(request).session_secret or b""
-        entries: list[DailyHistoryEntryOut] = []
-        for record in records:
-            state = game_service.state_out(game_service.live_from_record(record))
-            entries.append(
-                DailyHistoryEntryOut(
-                    session_id=state.session_id,
-                    session_token=issue_session_token(secret, record.id),
-                    daily_date=record.daily_date or "",
-                    status=state.status,
-                    attempts_used=state.attempts_used,
-                    assisted=state.assisted,
-                    answer=state.answer,
-                    config=state.config,
-                )
-            )
-        return DailyHistoryOut(language=config.language.language_id, entries=entries)
 
     @router.get(
         "/ai/solvers",
@@ -747,6 +635,19 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             raise _guess_error(exc) from exc
 
     app.include_router(router)
+
+    @app.api_route(
+        "/api/{full_path:path}",
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        include_in_schema=False,
+    )
+    async def unknown_api(full_path: str):
+        # Keep unknown API paths a JSON 404 for every method instead of letting
+        # the SPA fallback answer with a method-not-allowed error.
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": f"Unknown API path: /api/{full_path}"},
+        )
 
     web_dist = settings.web_dist
     app.mount(

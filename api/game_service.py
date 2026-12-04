@@ -94,14 +94,8 @@ def catalog_out(catalog) -> CatalogOut:
             for length in catalog.lengths(language_id)
         }
         languages.append(LanguageGroupOut(id=language_id, lengths=lengths))
-    daily_languages = [
-        config.language.language_id
-        for config in catalog.configs
-        if config.word_length == 5 and config.mode == "normal"
-    ]
     return CatalogOut(
         languages=languages,
-        daily_languages=sorted(set(daily_languages)),
         errors=list(catalog.errors),
     )
 
@@ -128,7 +122,6 @@ def state_out(live: LiveGame) -> GameStateOut:
     over = state.status is not GameStatus.IN_PROGRESS
     return GameStateOut(
         session_id=live.record.id,
-        kind=live.record.kind,  # type: ignore[arg-type]
         config=config_out(live.config),
         status=state.status.value,
         attempts_used=state.attempts_used,
@@ -144,7 +137,6 @@ def state_out(live: LiveGame) -> GameStateOut:
         ],
         answer=live.record.answer if over else None,
         assisted=live.record.assisted,
-        daily_date=live.record.daily_date,
         created_at=live.record.created_at,
         updated_at=live.record.updated_at,
     )
@@ -354,12 +346,10 @@ def analyze(
 def overview(catalog, config: GameConfig, root: str | Path | None = None) -> OverviewOut:
     return OverviewOut(
         solvers=solver_infos(config, root),
-        daily_languages=catalog_out(catalog).daily_languages,
         config_count=len(catalog.configs),
         notes=[
-            "Daily answers are derived on the server from a private HMAC secret, "
-            "the dictionary fingerprint and the UTC date; clients never receive "
-            "the answer before the game ends.",
+            "The game answer is chosen on the server and is never sent to the client "
+            "before the game ends.",
             "BC options appear only when a checkpoint is deployed and passes a real "
             "load and compatibility check.",
             "PPO remains an experimental negative result and is not presented as working.",

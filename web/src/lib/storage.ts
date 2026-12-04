@@ -15,7 +15,6 @@ function createClientId(): string {
 export interface LocalSettings {
   theme: ThemeMode;
   locale: Locale;
-  dailyLanguage: string;
 }
 
 export function defaultLocale(): Locale {
@@ -26,7 +25,7 @@ export function defaultLocale(): Locale {
 }
 
 export function defaultSettings(): LocalSettings {
-  return { theme: "system", locale: defaultLocale(), dailyLanguage: "en" };
+  return { theme: "system", locale: defaultLocale() };
 }
 
 export function loadSettings(): LocalSettings {
@@ -39,11 +38,7 @@ export function loadSettings(): LocalSettings {
         ? parsed.theme
         : "system";
     const locale: Locale = parsed.locale === "ru" ? "ru" : parsed.locale === "en" ? "en" : defaultLocale();
-    const dailyLanguage =
-      typeof parsed.dailyLanguage === "string" && /^[a-z]{2}$/.test(parsed.dailyLanguage)
-        ? parsed.dailyLanguage
-        : "en";
-    return { theme, locale, dailyLanguage };
+    return { theme, locale };
   } catch {
     return defaultSettings();
   }
@@ -91,11 +86,12 @@ export function loadActive(): ActiveGame | null {
     const raw = localStorage.getItem(ACTIVE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ActiveGame>;
+    // Older releases stored extra ``kind``/``dailyDate`` fields.  They are
+    // ignored so an in-flight session still restores after this update.
     if (
       typeof parsed.sessionId !== "string" ||
       typeof parsed.sessionToken !== "string" ||
       parsed.sessionToken.length === 0 ||
-      (parsed.kind !== "infinite" && parsed.kind !== "daily") ||
       typeof parsed.config !== "string" ||
       typeof parsed.language !== "string"
     ) {
@@ -104,10 +100,8 @@ export function loadActive(): ActiveGame | null {
     return {
       sessionId: parsed.sessionId,
       sessionToken: parsed.sessionToken,
-      kind: parsed.kind,
       config: parsed.config,
       language: parsed.language,
-      dailyDate: typeof parsed.dailyDate === "string" ? parsed.dailyDate : null,
     };
   } catch {
     return null;

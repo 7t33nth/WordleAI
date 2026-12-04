@@ -13,7 +13,6 @@ export interface Config {
 }
 
 export type GameStatus = "in_progress" | "won" | "lost";
-export type SessionKind = "infinite" | "daily";
 
 export interface Guess {
   word: string;
@@ -23,7 +22,6 @@ export interface Guess {
 
 export interface GameState {
   session_id: string;
-  kind: SessionKind;
   config: Config;
   status: GameStatus;
   attempts_used: number;
@@ -32,7 +30,6 @@ export interface GameState {
   guesses: Guess[];
   answer: string | null;
   assisted: boolean;
-  daily_date: string | null;
   created_at: string | null;
   updated_at: string | null;
   session_token: string | null;
@@ -45,7 +42,6 @@ export interface LanguageGroup {
 
 export interface Catalog {
   languages: LanguageGroup[];
-  daily_languages: string[];
   errors: string[];
 }
 
@@ -60,22 +56,6 @@ export interface Hint {
 export interface HintResponse {
   hint: Hint;
   state: GameState;
-}
-
-export interface DailyHistoryEntry {
-  session_id: string;
-  session_token: string;
-  daily_date: string;
-  status: GameStatus;
-  attempts_used: number;
-  assisted: boolean;
-  answer: string | null;
-  config: Config;
-}
-
-export interface DailyHistory {
-  language: string;
-  entries: DailyHistoryEntry[];
 }
 
 export interface SolverInfo {
@@ -145,21 +125,16 @@ export interface Analyze {
 
 export interface Overview {
   solvers: SolverInfo[];
-  daily_languages: string[];
   config_count: number;
   notes: string[];
 }
 
 export interface Health {
   status: string;
-  daily_secret_source: string;
-  sessions: number;
-  web_built: boolean;
 }
 
 export interface GameRecord {
   id: string;
-  kind: SessionKind;
   config: string;
   language: string;
   length: number;
@@ -171,16 +146,13 @@ export interface GameRecord {
   answer: string;
   guesses: Guess[];
   finishedAt: string;
-  dailyDate: string | null;
 }
 
 export interface ActiveGame {
   sessionId: string;
   sessionToken: string;
-  kind: SessionKind;
   config: string;
   language: string;
-  dailyDate: string | null;
 }
 
 export type ThemeMode = "system" | "light" | "dark";

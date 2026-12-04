@@ -29,6 +29,7 @@ export function SettingsScreen() {
     reloadGames,
     importRecords,
     clearAllGames,
+    activityDays,
     toast,
     canInstall,
     installed,
@@ -39,13 +40,13 @@ export function SettingsScreen() {
 
   const exportData = () => {
     const date = new Date().toISOString().slice(0, 10);
-    downloadJson(`wordleai-stats-${date}.json`, buildExport(games));
+    downloadJson(`wordleai-stats-${date}.json`, buildExport(games, activityDays));
   };
 
   const importData = async (file: File) => {
     try {
-      const records = parseExport(JSON.parse(await file.text()));
-      const count = await importRecords(records);
+      const parsed = parseExport(JSON.parse(await file.text()));
+      const count = await importRecords(parsed.games, parsed.activityDays);
       toast(t("toast.imported", { n: count }));
     } catch {
       toast(t("stats.importError"), "error");
@@ -145,7 +146,7 @@ export function SettingsScreen() {
             type="button"
             className="button button-danger"
             onClick={() => setClearOpen(true)}
-            disabled={games.length === 0}
+            disabled={games.length === 0 && activityDays.length === 0}
           >
             {t("settings.clearData")}
           </button>

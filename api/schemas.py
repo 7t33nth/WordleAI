@@ -7,7 +7,6 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 GameStatusLiteral = Literal["in_progress", "won", "lost"]
-SessionKindLiteral = Literal["infinite", "daily"]
 
 
 class ConfigOut(BaseModel):
@@ -32,7 +31,6 @@ class GuessOut(BaseModel):
 
 class GameStateOut(BaseModel):
     session_id: str
-    kind: SessionKindLiteral
     config: ConfigOut
     status: GameStatusLiteral
     attempts_used: int
@@ -41,7 +39,6 @@ class GameStateOut(BaseModel):
     guesses: list[GuessOut]
     answer: str | None = None
     assisted: bool = False
-    daily_date: str | None = None
     created_at: str | None = None
     updated_at: str | None = None
     session_token: str | None = None
@@ -54,7 +51,6 @@ class LanguageGroupOut(BaseModel):
 
 class CatalogOut(BaseModel):
     languages: list[LanguageGroupOut]
-    daily_languages: list[str]
     errors: list[str] = Field(default_factory=list)
 
 
@@ -64,26 +60,6 @@ class CreateGameRequest(BaseModel):
 
 class GuessRequest(BaseModel):
     guess: str = Field(min_length=1, max_length=32)
-
-
-class DailyRequest(BaseModel):
-    language: str = Field(min_length=2, max_length=8)
-
-
-class DailyHistoryEntryOut(BaseModel):
-    session_id: str
-    session_token: str
-    daily_date: str
-    status: GameStatusLiteral
-    attempts_used: int
-    assisted: bool
-    answer: str | None = None
-    config: ConfigOut
-
-
-class DailyHistoryOut(BaseModel):
-    language: str
-    entries: list[DailyHistoryEntryOut]
 
 
 class HintOut(BaseModel):
@@ -205,6 +181,5 @@ class AnalyzeOut(BaseModel):
 
 class OverviewOut(BaseModel):
     solvers: list[SolverInfoOut]
-    daily_languages: list[str]
     config_count: int
     notes: list[str]

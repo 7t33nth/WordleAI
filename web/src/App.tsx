@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useApp } from "./context/AppContext";
-import { DailyScreen } from "./screens/DailyScreen";
 import { GameScreen } from "./screens/GameScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { LabScreen } from "./screens/LabScreen";
@@ -9,9 +8,8 @@ import { StatsScreen } from "./screens/StatsScreen";
 import { Toast } from "./components/Toast";
 import type { Route } from "./hooks/useHashRoute";
 
-const NAV: { route: Route; icon: string; labelKey: "nav.home" | "nav.daily" | "nav.stats" | "nav.lab" | "nav.settings" }[] = [
+const NAV: { route: Route; icon: string; labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.settings" }[] = [
   { route: "home", icon: "⌂", labelKey: "nav.home" },
-  { route: "daily", icon: "◷", labelKey: "nav.daily" },
   { route: "stats", icon: "▥", labelKey: "nav.stats" },
   { route: "lab", icon: "◈", labelKey: "nav.lab" },
   { route: "settings", icon: "⚙", labelKey: "nav.settings" },
@@ -39,9 +37,6 @@ export default function App() {
   switch (route) {
     case "game":
       screen = <GameScreen />;
-      break;
-    case "daily":
-      screen = <DailyScreen />;
       break;
     case "stats":
       screen = <StatsScreen />;

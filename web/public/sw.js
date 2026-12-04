@@ -1,11 +1,11 @@
 /* WordleAI service worker.
  *
  * The app shell is cached so the interface can start without a connection.
- * Game rules and daily answers live on the server, so API requests are always
+ * Game rules and answers live on the server, so API requests are always
  * network-only: offline play is intentionally not simulated.  When the network
  * is unavailable the UI explains that a connection is required.
  */
-const CACHE_VERSION = "wordleai-shell-v2";
+const CACHE_VERSION = "wordleai-shell-v3";
 const SHELL_URLS = [
   "/",
   "/index.html",

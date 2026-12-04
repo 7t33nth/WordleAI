@@ -8,6 +8,11 @@ Every mutation is guarded by an optimistic ``version`` column.  Two requests
 that started from the same snapshot can therefore not silently overwrite each
 other: the second writer gets no updated row and the API returns a conflict so
 the client can resynchronise.
+
+Sessions are intentionally ephemeral: the free hosting tier has no persistent
+disk, so unfinished games may disappear after a restart or redeploy.  Completed
+user statistics, history and the game streak live in the browser and never
+depend on this database.
 """
 
 from __future__ import annotations
@@ -20,26 +25,22 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+# ``kind`` is kept for compatibility with databases created by older releases.
+# New sessions are always ordinary games; legacy "daily" rows are deleted during
+# migration below.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL CHECK (kind IN ('infinite', 'daily')),
+    kind TEXT NOT NULL DEFAULT 'infinite',
     config_name TEXT NOT NULL,
     answer TEXT NOT NULL,
     guesses TEXT NOT NULL DEFAULT '[]',
     assisted INTEGER NOT NULL DEFAULT 0,
     client_id TEXT,
-    daily_date TEXT,
-    language TEXT,
     version INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
-CREATE UNIQUE INDEX IF NOT EXISTS sessions_daily_unique
-    ON sessions (client_id, language, daily_date)
-    WHERE kind = 'daily';
-CREATE INDEX IF NOT EXISTS sessions_daily_lookup
-    ON sessions (client_id, language, daily_date DESC);
 CREATE INDEX IF NOT EXISTS sessions_updated
     ON sessions (updated_at);
 CREATE INDEX IF NOT EXISTS sessions_client
@@ -50,14 +51,11 @@ CREATE INDEX IF NOT EXISTS sessions_client
 @dataclass(frozen=True)
 class StoredSession:
     id: str
-    kind: str
     config_name: str
     answer: str
     guesses: tuple[str, ...]
     assisted: bool
     client_id: str | None
-    daily_date: str | None
-    language: str | None
     version: int
     created_at: str
     updated_at: str
@@ -70,14 +68,11 @@ def _now() -> str:
 def _row_to_session(row: sqlite3.Row) -> StoredSession:
     return StoredSession(
         id=str(row["id"]),
-        kind=str(row["kind"]),
         config_name=str(row["config_name"]),
         answer=str(row["answer"]),
         guesses=tuple(json.loads(row["guesses"])),
         assisted=bool(row["assisted"]),
         client_id=row["client_id"],
-        daily_date=row["daily_date"],
-        language=row["language"],
         version=int(row["version"]),
         created_at=str(row["created_at"]),
         updated_at=str(row["updated_at"]),
@@ -116,6 +111,12 @@ class SessionStore:
             self._connection.execute(
                 "ALTER TABLE sessions ADD COLUMN version INTEGER NOT NULL DEFAULT 0"
             )
+        if "kind" in columns:
+            # Daily mode was removed.  Unfinished server sessions are disposable,
+            # so stale Daily rows and their indexes can be dropped safely.
+            self._connection.execute("DELETE FROM sessions WHERE kind = 'daily'")
+        self._connection.execute("DROP INDEX IF EXISTS sessions_daily_unique")
+        self._connection.execute("DROP INDEX IF EXISTS sessions_daily_lookup")
 
     def close(self) -> None:
         with self._lock:
@@ -124,15 +125,10 @@ class SessionStore:
     def create(
         self,
         *,
-        kind: str,
         config_name: str,
         answer: str,
         client_id: str | None = None,
-        daily_date: str | None = None,
-        language: str | None = None,
     ) -> StoredSession:
-        if kind not in {"infinite", "daily"}:
-            raise ValueError(f"Unsupported session kind: {kind!r}")
         session_id = secrets.token_urlsafe(18)
         now = _now()
         with self._lock:
@@ -140,32 +136,19 @@ class SessionStore:
                 """
                 INSERT INTO sessions
                     (id, kind, config_name, answer, guesses, assisted,
-                     client_id, daily_date, language, version, created_at, updated_at)
-                VALUES (?, ?, ?, ?, '[]', 0, ?, ?, ?, 0, ?, ?)
+                     client_id, version, created_at, updated_at)
+                VALUES (?, 'infinite', ?, ?, '[]', 0, ?, 0, ?, ?)
                 """,
-                (
-                    session_id,
-                    kind,
-                    config_name,
-                    answer,
-                    client_id,
-                    daily_date,
-                    language,
-                    now,
-                    now,
-                ),
+                (session_id, config_name, answer, client_id, now, now),
             )
             self._enforce_limit()
         return StoredSession(
             id=session_id,
-            kind=kind,
             config_name=config_name,
             answer=answer,
             guesses=(),
             assisted=False,
             client_id=client_id,
-            daily_date=daily_date,
-            language=language,
             version=0,
             created_at=now,
             updated_at=now,
@@ -175,17 +158,6 @@ class SessionStore:
         with self._lock:
             row = self._connection.execute(
                 "SELECT * FROM sessions WHERE id = ?", (session_id,)
-            ).fetchone()
-        return _row_to_session(row) if row is not None else None
-
-    def find_daily(self, *, client_id: str, language: str, daily_date: str) -> StoredSession | None:
-        with self._lock:
-            row = self._connection.execute(
-                """
-                SELECT * FROM sessions
-                WHERE kind = 'daily' AND client_id = ? AND language = ? AND daily_date = ?
-                """,
-                (client_id, language, daily_date),
             ).fetchone()
         return _row_to_session(row) if row is not None else None
 
@@ -233,22 +205,6 @@ class SessionStore:
             ).fetchone()
         return _row_to_session(row) if row is not None else None
 
-    def list_daily(
-        self, *, client_id: str, language: str, limit: int = 30
-    ) -> tuple[StoredSession, ...]:
-        limit = max(1, min(365, limit))
-        with self._lock:
-            rows = self._connection.execute(
-                """
-                SELECT * FROM sessions
-                WHERE kind = 'daily' AND client_id = ? AND language = ?
-                ORDER BY daily_date DESC
-                LIMIT ?
-                """,
-                (client_id, language, limit),
-            ).fetchall()
-        return tuple(_row_to_session(row) for row in rows)
-
     def count(self) -> int:
         with self._lock:
             row = self._connection.execute("SELECT COUNT(*) AS n FROM sessions").fetchone()
@@ -264,7 +220,7 @@ class SessionStore:
     def count_for_client_since(self, client_id: str, *, hours: int = 24) -> int:
         """Count sessions created by a client in a rolling window.
 
-        A lifetime count would eventually block ordinary daily play, so abuse
+        A lifetime count would eventually block ordinary play, so abuse
         protection is applied to recent creation bursts while the global
         ``max_sessions`` limit continues to bound total storage.
         """

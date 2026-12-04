@@ -2,14 +2,13 @@
 
 Everything is configured through environment variables so the same image can
 run locally, in CI and on a small hosting provider.  No production secret is
-stored in the repository: in production ``WORDLE_DAILY_SECRET`` is mandatory.
-The file fallback exists only for local development and tests.
+stored in the repository: in production ``WORDLE_SESSION_SECRET`` is mandatory
+and must stay stable across restarts, deployments and instances.  The file
+fallback exists only for local development and tests.
 """
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import os
 import secrets
 import time
@@ -19,9 +18,7 @@ from pathlib import Path
 
 from wordle.config import default_project_root
 
-DAILY_SECRET_MIN_BYTES = 32
 SESSION_SECRET_MIN_BYTES = 32
-_SESSION_SECRET_CONTEXT = b"wordleai-session-token-key"
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -65,16 +62,16 @@ def _read_existing_secret(path: Path) -> bytes | None:
         value = path.read_bytes().strip()
     except OSError:
         return None
-    return value if len(value) >= DAILY_SECRET_MIN_BYTES else None
+    return value if len(value) >= SESSION_SECRET_MIN_BYTES else None
 
 
 def _read_or_create_secret(path: Path) -> tuple[bytes, str]:
     """Read a development secret or create it atomically.
 
     The atomic ``O_EXCL`` creation means concurrent development workers agree
-    on one value instead of racing and deriving different daily words.  In
-    production this fallback is never used: :class:`Settings` requires the
-    environment variable before it gets here.
+    on one value instead of racing and invalidating each other's session
+    tokens.  In production this fallback is never used: :class:`Settings`
+    requires the environment variable before it gets here.
     """
     existing = _read_existing_secret(path)
     if existing is not None:
@@ -104,12 +101,8 @@ def _read_or_create_secret(path: Path) -> tuple[bytes, str]:
         return value, "generated-file"
 
     raise RuntimeError(
-        f"Could not create a stable daily secret at {path}. Set WORDLE_DAILY_SECRET explicitly."
+        f"Could not create a stable session secret at {path}. Set WORDLE_SESSION_SECRET explicitly."
     )
-
-
-def _derive_session_secret(daily_secret: bytes) -> bytes:
-    return hmac.new(daily_secret, _SESSION_SECRET_CONTEXT, hashlib.sha256).digest()
 
 
 @dataclass(frozen=True)
@@ -119,8 +112,7 @@ class Settings:
     project_root: Path = field(default_factory=default_project_root)
     session_db: Path | None = None
     web_dist: Path | None = None
-    daily_secret: bytes | None = None
-    daily_secret_source: str = "environment"
+    session_secret_source: str = "environment"
     session_secret: bytes | None = None
     environment: str = "development"
     cors_origins: tuple[str, ...] = ()
@@ -152,31 +144,16 @@ class Settings:
         else:
             object.__setattr__(self, "web_dist", self._resolve(root, self.web_dist))
 
-        if self.daily_secret is None:
+        if self.session_secret is None:
             if environment == "production":
                 raise RuntimeError(
-                    "WORDLE_DAILY_SECRET is required in production. "
+                    "WORDLE_SESSION_SECRET is required in production. "
                     "Set a random value of at least 32 bytes and keep it stable "
                     "across restarts and instances."
                 )
-            secret, source = _read_or_create_secret(root / "data" / "cache" / "daily_secret")
-            object.__setattr__(self, "daily_secret", secret)
-            object.__setattr__(self, "daily_secret_source", source)
-        else:
-            object.__setattr__(
-                self,
-                "daily_secret",
-                _validate_secret(
-                    bytes(self.daily_secret), "WORDLE_DAILY_SECRET", DAILY_SECRET_MIN_BYTES
-                ),
-            )
-            if self.daily_secret_source == "environment":
-                object.__setattr__(self, "daily_secret_source", "provided")
-
-        if self.session_secret is None:
-            object.__setattr__(
-                self, "session_secret", _derive_session_secret(self.daily_secret or b"")
-            )
+            secret, source = _read_or_create_secret(root / "data" / "cache" / "session_secret")
+            object.__setattr__(self, "session_secret", secret)
+            object.__setattr__(self, "session_secret_source", source)
         else:
             object.__setattr__(
                 self,
@@ -185,6 +162,8 @@ class Settings:
                     bytes(self.session_secret), "WORDLE_SESSION_SECRET", SESSION_SECRET_MIN_BYTES
                 ),
             )
+            if self.session_secret_source == "environment":
+                object.__setattr__(self, "session_secret_source", "provided")
 
         object.__setattr__(self, "cors_origins", tuple(self.cors_origins))
         object.__setattr__(self, "max_concurrent_ai", max(1, min(8, self.max_concurrent_ai)))
@@ -220,7 +199,6 @@ class Settings:
         if not environment:
             environment = "production" if _env_bool("RENDER", False) else "development"
 
-        daily_secret_raw = os.getenv("WORDLE_DAILY_SECRET", "")
         session_secret_raw = os.getenv("WORDLE_SESSION_SECRET", "")
         session_db = os.getenv("WORDLE_SESSION_DB", "").strip()
         web_dist = os.getenv("WORDLE_WEB_DIST", "").strip()
@@ -229,9 +207,8 @@ class Settings:
             project_root=project_root,
             session_db=Path(session_db) if session_db else None,
             web_dist=Path(web_dist) if web_dist else None,
-            daily_secret=daily_secret_raw.encode("utf-8") if daily_secret_raw else None,
-            daily_secret_source="environment" if daily_secret_raw else "generated-file",
             session_secret=session_secret_raw.encode("utf-8") if session_secret_raw else None,
+            session_secret_source="environment" if session_secret_raw else "generated-file",
             environment=environment,
             cors_origins=origins,
             max_benchmark_episodes=max(1, min(50, _env_int("WORDLE_MAX_BENCHMARK_EPISODES", 20))),

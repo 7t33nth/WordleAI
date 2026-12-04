@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api, ApiError, findConfig } from "../lib/api";
-import { configSummary, firstConfigName, languageName } from "../lib/format";
+import { configSummary, firstConfigName } from "../lib/format";
 import { errorMessage } from "../lib/errors";
-import { formatDailyDate } from "../lib/stats";
-import type { Config, DailyHistoryEntry, GameState } from "../types";
+import type { Config, GameState } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 
@@ -22,16 +21,13 @@ export function HomeScreen() {
     navigate,
     active,
     setActiveGame,
-    dailyLanguage,
-    setDailyLanguage,
+    streak,
+    activityReady,
   } = useApp();
   const [configName, setConfigName] = useState("");
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeState, setActiveState] = useState<GameState | null>(null);
-  const [dailyToday, setDailyToday] = useState<DailyHistoryEntry | null>(null);
-  const [dailyLoading, setDailyLoading] = useState(false);
-  const [dailyError, setDailyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!catalog || configName) return;
@@ -67,28 +63,6 @@ export function HomeScreen() {
     };
   }, [active, setActiveGame]);
 
-  useEffect(() => {
-    let cancelled = false;
-    setDailyLoading(true);
-    api
-      .dailyHistory(dailyLanguage, 5)
-      .then((history) => {
-        if (cancelled) return;
-        const today = new Date().toISOString().slice(0, 10);
-        setDailyToday(history.entries.find((entry) => entry.daily_date === today) ?? null);
-        setDailyError(null);
-      })
-      .catch((caught: unknown) => {
-        if (!cancelled) setDailyError(errorMessage(caught, t));
-      })
-      .finally(() => {
-        if (!cancelled) setDailyLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [dailyLanguage, t]);
-
   const startInfinite = async () => {
     if (!configName) return;
     setStarting(true);
@@ -98,37 +72,12 @@ export function HomeScreen() {
       setActiveGame({
         sessionId: state.session_id,
         sessionToken: state.session_token ?? "",
-        kind: "infinite",
         config: state.config.name,
         language: state.config.language,
-        dailyDate: null,
       });
       navigate("game");
     } catch (caught) {
       setError(errorMessage(caught, t));
-    } finally {
-      setStarting(false);
-    }
-  };
-
-  const startDaily = async (language: string) => {
-    setStarting(true);
-    setError(null);
-    setDailyError(null);
-    try {
-      const state = await api.startDaily(language);
-      setDailyLanguage(language);
-      setActiveGame({
-        sessionId: state.session_id,
-        sessionToken: state.session_token ?? "",
-        kind: "daily",
-        config: state.config.name,
-        language: state.config.language,
-        dailyDate: state.daily_date,
-      });
-      navigate("game");
-    } catch (caught) {
-      setDailyError(errorMessage(caught, t));
     } finally {
       setStarting(false);
     }
@@ -165,7 +114,7 @@ export function HomeScreen() {
         <section className="card continue-card">
           <div>
             <p className="eyebrow">{t("home.continueTitle")}</p>
-            <h2>{activeState.kind === "daily" ? t("game.dailyTitle") : t("game.title")}</h2>
+            <h2>{t("game.title")}</h2>
             <p className="muted">
               {configSummary(activeConfig ?? activeState.config, locale, t)} ·{" "}
               {t("common.attemptsShort", { n: activeState.attempts_used })}
@@ -196,7 +145,7 @@ export function HomeScreen() {
 
       <div className="home-grid">
         <section className="card">
-          <p className="eyebrow">{t("home.infiniteTitle")}</p>
+          <p className="eyebrow">{t("home.newGame")}</p>
           <h2>{t("home.infiniteBody")}</h2>
           {catalog ? (
             <>
@@ -224,78 +173,22 @@ export function HomeScreen() {
           {error ? <ErrorBox message={error} /> : null}
         </section>
 
-        <section className="card daily-card">
-          <p className="eyebrow">{t("home.dailyTitle")}</p>
-          <h2>{t("home.dailyBody")}</h2>
-
-          {catalog ? (
-            <div className="daily-language-row">
-              {catalog.daily_languages.map((language) => (
-                <button
-                  key={language}
-                  type="button"
-                  className={`pill ${dailyLanguage === language ? "selected" : ""}`}
-                  onClick={() => setDailyLanguage(language)}
-                  aria-pressed={dailyLanguage === language}
-                >
-                  {languageName(language, locale)}
-                </button>
-              ))}
+        <section className="card streak-card">
+          <div>
+            <p className="eyebrow">{t("home.streakTitle")}</p>
+            <h2>{t("home.streakBody")}</h2>
+          </div>
+          <div className="streak-values">
+            <div className="stat-card">
+              <span className="stat-value">{activityReady ? streak.current : "—"}</span>
+              <span className="stat-label">{t("home.streakCurrent")}</span>
             </div>
-          ) : null}
-
-          {dailyLoading ? <Loading label={t("common.loading")} /> : null}
-
-          {dailyToday ? (
-            <div className="daily-status">
-              <span
-                className={`badge ${
-                  dailyToday.status === "won"
-                    ? "badge-success"
-                    : dailyToday.status === "lost"
-                      ? "badge-danger"
-                      : "badge-neutral"
-                }`}
-              >
-                {dailyToday.status === "won"
-                  ? t("common.won")
-                  : dailyToday.status === "lost"
-                    ? t("common.lost")
-                    : t("common.inProgress")}
-              </span>
-              {dailyToday.assisted ? (
-                <span className="badge badge-assisted">{t("common.assisted")}</span>
-              ) : null}
-              <span className="muted small">
-                {formatDailyDate(dailyToday.daily_date, locale)} ·{" "}
-                {t("common.attemptsShort", { n: dailyToday.attempts_used })}
-              </span>
+            <div className="stat-card">
+              <span className="stat-value">{activityReady ? streak.max : "—"}</span>
+              <span className="stat-label">{t("home.streakMax")}</span>
             </div>
-          ) : null}
-
-          {dailyToday && dailyToday.status !== "in_progress" ? (
-            <>
-              <p className="muted small">{t("home.dailyDone")}</p>
-              <button
-                type="button"
-                className="button button-secondary button-wide"
-                onClick={() => navigate("daily")}
-              >
-                {t("home.dailyHistory")}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="button button-primary button-wide"
-              onClick={() => void startDaily(dailyLanguage)}
-              disabled={starting}
-            >
-              {dailyToday ? t("daily.resume") : t("home.startDaily")}
-            </button>
-          )}
-          {dailyError ? <ErrorBox message={dailyError} /> : null}
-          <p className="muted small">{t("home.assistedNote")}</p>
+          </div>
+          <p className="muted small">{t("home.streakNote")}</p>
         </section>
       </div>
 

@@ -6,7 +6,6 @@ import {
   availableLengths,
   availableModes,
   computeStats,
-  dailyStatsByLanguage,
   EMPTY_FILTER,
   filterGames,
   formatDate,
@@ -42,8 +41,18 @@ function recordLabel(
 }
 
 export function StatsScreen() {
-  const { t, locale, games, gamesError, reloadGames, importRecords, clearAllGames, toast } =
-    useApp();
+  const {
+    t,
+    locale,
+    games,
+    gamesError,
+    reloadGames,
+    importRecords,
+    clearAllGames,
+    activityDays,
+    streak,
+    toast,
+  } = useApp();
   const [filter, setFilter] = useState<StatsFilter>(EMPTY_FILTER);
   const [clearOpen, setClearOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -51,7 +60,6 @@ export function StatsScreen() {
 
   const filtered = useMemo(() => filterGames(games, filter), [games, filter]);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
-  const dailyStats = useMemo(() => dailyStatsByLanguage(games), [games]);
   const languages = useMemo(() => availableLanguages(games), [games]);
   const lengths = useMemo(() => availableLengths(games), [games]);
   const modes = useMemo(() => availableModes(games), [games]);
@@ -59,14 +67,14 @@ export function StatsScreen() {
 
   const exportData = () => {
     const date = new Date().toISOString().slice(0, 10);
-    downloadJson(`wordleai-stats-${date}.json`, buildExport(games));
+    downloadJson(`wordleai-stats-${date}.json`, buildExport(games, activityDays));
   };
 
   const importData = async (file: File) => {
     try {
       const text = await file.text();
-      const records = parseExport(JSON.parse(text));
-      const count = await importRecords(records);
+      const parsed = parseExport(JSON.parse(text));
+      const count = await importRecords(parsed.games, parsed.activityDays);
       toast(t("toast.imported", { n: count }));
     } catch {
       toast(t("stats.importError"), "error");
@@ -129,18 +137,6 @@ export function StatsScreen() {
       ) : null}
 
       <div className="filters">
-        <div className="pill-row">
-          {(["all", "infinite", "daily"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`pill ${filter.kind === kind ? "selected" : ""}`}
-              onClick={() => setFilter((current) => ({ ...current, kind }))}
-            >
-              {kind === "all" ? t("stats.all") : kind === "infinite" ? t("stats.infinite") : t("stats.daily")}
-            </button>
-          ))}
-        </div>
         <div className="field-row">
           <label className="field">
             <span>{t("stats.filterLanguage")}</span>
@@ -193,6 +189,23 @@ export function StatsScreen() {
         </div>
       </div>
 
+      <section className="card streak-card">
+        <div>
+          <p className="eyebrow">{t("stats.gameStreak")}</p>
+          <p className="muted small">{t("stats.gameStreakBody")}</p>
+        </div>
+        <div className="streak-values">
+          <div className="stat-card">
+            <span className="stat-value">{streak.current}</span>
+            <span className="stat-label">{t("stats.currentStreak")}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-value">{streak.max}</span>
+            <span className="stat-label">{t("stats.maxStreak")}</span>
+          </div>
+        </div>
+      </section>
+
       {games.length === 0 ? (
         <EmptyState title={t("stats.noGames")} />
       ) : (
@@ -215,14 +228,6 @@ export function StatsScreen() {
                 {stats.avgAttempts === 0 ? "—" : stats.avgAttempts.toFixed(2)}
               </span>
               <span className="stat-label">{t("stats.avgAttempts")}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-value">{stats.currentStreak}</span>
-              <span className="stat-label">{t("stats.currentStreak")}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-value">{stats.maxStreak}</span>
-              <span className="stat-label">{t("stats.maxStreak")}</span>
             </div>
           </div>
 
@@ -247,26 +252,6 @@ export function StatsScreen() {
             </p>
           </section>
 
-          <section className="card daily-stats-card">
-            <div>
-              <p className="eyebrow">{t("stats.daily")}</p>
-              {dailyStats.length === 0 ? (
-                <p className="muted">{t("daily.noHistory")}</p>
-              ) : (
-                dailyStats.map((item) => (
-                  <div key={item.language} className="daily-stats-row">
-                    <h2>{languageName(item.language, locale)}</h2>
-                    <p className="muted small">
-                      {t("stats.currentStreak")}: {item.currentStreak} ·{" "}
-                      {t("stats.maxStreak")}: {item.maxStreak} · {t("stats.games")}: {item.total} ·{" "}
-                      {t("stats.wins")}: {item.wins}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-          </section>
-
           <section className="card">
             <div className="section-heading">
               <h2>{t("stats.history")}</h2>
@@ -281,10 +266,7 @@ export function StatsScreen() {
                     <details>
                       <summary className="history-summary">
                         <span className="history-date">{formatDate(record.finishedAt, locale)}</span>
-                        <span className="history-config">
-                          {recordLabel(record, locale, t)}
-                          {record.dailyDate ? ` · ${record.dailyDate}` : ""}
-                        </span>
+                        <span className="history-config">{recordLabel(record, locale, t)}</span>
                         <span
                           className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
                         >
@@ -323,7 +305,7 @@ export function StatsScreen() {
           type="button"
           className="button button-danger"
           onClick={() => setClearOpen(true)}
-          disabled={games.length === 0}
+          disabled={games.length === 0 && activityDays.length === 0}
         >
           {t("stats.clear")}
         </button>

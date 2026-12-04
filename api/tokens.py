@@ -2,8 +2,7 @@
 
 Knowing a session id alone must never be enough to read or mutate a game.  The
 token is an HMAC of the session id under a server-only secret, so the server can
-re-issue it deterministically (for example when a daily game is reopened) while
-a client cannot forge it without the secret.
+re-issue it deterministically while a client cannot forge it without the secret.
 """
 
 from __future__ import annotations

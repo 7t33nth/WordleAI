@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../types";
+import { deriveActivityDaysFromGames } from "./activity";
 import { buildExport, isGameRecord, parseExport, recordFromState } from "./records";
 
 function state(overrides: Partial<GameState> = {}): GameState {
   return {
     session_id: "session-1",
-    kind: "infinite",
     config: {
       name: "en_5_normal",
       language: "en",
@@ -26,7 +26,6 @@ function state(overrides: Partial<GameState> = {}): GameState {
     guesses: [{ word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2] }],
     answer: "crane",
     assisted: false,
-    daily_date: null,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
     session_token: "token-1",
@@ -39,13 +38,15 @@ describe("recordFromState", () => {
     expect(recordFromState(state({ status: "in_progress", answer: null }))).toBeNull();
   });
 
-  it("persists a completed game", () => {
+  it("persists a completed game without Daily fields", () => {
     const record = recordFromState(state({ assisted: true }));
     expect(record).not.toBeNull();
     expect(record?.won).toBe(true);
     expect(record?.answer).toBe("crane");
     expect(record?.assisted).toBe(true);
     expect(record?.id).toBe("session-1");
+    expect(record).not.toHaveProperty("kind");
+    expect(record).not.toHaveProperty("dailyDate");
   });
 
   it("uses the server update time for the record timestamp", () => {
@@ -59,15 +60,38 @@ describe("recordFromState", () => {
 describe("export and import", () => {
   const record = recordFromState(state())!;
 
-  it("round-trips a valid export", () => {
-    const parsed = parseExport(buildExport([record]));
-    expect(parsed).toHaveLength(1);
-    expect(parsed[0].id).toBe(record.id);
+  it("round-trips games and activity days", () => {
+    const payload = buildExport([record], ["2026-01-02"]);
+    expect(payload.version).toBe(2);
+    expect(payload.games).toHaveLength(1);
+    expect(payload.activityDays).toEqual(
+      expect.arrayContaining(["2026-01-02", ...deriveActivityDaysFromGames([record])]),
+    );
+
+    const parsed = parseExport(payload);
+    expect(parsed.games).toHaveLength(1);
+    expect(parsed.games[0].id).toBe(record.id);
+    expect(parsed.activityDays).toEqual(payload.activityDays);
+  });
+
+  it("imports an old export without activity days and derives them from games", () => {
+    const legacy = { app: "WordleAI", version: 1, games: [record], exportedAt: "2026-01-01" };
+    const parsed = parseExport(legacy);
+    expect(parsed.games).toHaveLength(1);
+    expect(parsed.activityDays).toEqual(deriveActivityDaysFromGames([record]));
+  });
+
+  it("accepts records that still carry legacy Daily fields", () => {
+    const legacyRecord = { ...record, kind: "daily", dailyDate: "2026-01-01" };
+    expect(isGameRecord(legacyRecord)).toBe(true);
+    const parsed = parseExport([legacyRecord]);
+    expect(parsed.games[0].id).toBe(record.id);
   });
 
   it("rejects malformed payloads", () => {
     expect(() => parseExport({ games: [{ id: 1 }] })).toThrow();
     expect(() => parseExport({ games: "no" })).toThrow();
+    expect(() => parseExport(null)).toThrow();
     expect(isGameRecord({ id: "x" })).toBe(false);
   });
 });

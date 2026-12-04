@@ -1,7 +1,7 @@
 {
   "name": "WordleAI — игра в слова с ИИ",
   "short_name": "WordleAI",
-  "description": "Wordle-игра с ежедневным словом, статистикой и исследовательскими ИИ-инструментами.",
+  "description": "Wordle-игра со статистикой, серией игр и исследовательскими ИИ-инструментами.",
   "lang": "ru",
   "start_url": "/",
   "scope": "/",
@@ -32,12 +32,6 @@
     }
   ],
   "shortcuts": [
-    {
-      "name": "Daily",
-      "short_name": "Daily",
-      "url": "/#/daily",
-      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
-    },
     {
       "name": "AI Lab",
       "short_name": "Lab",

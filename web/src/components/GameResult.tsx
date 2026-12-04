@@ -7,14 +7,12 @@ export function GameResult({
   state,
   onNext,
   onHome,
-  onDaily,
   onCopy,
   copied,
 }: {
   state: GameState;
   onNext: () => void;
   onHome: () => void;
-  onDaily?: () => void;
   onCopy: (text: string) => void;
   copied: boolean;
 }) {
@@ -43,17 +41,9 @@ export function GameResult({
         </pre>
       ) : null}
       <div className="result-actions">
-        {state.kind === "daily" ? (
-          onDaily ? (
-            <button type="button" className="button button-primary" onClick={onDaily}>
-              {t("game.dailyNext")}
-            </button>
-          ) : null
-        ) : (
-          <button type="button" className="button button-primary" onClick={onNext}>
-            {t("game.nextGame")}
-          </button>
-        )}
+        <button type="button" className="button button-primary" onClick={onNext}>
+          {t("game.nextGame")}
+        </button>
         <button
           type="button"
           className="button button-secondary"

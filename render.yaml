@@ -14,7 +14,7 @@ services:
         value: /app/web/dist
       - key: WORDLE_SESSION_DB
         value: /data/sessions.sqlite3
-      - key: WORDLE_DAILY_SECRET
+      - key: WORDLE_SESSION_SECRET
         generateValue: true
       - key: WORDLE_TRUST_PROXY
         value: "true"

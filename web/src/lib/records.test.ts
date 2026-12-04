@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { GameState } from "../types";
+import type { ActiveGame, GameState } from "../types";
 import { deriveActivityDaysFromGames } from "./activity";
-import { buildExport, isGameRecord, parseExport, recordFromState } from "./records";
+import {
+  buildExport,
+  isCompletedActiveGame,
+  isGameRecord,
+  parseExport,
+  recordFromState,
+} from "./records";
 
 function state(overrides: Partial<GameState> = {}): GameState {
   return {
@@ -88,10 +94,43 @@ describe("export and import", () => {
     expect(parsed.games[0].id).toBe(record.id);
   });
 
+  it("keeps explicit version 2 activity days", () => {
+    const parsed = parseExport({
+      app: "WordleAI",
+      version: 2,
+      exportedAt: "2026-01-01",
+      games: [record],
+      activityDays: ["2020-05-05"],
+    });
+    expect(parsed.activityDays).toContain("2020-05-05");
+  });
+
   it("rejects malformed payloads", () => {
     expect(() => parseExport({ games: [{ id: 1 }] })).toThrow();
     expect(() => parseExport({ games: "no" })).toThrow();
     expect(() => parseExport(null)).toThrow();
     expect(isGameRecord({ id: "x" })).toBe(false);
+  });
+});
+
+describe("isCompletedActiveGame", () => {
+  const completed = recordFromState(state())!;
+  const active: ActiveGame = {
+    sessionId: completed.id,
+    sessionToken: "token-1",
+    config: "en_5_normal",
+    language: "en",
+  };
+
+  it("recognises a finished session by its completed record", () => {
+    expect(isCompletedActiveGame(active, [completed])).toBe(true);
+  });
+
+  it("keeps an unfinished session that has no completed record", () => {
+    expect(isCompletedActiveGame({ ...active, sessionId: "other" }, [completed])).toBe(false);
+  });
+
+  it("handles the absence of an active game", () => {
+    expect(isCompletedActiveGame(null, [completed])).toBe(false);
   });
 });

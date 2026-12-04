@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameRecord } from "../types";
 import {
+  activitySeedDays,
   addActivityDay,
   computeGameStreak,
   deriveActivityDaysFromGames,
@@ -60,6 +61,24 @@ describe("activity day storage", () => {
     expect(deriveActivityDaysFromGames(games)).toEqual(
       [...new Set(games.map((record) => localDateKeyFromIso(record.finishedAt)!))].sort(),
     );
+  });
+});
+
+describe("activity seeding", () => {
+  const completed = game({ id: "legacy", finishedAt: "2026-01-15T07:30:00Z" });
+
+  it("seeds an empty store from completed games", () => {
+    expect(activitySeedDays([], [completed])).toEqual([
+      localDateKeyFromIso(completed.finishedAt)!,
+    ]);
+  });
+
+  it("never re-derives historical days once activity exists", () => {
+    expect(activitySeedDays(["2026-01-14"], [completed])).toBeNull();
+  });
+
+  it("does not seed from an empty game history", () => {
+    expect(activitySeedDays([], [])).toBeNull();
   });
 });
 

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { api } from "../lib/api";
 import {
+  activitySeedDays,
   addActivityDay,
   computeGameStreak,
   deriveActivityDaysFromGames,
@@ -26,6 +27,7 @@ import {
   putGames,
 } from "../lib/db";
 import { localDateKey, millisecondsUntilNextLocalMidnight } from "../lib/localDate";
+import { isCompletedActiveGame } from "../lib/records";
 import { translate, type TranslationKey } from "../i18n";
 import {
   clearActive,
@@ -109,8 +111,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings]);
 
   // Load completed games and activity days together.  Databases created by
-  // older releases only have the games store; when the activity store is empty,
-  // the streak is seeded from the local date of each completed game.
+  // older releases only have the games store; the streak is seeded from the
+  // local date of each completed game exactly once, while an existing
+  // activity history is never re-derived (time zones can change the date).
   useEffect(() => {
     let cancelled = false;
     setGamesReady(false);
@@ -124,15 +127,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         } catch {
           days = [];
         }
-        const derived = deriveActivityDaysFromGames(loaded);
-        const merged = mergeActivityDays(days, derived);
-        if (merged.length > days.length) {
+        const seed = activitySeedDays(days, loaded);
+        if (seed) {
           try {
-            await putActivityDays(merged);
+            await putActivityDays(seed);
           } catch {
             /* Keep the derived streak available for this session. */
           }
-          days = merged;
+          days = seed;
         }
         if (!cancelled) {
           setGames(loaded);
@@ -326,10 +328,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const clearAllGames = useCallback(async () => {
+    // A finished session still stored as "active" would be written back to
+    // IndexedDB the next time GameScreen restores it.  Detect that case from
+    // the completed records (or, if state has not caught up, the store) and
+    // drop the active session after clearing.  An unfinished game has no
+    // completed record, so it stays resumable.
+    let activeIsFinished = isCompletedActiveGame(active, games);
+    if (active && !activeIsFinished) {
+      try {
+        activeIsFinished = isCompletedActiveGame(active, await getAllGames());
+      } catch {
+        /* If completion cannot be proven, keep the unfinished active game. */
+      }
+    }
     await clearAllLocalData();
     setGames([]);
     setActivityDays([]);
-  }, []);
+    if (activeIsFinished) setActiveGame(null);
+  }, [active, games, setActiveGame]);
 
   const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
   const reloadGames = useCallback(() => setGamesNonce((value) => value + 1), []);

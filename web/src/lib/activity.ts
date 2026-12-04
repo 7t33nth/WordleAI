@@ -45,6 +45,24 @@ export function deriveActivityDaysFromGames(games: readonly GameRecord[]): strin
 }
 
 /**
+ * Returns the historical days that should initialise an empty activity store,
+ * or null when the store already has history.
+ *
+ * Historical seeding runs once, when a pre-streak database is opened for the
+ * first time.  Once any activity day exists it is authoritative: completed
+ * games must not be re-derived on later launches because the local date of an
+ * old game can change when the device time zone changes.
+ */
+export function activitySeedDays(
+  existingDays: readonly string[],
+  games: readonly GameRecord[],
+): string[] | null {
+  if (existingDays.length > 0) return null;
+  const derived = deriveActivityDaysFromGames(games);
+  return derived.length > 0 ? derived : null;
+}
+
+/**
  * Current streak counts back from today (or yesterday if today is still
  * unplayed).  A gap of two or more days resets it.  The historical maximum
  * always describes the longest run of consecutive activity days.

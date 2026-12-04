@@ -1,4 +1,4 @@
-import type { GameRecord, GameState, Guess } from "../types";
+import type { ActiveGame, GameRecord, GameState, Guess } from "../types";
 import {
   deriveActivityDaysFromGames,
   mergeActivityDays,
@@ -23,6 +23,18 @@ export function recordFromState(state: GameState): GameRecord | null {
     guesses: state.guesses,
     finishedAt: state.updated_at ?? state.created_at ?? new Date().toISOString(),
   };
+}
+
+/**
+ * A finished active session is already represented by a completed game
+ * record.  Clearing statistics must also drop such an active session, while
+ * an unfinished game (which never has a completed record) stays resumable.
+ */
+export function isCompletedActiveGame(
+  active: ActiveGame | null,
+  games: readonly GameRecord[],
+): boolean {
+  return active !== null && games.some((game) => game.id === active.sessionId);
 }
 
 function isGuess(value: unknown): value is Guess {

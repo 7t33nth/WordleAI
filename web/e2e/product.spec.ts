@@ -45,12 +45,12 @@ test.describe("infinite game", () => {
         response.url().endsWith("/guesses") &&
         response.request().method() === "POST",
     );
-    await page.keyboard.type("slate");
+    await page.keyboard.type("aahed");
     await page.keyboard.press("Enter");
     const guessBody = await (await firstGuess).json();
     expect(guessBody.answer).toBeNull();
     expect(guessBody.status).toBe("in_progress");
-    expect(guessBody.guesses[0].word).toBe("slate");
+    expect(guessBody.guesses[0].word).toBe("aahed");
     expect(guessBody.kind).toBeUndefined();
     expect(guessBody.daily_date).toBeUndefined();
 
@@ -102,26 +102,62 @@ test.describe("infinite game", () => {
   });
 });
 
+test.describe("wheel configuration", () => {
+  test("selects a language from the wheel and starts that game", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+
+    const language = page.getByRole("listbox", { name: "Word language" });
+    await language.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator(".config-summary")).toContainText(/Russian/);
+
+    await page.getByRole("button", { name: "Start game" }).click();
+    await expect(page).toHaveURL(/#\/game/);
+    await expect(page.locator(".board")).toBeVisible();
+    await expect(page.locator(".game-title")).toContainText(/Russian/);
+  });
+});
+
+test.describe("BC live demo", () => {
+  test("streams a real BC trajectory and stops cleanly", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Watch BC live" }).first().click();
+    await expect(page).toHaveURL(/#\/demo/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/BC Live Demo/i);
+    await expect(page.locator(".bottom-nav")).toHaveCount(0);
+
+    const start = page.getByRole("button", { name: "Start" });
+    await expect(start).toBeEnabled();
+    await start.click();
+
+    await expect(page.locator(".trace-list li.shown").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".demo-agent-card")).toContainText(/BC online/i);
+
+    await page.getByRole("button", { name: "Stop" }).click();
+    await expect(page.getByText(/Ready to run a real BC inference episode/i)).toBeVisible();
+  });
+});
+
 test.describe("game streak", () => {
   test("counts one local day per accepted guess and survives reload", async ({ page }) => {
     await startInfinite(page);
-    await guess(page, "slate");
+    // "aahed" is a legal guess that is not an answer, so the game stays active.
+    await guess(page, "aahed");
 
     await nav(page, "Play");
-    const streakValues = page.locator(".streak-card .stat-value");
-    await expect(streakValues.first()).toHaveText("1");
-    await expect(streakValues.nth(1)).toHaveText("1");
+    await expect(page.locator(".streak-chip")).toContainText("1");
 
     // A second accepted guess on the same local date must not increment it.
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: /Continue/ }).click();
     await expect(page.locator(".board")).toBeVisible();
     await guess(page, "crane");
     await nav(page, "Play");
-    await expect(streakValues.first()).toHaveText("1");
+    await expect(page.locator(".streak-chip")).toContainText("1");
 
     // The streak is local state backed by IndexedDB, not the server session.
     await page.reload();
-    await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
+    await expect(page.locator(".streak-chip")).toContainText("1");
 
     await nav(page, "Stats");
     const statsStreak = page.locator(".streak-card .stat-value");
@@ -154,7 +190,7 @@ test.describe("local data", () => {
       await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
 
       await nav(page, "Play");
-      await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
+      await expect(page.locator(".streak-chip")).toContainText("1");
     } finally {
       await context.setOffline(false);
     }

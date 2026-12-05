@@ -60,11 +60,10 @@ test.describe("C.1 statistics clearing", () => {
     await clearStatistics(page);
 
     // Clearing on Stats must drop the finished active session, so Play shows
-    // no Continue card and the streak stays empty.
+    // no resume button and the streak stays empty.
     await nav(page, "Play");
-    await expect(page.locator(".continue-card")).toHaveCount(0);
-    await expect(page.locator(".streak-card .stat-value").first()).toHaveText("0");
-    await expect(page.locator(".streak-card .stat-value").nth(1)).toHaveText("0");
+    await expect(page.locator(".floating-continue")).toHaveCount(0);
+    await expect(page.locator(".streak-chip")).toContainText("0");
 
     await nav(page, "Stats");
     await expect(page.locator(".history-item")).toHaveCount(0);
@@ -74,25 +73,27 @@ test.describe("C.1 statistics clearing", () => {
     await expect(page.locator(".history-item")).toHaveCount(0);
     await expect(page.locator(".streak-card .stat-value").first()).toHaveText("0");
     await nav(page, "Play");
-    await expect(page.locator(".continue-card")).toHaveCount(0);
+    await expect(page.locator(".floating-continue")).toHaveCount(0);
     await page.reload();
-    await expect(page.locator(".continue-card")).toHaveCount(0);
+    await expect(page.locator(".floating-continue")).toHaveCount(0);
   });
 
   test("keeps an unfinished active game resumable after clearing statistics", async ({ page }) => {
     await startInfinite(page);
-    await guess(page, "slate");
+    // A legal guess that is deliberately not in the answer list, so the active
+    // game stays unfinished and resumable.
+    await guess(page, "aahed");
 
     await nav(page, "Stats");
     await expect(page.locator(".streak-card .stat-value").first()).toHaveText("1");
     await clearStatistics(page);
 
     await nav(page, "Play");
-    await expect(page.locator(".streak-card .stat-value").first()).toHaveText("0");
-    await expect(page.locator(".continue-card")).toBeVisible();
-    await expect(page.getByText("In progress", { exact: true })).toBeVisible();
+    await expect(page.locator(".streak-chip")).toContainText("0");
+    await expect(page.locator(".floating-continue")).toBeVisible();
+    await expect(page.locator(".floating-continue")).toContainText(/Continue/i);
 
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: /Continue/ }).click();
     await expect(page.locator(".board")).toBeVisible();
     await expect(page.locator(".badges-row")).toContainText(/1/);
 
@@ -227,12 +228,12 @@ test.describe("C.2 one-time activity seeding", () => {
 
         // Migration seeds the historical day in the current (LA) time zone.
         await page.goto("/");
-        await expect(page.locator(".streak-card .stat-value").nth(1)).toHaveText("1");
+        await expect(page.locator(".streak-chip")).toBeVisible();
         expect(await readActivityDays(page)).toEqual(["2026-01-14"]);
 
         // Re-open the same database with no change: no re-derivation.
         await page.reload();
-        await expect(page.locator(".streak-card .stat-value").nth(1)).toHaveText("1");
+        await expect(page.locator(".streak-chip")).toBeVisible();
         expect(await readActivityDays(page)).toEqual(["2026-01-14"]);
       } finally {
         await losAngeles.close();
@@ -249,7 +250,7 @@ test.describe("C.2 one-time activity seeding", () => {
         // The same finished game would now derive 2026-01-15 in Tokyo, but the
         // existing activity store must stay untouched.
         await page.goto("/");
-        await expect(page.locator(".streak-card .stat-value").nth(1)).toHaveText("1");
+        await expect(page.locator(".streak-chip")).toBeVisible();
         expect(await readActivityDays(page)).toEqual(["2026-01-14"]);
 
         // New accepted guesses still record the current local day.

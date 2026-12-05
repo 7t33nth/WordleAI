@@ -26,6 +26,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      - name: Install CPU PyTorch for BC tests
+        run: pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.3,<3"
+
+      - name: Verify shipped BC checkpoints
+        run: |
+          python - <<'PY'
+          from ui.services import BC_CHECKPOINTS, checkpoint_status, get_config
+          for name in BC_CHECKPOINTS:
+              status = checkpoint_status(get_config(name))
+              assert status.available, f"{name}: {status.reason}"
+          print(f"{len(BC_CHECKPOINTS)} BC checkpoints verified")
+          PY
+
       - name: Lint
         run: |
           ruff check .
@@ -88,6 +101,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev,product]"
+
+      - name: Install CPU PyTorch for BC
+        run: pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.3,<3"
 
       - name: Install frontend
         working-directory: web

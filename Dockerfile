@@ -12,6 +12,9 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
+    TORCH_NUM_THREADS=1 \
     WORDLE_PROJECT_ROOT=/app \
     WORDLE_WEB_DIST=/app/web/dist \
     WORDLE_SESSION_DB=/data/sessions.sqlite3
@@ -30,9 +33,21 @@ COPY data/en ./data/en
 COPY data/ru ./data/ru
 COPY data/README.md ./data/README.md
 
+# Original trained BC checkpoints shipped with the product.  They are small
+# (about 6 MB total) and are verified at startup/`/api/ai/bc` with a real
+# inference smoke test.
+COPY models/bc_en5/bc_model.pt ./models/bc_en5/bc_model.pt
+COPY models/bc_en5_hard_subset/bc_model.pt ./models/bc_en5_hard_subset/bc_model.pt
+COPY models/bc_multilength/bc_model.pt ./models/bc_multilength/bc_model.pt
+COPY models/bc_ru5/bc_model.pt ./models/bc_ru5/bc_model.pt
+COPY models/transfer_en7/fewshot_50/bc_model.pt ./models/transfer_en7/fewshot_50/bc_model.pt
+
 # Editable install keeps ``wordle``/``api`` importable from /app even if a
-# different ASGI server or working directory is used later.
-RUN pip install --upgrade pip && pip install -e ".[product]"
+# different ASGI server or working directory is used later.  CPU-only PyTorch
+# keeps the image small enough for free hosting and avoids CUDA wheels.
+RUN pip install --upgrade pip \
+    && pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.3,<3" \
+    && pip install -e ".[product]"
 
 COPY --from=web /app/web/dist ./web/dist
 

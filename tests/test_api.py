@@ -215,6 +215,72 @@ def test_ai_solve_returns_a_separate_demo_game(app: TestClient) -> None:
     assert payload["steps"][0]["guess"]
 
 
+def test_bc_status_reports_the_deployed_primary_agent(app: TestClient) -> None:
+    response = app.get("/api/ai/bc")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["primary"] == "bc"
+    models = {model["config"]: model for model in payload["models"]}
+    assert models["en_5_normal"]["available"] is True
+    assert models["en_5_normal"]["checkpoint"].endswith("bc_model.pt")
+    assert "en_5_strict" not in models
+
+
+def test_hint_uses_the_bc_agent(app: TestClient) -> None:
+    session_id = _session(app, "en_5_normal", "crane")
+    response = app.post(
+        f"/api/sessions/{session_id}/hint",
+        headers=_auth(app.app.state.settings, session_id),
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["hint"]["solver"] == "bc"
+    assert payload["hint"]["model_label"].startswith("BC")
+    assert payload["hint"]["word"]
+
+
+def test_hint_is_explicit_when_bc_is_unavailable(app: TestClient) -> None:
+    session_id = _session(app, "en_5_strict", "crane")
+    response = app.post(
+        f"/api/sessions/{session_id}/hint",
+        headers=_auth(app.app.state.settings, session_id),
+    )
+    assert response.status_code == 503
+    detail = response.json()["detail"]
+    assert detail["code"] == "bc_unavailable"
+    assert detail["message"]
+
+
+def test_ai_solve_reports_bc_as_the_primary_agent(app: TestClient) -> None:
+    response = app.post(
+        "/api/ai/solve",
+        json={"config": "en_5_normal", "solver": "bc", "seed": 11},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["solver"] == "bc"
+    assert payload["role"] == "primary"
+    assert payload["model"] == "bc"
+    assert payload["model_label"].startswith("BC")
+    assert payload["answer"]
+    assert 1 <= payload["attempts"] <= 6
+
+
+def test_lab_analyze_does_not_fall_back_to_a_baseline_hint(app: TestClient) -> None:
+    response = app.post(
+        "/api/lab/analyze",
+        json={
+            "config": "en_5_strict",
+            "guesses": [{"word": "crane", "signals": [0, 1, 0, 0, 0]}],
+            "include_hint": True,
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["hint"] is None
+    assert payload["hint_unavailable_reason"]
+
+
 def test_lab_analyze_filters_candidates(app: TestClient) -> None:
     response = app.post(
         "/api/lab/analyze",

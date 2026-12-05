@@ -18,5 +18,17 @@ data/bc
 results
 notebooks
 docs
-models
+# Ship only the trained BC checkpoints used by the product.
+models/*
+!models/bc_en5/
+!models/bc_en5/bc_model.pt
+!models/bc_en5_hard_subset/
+!models/bc_en5_hard_subset/bc_model.pt
+!models/bc_multilength/
+!models/bc_multilength/bc_model.pt
+!models/bc_ru5/
+!models/bc_ru5/bc_model.pt
+!models/transfer_en7/
+!models/transfer_en7/fewshot_50/
+!models/transfer_en7/fewshot_50/bc_model.pt
 *.sqlite3

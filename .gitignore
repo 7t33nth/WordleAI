@@ -28,6 +28,13 @@ models/**/*.zip
 models/**/*.pt
 models/**/*.pth
 models/**/*.ckpt
+
+# Shipped behavioral-cloning checkpoints (the product's trained agent)
+!models/bc_en5/bc_model.pt
+!models/bc_en5_hard_subset/bc_model.pt
+!models/bc_multilength/bc_model.pt
+!models/bc_ru5/bc_model.pt
+!models/transfer_en7/fewshot_50/bc_model.pt
 results/**/tmp/
 
 # Local environment

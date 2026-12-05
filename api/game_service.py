@@ -12,15 +12,18 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from solvers.entropy import CandidateTieBreakEntropySolver
 from ui.services import (
     SOLVER_LABELS,
     AssistantSession,
+    BCUnavailableError,
     available_solvers,
+    bc_hint,
+    bc_registry,
     checkpoint_status,
     get_config,
     get_matrix,
     run_ai_game,
+    torch_available,
 )
 from wordle.config import GameConfig, default_project_root
 from wordle.errors import GameOverError, WordleAIError
@@ -32,6 +35,8 @@ from .schemas import (
     AIStepOut,
     AnalyzeOut,
     AnalyzeRecordOut,
+    BCModelOut,
+    BCOut,
     BenchmarkOut,
     BenchmarkSolverOut,
     CatalogOut,
@@ -100,8 +105,10 @@ def catalog_out(catalog) -> CatalogOut:
     )
 
 
-def live_from_record(record: StoredSession) -> LiveGame:
-    config = get_config(record.config_name)
+def live_from_record(
+    record: StoredSession, root: str | Path | None = None
+) -> LiveGame:
+    config = get_config(record.config_name, root)
     matrix = get_matrix(config)
     game = WordleGame(config, matrix)
     game.reset(record.answer)
@@ -110,11 +117,13 @@ def live_from_record(record: StoredSession) -> LiveGame:
     return LiveGame(record=record, config=config, matrix=matrix, game=game)
 
 
-def open_game(store: SessionStore, session_id: str) -> LiveGame:
+def open_game(
+    store: SessionStore, session_id: str, root: str | Path | None = None
+) -> LiveGame:
     record = store.get(session_id)
     if record is None:
         raise KeyError(session_id)
-    return live_from_record(record)
+    return live_from_record(record, root)
 
 
 def state_out(live: LiveGame) -> GameStateOut:
@@ -158,24 +167,30 @@ def submit_guess(store: SessionStore, live: LiveGame, guess: str) -> GameStateOu
     return state_out(live)
 
 
-def make_hint(store: SessionStore, live: LiveGame) -> tuple[HintOut, GameStateOut]:
+def make_hint(
+    store: SessionStore,
+    live: LiveGame,
+    root: str | Path | None = None,
+) -> tuple[HintOut, GameStateOut]:
     # Marking the game as assisted must not write guesses or bump the version:
     # a concurrent guess is allowed to win without being overwritten by a hint.
     updated = store.mark_assisted(live.record.id)
     if updated is None:
         raise KeyError(live.record.id)
-    current = live_from_record(updated)
+    current = live_from_record(updated, root)
     if current.state.status is not GameStatus.IN_PROGRESS:
         raise GameOverError("This game is already finished.")
 
-    solver = CandidateTieBreakEntropySolver(current.matrix)
-    word = solver.select_guess(current.state)
-    entropy = getattr(solver, "last_entropy", None)
+    # The product hint is the trained BC agent.  If it is unavailable we raise
+    # BCUnavailableError; the route turns that into an explicit reason and never
+    # substitutes a B* baseline.
+    computed = bc_hint(current.config, current.state, root)
     hint = HintOut(
-        word=word,
-        entropy=float(entropy) if entropy is not None else None,
-        candidates=current.state.n_candidates,
-        legal_guesses=int(current.state.legal_guess_indices.size),
+        word=computed.word,
+        entropy=computed.entropy,
+        candidates=computed.n_candidates,
+        legal_guesses=computed.n_legal,
+        solver="bc",
     )
     return hint, state_out(current)
 
@@ -195,6 +210,7 @@ def solver_infos(config: GameConfig, root: str | Path | None = None) -> list[Sol
                 key=key,
                 label=label,
                 kind="learned" if is_bc else "algorithm",
+                role="primary" if is_bc else "baseline",
                 available=key in available,
                 reason=None
                 if key in available
@@ -206,6 +222,7 @@ def solver_infos(config: GameConfig, root: str | Path | None = None) -> list[Sol
             key="ppo",
             label="PPO — experimental reinforcement-learning policy",
             kind="experimental",
+            role="experimental",
             available=False,
             reason=(
                 "PPO is a documented negative result (collapsed policy) and is not "
@@ -214,6 +231,36 @@ def solver_infos(config: GameConfig, root: str | Path | None = None) -> list[Sol
         )
     )
     return infos
+
+
+def bc_out(root: str | Path | None = None) -> BCOut:
+    """Full status/metadata for every registered trained agent."""
+    infos = bc_registry(root, verify=True)
+    return BCOut(
+        torch_available=torch_available(),
+        models=[
+            BCModelOut(
+                config=info.config_name,
+                available=info.available,
+                reason=info.reason,
+                checkpoint=info.checkpoint,
+                parameters=info.parameters,
+                architecture=info.architecture,
+                training=info.training,
+                best_epoch=info.best_epoch,
+                best_monitor_loss=info.best_monitor_loss,
+                observation_version=info.observation_version,
+            )
+            for info in infos
+        ],
+    )
+
+
+def _solver_label(key: str) -> str:
+    for solver_key, label in SOLVER_LABELS:
+        if solver_key == key:
+            return label
+    return key
 
 
 def solve_with_ai(
@@ -229,9 +276,13 @@ def solve_with_ai(
     started = time.perf_counter()
     result = run_ai_game(config, matrix, answer, solver_key, seed=seed, root=root)
     duration = time.perf_counter() - started
+    is_bc = solver_key == "bc"
     return AISolveOut(
         config=config_out(config),
         solver=solver_key,
+        role="primary" if is_bc else "baseline",
+        model="bc" if is_bc else solver_key,
+        model_label=_solver_label(solver_key),
         seed=seed,
         answer=result.answer,
         status=result.status.value,
@@ -310,20 +361,27 @@ def analyze(
     feedback: list[tuple[str, list[int]]],
     *,
     include_hint: bool,
+    root: str | Path | None = None,
 ) -> AnalyzeOut:
-    session = AssistantSession(config, matrix)
+    session = AssistantSession(config, matrix, root=root)
     for word, signals in feedback:
         session.add_feedback(word, signals)
     state = session.state
     hint: HintOut | None = None
+    hint_unavailable_reason: str | None = None
     if include_hint:
-        computed = session.hint()
-        hint = HintOut(
-            word=computed.word,
-            entropy=computed.entropy,
-            candidates=computed.n_candidates,
-            legal_guesses=computed.n_legal,
-        )
+        try:
+            computed = bc_hint(config, state, root)
+        except BCUnavailableError as exc:
+            hint_unavailable_reason = exc.reason
+        else:
+            hint = HintOut(
+                word=computed.word,
+                entropy=computed.entropy,
+                candidates=computed.n_candidates,
+                legal_guesses=computed.n_legal,
+                solver="bc",
+            )
     candidates = session.candidate_words
     return AnalyzeOut(
         config=config_out(config),
@@ -340,6 +398,7 @@ def analyze(
         candidates_total=len(candidates),
         legal_guesses=int(state.legal_guess_indices.size),
         hint=hint,
+        hint_unavailable_reason=hint_unavailable_reason,
     )
 
 
@@ -350,6 +409,8 @@ def overview(catalog, config: GameConfig, root: str | Path | None = None) -> Ove
         notes=[
             "The game answer is chosen on the server and is never sent to the client "
             "before the game ends.",
+            "BC is the primary trained agent for hints, analysis and the live demo; "
+            "B0-B4 remain research baselines.",
             "BC options appear only when a checkpoint is deployed and passes a real "
             "load and compatibility check.",
             "PPO remains an experimental negative result and is not presented as working.",

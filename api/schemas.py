@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -68,6 +68,8 @@ class HintOut(BaseModel):
     candidates: int
     legal_guesses: int
     assisted: bool = True
+    solver: str = "bc"
+    model_label: str = "BC — trained behavioral-cloning agent"
 
 
 class HintResponse(BaseModel):
@@ -79,6 +81,7 @@ class SolverInfoOut(BaseModel):
     key: str
     label: str
     kind: Literal["algorithm", "learned", "experimental"]
+    role: Literal["primary", "baseline", "experimental"] = "baseline"
     available: bool
     reason: str | None = None
 
@@ -103,6 +106,9 @@ class AIStepOut(BaseModel):
 class AISolveOut(BaseModel):
     config: ConfigOut
     solver: str
+    role: str = "primary"
+    model: str = "bc"
+    model_label: str = "BC — trained behavioral-cloning agent"
     seed: int
     answer: str
     status: GameStatusLiteral
@@ -177,6 +183,26 @@ class AnalyzeOut(BaseModel):
     candidates_total: int
     legal_guesses: int
     hint: HintOut | None = None
+    hint_unavailable_reason: str | None = None
+
+
+class BCModelOut(BaseModel):
+    config: str
+    available: bool
+    reason: str | None = None
+    checkpoint: str | None = None
+    parameters: int | None = None
+    architecture: dict[str, Any] = Field(default_factory=dict)
+    training: dict[str, Any] = Field(default_factory=dict)
+    best_epoch: int | None = None
+    best_monitor_loss: float | None = None
+    observation_version: str | None = None
+
+
+class BCOut(BaseModel):
+    primary: str = "bc"
+    torch_available: bool
+    models: list[BCModelOut]
 
 
 class OverviewOut(BaseModel):

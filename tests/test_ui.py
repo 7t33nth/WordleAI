@@ -86,9 +86,12 @@ def test_ai_game_completes_with_b4(en5) -> None:
     assert result.steps[-1].guess == "crane"
 
 
-def test_bc_is_offered_only_when_registered() -> None:
-    config = get_config("en_6_normal")
-    assert "bc" not in dict(available_solvers(config))
+def test_bc_is_offered_only_when_registered(en5) -> None:
+    config, _ = en5
+    assert "bc" in dict(available_solvers(config))
+
+    unregistered = get_config("en_5_strict")
+    assert "bc" not in dict(available_solvers(unregistered))
 
 
 def test_cli_exposes_ui_command() -> None:

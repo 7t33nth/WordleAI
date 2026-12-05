@@ -28,7 +28,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ui.services import configure_matrix_cache, get_config, get_matrix, load_catalog
+from ui.services import (
+    BCUnavailableError,
+    bc_ready_summary,
+    configure_matrix_cache,
+    get_config,
+    get_matrix,
+    load_catalog,
+)
 from wordle.errors import GameOverError, IllegalGuessError, WordleAIError, WordValidationError
 
 from . import game_service
@@ -37,6 +44,7 @@ from .schemas import (
     AISolveRequest,
     AnalyzeOut,
     AnalyzeRequest,
+    BCOut,
     BenchmarkOut,
     BenchmarkRequest,
     CatalogOut,
@@ -187,12 +195,12 @@ def _authorized_live(request: Request, session_id: str, token: str | None):
             status_code=404,
             detail={"code": "unknown_session", "message": "Game session not found or expired."},
         )
-    return _live_or_404(_store(request), session_id)
+    return _live_or_404(_store(request), session_id, settings.project_root)
 
 
-def _live_or_404(store: SessionStore, session_id: str):
+def _live_or_404(store: SessionStore, session_id: str, root: str | Path | None = None):
     try:
-        return game_service.open_game(store, session_id)
+        return game_service.open_game(store, session_id, root)
     except KeyError as exc:
         raise HTTPException(
             status_code=404,
@@ -383,12 +391,17 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         except sqlite3.Error:
             database_ok = False
         ready_now = web_built and database_ok
+        try:
+            bc = bc_ready_summary(settings_.project_root)
+        except Exception:
+            bc = {"torch": False, "registered": 0, "available": 0}
         return JSONResponse(
             status_code=200 if ready_now else 503,
             content={
                 "status": "ready" if ready_now else "not_ready",
                 "web_built": web_built,
                 "database": database_ok,
+                "bc": bc,
             },
         )
 
@@ -423,9 +436,8 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             answer=answer,
             client_id=client_id,
         )
-        return _with_token(
-            request, game_service.state_out(game_service.live_from_record(record)), record.id
-        )
+        live = game_service.live_from_record(record, settings_.project_root)
+        return _with_token(request, game_service.state_out(live), record.id)
 
     @router.get(
         "/sessions/{session_id}",
@@ -489,9 +501,16 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         try:
             hint_out, state = await _run_ai(
                 request,
-                lambda: game_service.make_hint(_store(request), live),
+                lambda: game_service.make_hint(
+                    _store(request), live, _settings(request).project_root
+                ),
                 timeout=_settings(request).ai_timeout_seconds,
             )
+        except BCUnavailableError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "bc_unavailable", "message": exc.reason},
+            ) from exc
         except GameOverError as exc:
             raise HTTPException(
                 status_code=409,
@@ -515,6 +534,19 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
     ) -> list[SolverInfoOut]:
         game_config = _game_config(config, _settings(request).project_root)
         return game_service.solver_infos(game_config, _settings(request).project_root)
+
+    @router.get(
+        "/ai/bc",
+        response_model=BCOut,
+        dependencies=[Depends(_rate_limit("bc_status", 60, 60))],
+    )
+    async def ai_bc(request: Request) -> BCOut:
+        settings_ = _settings(request)
+        return await _run_ai(
+            request,
+            lambda: game_service.bc_out(settings_.project_root),
+            timeout=settings_.ai_timeout_seconds * 2,
+        )
 
     @router.post(
         "/ai/solve",
@@ -628,6 +660,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                     get_matrix(config),
                     feedback,
                     include_hint=payload.include_hint,
+                    root=settings_.project_root,
                 ),
                 timeout=settings_.ai_timeout_seconds,
             )

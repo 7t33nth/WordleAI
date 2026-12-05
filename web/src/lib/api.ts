@@ -1,6 +1,7 @@
 import type {
   AISolve,
   Analyze,
+  BCStatus,
   Benchmark,
   Catalog,
   Config,
@@ -109,10 +110,13 @@ export const api = {
   solvers: (config: string) =>
     request<SolverInfo[]>(`/api/ai/solvers?config=${encodeURIComponent(config)}`),
 
-  solve: (config: string, solver = "b4", seed?: number) =>
+  bcStatus: () => request<BCStatus>("/api/ai/bc"),
+
+  solve: (config: string, solver = "bc", seed?: number, signal?: AbortSignal) =>
     request<AISolve>("/api/ai/solve", {
       method: "POST",
       body: { config, solver, seed },
+      signal,
     }),
 
   benchmark: (config: string, solvers: string[], episodes: number, seed = 42) =>

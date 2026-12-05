@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Route = "home" | "game" | "stats" | "lab" | "settings";
+export type Route = "home" | "game" | "stats" | "lab" | "settings" | "demo";
 
-const ROUTES: Route[] = ["home", "game", "stats", "lab", "settings"];
+const ROUTES: Route[] = ["home", "game", "stats", "lab", "settings", "demo"];
 
 function parseHash(): Route {
   const value = window.location.hash.replace(/^#\/?/, "").split("?")[0];

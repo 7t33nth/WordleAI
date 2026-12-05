@@ -20,6 +20,7 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   stale_state: "error.stale_state",
   session_limit: "error.session_limit",
   ai_busy: "error.ai_busy",
+  bc_unavailable: "error.bc_unavailable",
 };
 
 export function errorKey(error: unknown): TranslationKey {
@@ -31,6 +32,9 @@ export function errorMessage(
   error: unknown,
   t: (key: TranslationKey, params?: Record<string, string | number>) => string,
 ): string {
+  if (error instanceof ApiError && error.code === "bc_unavailable" && error.message) {
+    return error.message;
+  }
   const key = errorKey(error);
   if (key === "error.generic" && error instanceof Error && error.message) return error.message;
   return t(key);

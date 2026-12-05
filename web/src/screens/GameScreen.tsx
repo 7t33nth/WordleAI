@@ -81,6 +81,15 @@ export function GameScreen() {
     };
   }, [active, persist, setActiveGame, t]);
 
+  // Persist whether the active session is finished so the floating "Continue"
+  // button only appears for genuinely unfinished games.
+  useEffect(() => {
+    if (!active || !state) return;
+    const finished = state.status !== "in_progress";
+    if (active.finished === finished) return;
+    setActiveGame({ ...active, finished });
+  }, [active, state, setActiveGame]);
+
   const triggerShake = () => {
     setShake(true);
     window.setTimeout(() => setShake(false), 450);
@@ -295,6 +304,13 @@ export function GameScreen() {
           >
             {t("game.solve")}
           </button>
+          <button
+            type="button"
+            className="button button-ghost button-small"
+            onClick={() => navigate("demo")}
+          >
+            {t("demo.short")}
+          </button>
         </div>
       </div>
 
@@ -328,13 +344,12 @@ export function GameScreen() {
       {hint ? (
         <section className="hint-card">
           <div>
-            <p className="eyebrow">{t("game.hintSuggestion")}</p>
+            <p className="eyebrow">{hint.model_label || t("game.hintSuggestion")}</p>
             <p className="hint-word">{hint.word}</p>
             <p className="muted small">
               {hint.entropy !== null
-                ? t("game.hintEntropy", { value: hint.entropy.toFixed(2) })
+                ? `${t("game.hintEntropy", { value: hint.entropy.toFixed(2) })} · `
                 : null}
-              {" · "}
               {t("game.hintCandidates", { n: hint.candidates })}
               {" · "}
               {t("game.hintLegal", { n: hint.legal_guesses })}

@@ -81,7 +81,24 @@ describe("loadActive", () => {
       sessionToken: "signed-token",
       config: "en_5_normal",
       language: "en",
+      finished: false,
     });
+  });
+
+  it("restores a finished flag when an active game has ended", async () => {
+    localStorage.setItem(
+      ACTIVE_KEY,
+      JSON.stringify({
+        sessionId: "session-2",
+        sessionToken: "signed-token",
+        config: "ru_5_normal",
+        language: "ru",
+        finished: true,
+      }),
+    );
+
+    const { loadActive } = await import("./storage");
+    expect(loadActive()).toMatchObject({ sessionId: "session-2", finished: true });
   });
 });
 

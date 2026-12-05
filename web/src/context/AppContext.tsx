@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api } from "../lib/api";
+import { api, ApiError } from "../lib/api";
 import {
   activitySeedDays,
   addActivityDay,
@@ -37,7 +37,14 @@ import {
   saveSettings,
   type LocalSettings,
 } from "../lib/storage";
-import type { ActiveGame, Catalog, GameRecord, Locale, ThemeMode } from "../types";
+import type {
+  ActiveGame,
+  BCStatus,
+  Catalog,
+  GameRecord,
+  Locale,
+  ThemeMode,
+} from "../types";
 import { useHashRoute, type Route } from "../hooks/useHashRoute";
 import { useInstallPrompt } from "../hooks/useInstallPrompt";
 import { useOnline } from "../hooks/useOnline";
@@ -62,6 +69,9 @@ interface AppContextValue {
   catalog: Catalog | null;
   catalogError: string | null;
   reloadCatalog: () => void;
+  bcStatus: BCStatus | null;
+  bcError: string | null;
+  reloadBC: () => void;
   games: GameRecord[];
   gamesReady: boolean;
   gamesError: string | null;
@@ -90,6 +100,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogNonce, setCatalogNonce] = useState(0);
+  const [bcStatus, setBcStatus] = useState<BCStatus | null>(null);
+  const [bcError, setBcError] = useState<string | null>(null);
+  const [bcNonce, setBcNonce] = useState(0);
   const [games, setGames] = useState<GameRecord[]>([]);
   const [gamesReady, setGamesReady] = useState(false);
   const [gamesError, setGamesError] = useState<string | null>(null);
@@ -237,6 +250,59 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [catalogNonce]);
 
+  // BC status is fetched independently so a slow first model verification never
+  // blocks the catalog or the playable UI.
+  useEffect(() => {
+    let cancelled = false;
+    setBcError(null);
+    api
+      .bcStatus()
+      .then((value) => {
+        if (!cancelled) setBcStatus(value);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setBcError(
+            error instanceof Error ? error.message : "Could not load the AI agent status.",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bcNonce]);
+
+  // Keep the persisted active session honest: a game finished in another tab (or
+  // before a reload) must not leave a stale "Continue" button on the home screen.
+  useEffect(() => {
+    if (!active || active.finished) return;
+    let cancelled = false;
+    api
+      .getSession(active.sessionId, active.sessionToken)
+      .then((state) => {
+        if (cancelled || state.status === "in_progress") return;
+        setActiveState((current) => {
+          if (!current || current.sessionId !== active.sessionId) return current;
+          const next = { ...current, finished: true };
+          saveActive(next);
+          return next;
+        });
+      })
+      .catch((caught: unknown) => {
+        if (cancelled) return;
+        if (caught instanceof ApiError && caught.code === "unknown_session") {
+          setActiveState((current) => {
+            if (!current || current.sessionId !== active.sessionId) return current;
+            clearActive();
+            return null;
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [active]);
+
   useEffect(() => {
     if (!toastState) return;
     const timer = window.setTimeout(() => setToastState(null), 3600);
@@ -348,6 +414,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [active, games, setActiveGame]);
 
   const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
+  const reloadBC = useCallback(() => setBcNonce((value) => value + 1), []);
   const reloadGames = useCallback(() => setGamesNonce((value) => value + 1), []);
   const applyUpdate = useCallback(() => {
     reloadAfterUpdate.current = true;
@@ -380,6 +447,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       catalog,
       catalogError,
       reloadCatalog,
+      bcStatus,
+      bcError,
+      reloadBC,
       games,
       gamesReady,
       gamesError,
@@ -414,6 +484,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       catalog,
       catalogError,
       reloadCatalog,
+      bcStatus,
+      bcError,
+      reloadBC,
       games,
       gamesReady,
       gamesError,

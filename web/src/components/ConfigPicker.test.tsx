@@ -1,0 +1,123 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { translate } from "../i18n";
+import type { Catalog, Config } from "../types";
+
+const mockApp = vi.hoisted(() => ({
+  bcStatus: null as unknown,
+  locale: "en",
+  t: (key: string, params?: Record<string, string | number>) =>
+    translate("en", key as never, params),
+}));
+
+vi.mock("../context/AppContext", () => ({
+  useApp: () => mockApp,
+}));
+
+import { ConfigPicker } from "./ConfigPicker";
+
+function config(overrides: Partial<Config> & Pick<Config, "name" | "language" | "word_length" | "mode">): Config {
+  return {
+    max_attempts: 6,
+    n_answers: 100,
+    n_guesses: 1000,
+    alphabet: [..."abcdefghijklmnopqrstuvwxyz"],
+    allow_repeat_guesses: false,
+    rule_set: "classic_v1",
+    letter_variants: {},
+    ...overrides,
+  };
+}
+
+const catalog: Catalog = {
+  errors: [],
+  languages: [
+    {
+      id: "en",
+      lengths: {
+        "4": [config({ name: "en_4_normal", language: "en", word_length: 4, mode: "normal" })],
+        "5": [
+          config({ name: "en_5_normal", language: "en", word_length: 5, mode: "normal" }),
+          config({ name: "en_5_hard", language: "en", word_length: 5, mode: "hard" }),
+          config({ name: "en_5_strict", language: "en", word_length: 5, mode: "strict_candidate" }),
+        ],
+      },
+    },
+    {
+      id: "ru",
+      lengths: {
+        "5": [config({ name: "ru_5_normal", language: "ru", word_length: 5, mode: "normal" })],
+      },
+    },
+  ],
+};
+
+function Harness({ initial, bcOnly = false }: { initial: string; bcOnly?: boolean }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <>
+      <span data-testid="value">{value}</span>
+      <ConfigPicker
+        catalog={catalog}
+        value={value}
+        onChange={setValue}
+        idPrefix="test"
+        bcOnly={bcOnly}
+      />
+    </>
+  );
+}
+
+describe("ConfigPicker", () => {
+  beforeEach(() => {
+    mockApp.bcStatus = null;
+  });
+
+  it("falls back to the nearest valid configuration in BC-only mode", async () => {
+    mockApp.bcStatus = {
+      primary: "bc",
+      torch_available: true,
+      models: [{ config: "en_5_normal", available: true }],
+    };
+
+    render(<Harness initial="en_5_strict" bcOnly />);
+
+    await waitFor(() => expect(screen.getByTestId("value")).toHaveTextContent("en_5_normal"));
+  });
+
+  it("disables languages, lengths and modes without a BC checkpoint", () => {
+    mockApp.bcStatus = {
+      primary: "bc",
+      torch_available: true,
+      models: [{ config: "en_5_normal", available: true }],
+    };
+
+    render(<Harness initial="en_5_normal" bcOnly />);
+
+    expect(screen.getByRole("option", { name: /English/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /Russian/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /4 letters/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /5 letters/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /Hard mode/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /Normal/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+});

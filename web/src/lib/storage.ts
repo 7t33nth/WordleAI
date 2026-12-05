@@ -102,6 +102,7 @@ export function loadActive(): ActiveGame | null {
       sessionToken: parsed.sessionToken,
       config: parsed.config,
       language: parsed.language,
+      finished: parsed.finished === true,
     };
   } catch {
     return null;

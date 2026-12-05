@@ -51,6 +51,8 @@ export interface Hint {
   candidates: number;
   legal_guesses: number;
   assisted: boolean;
+  solver: string;
+  model_label: string;
 }
 
 export interface HintResponse {
@@ -62,6 +64,7 @@ export interface SolverInfo {
   key: string;
   label: string;
   kind: "algorithm" | "learned" | "experimental";
+  role: "primary" | "baseline" | "experimental";
   available: boolean;
   reason: string | null;
 }
@@ -80,6 +83,9 @@ export interface AIStep {
 export interface AISolve {
   config: Config;
   solver: string;
+  role: string;
+  model: string;
+  model_label: string;
   seed: number;
   answer: string;
   status: GameStatus;
@@ -121,6 +127,26 @@ export interface Analyze {
   candidates_total: number;
   legal_guesses: number;
   hint: Hint | null;
+  hint_unavailable_reason: string | null;
+}
+
+export interface BCModel {
+  config: string;
+  available: boolean;
+  reason: string | null;
+  checkpoint: string | null;
+  parameters: number | null;
+  architecture: Record<string, unknown>;
+  training: Record<string, unknown>;
+  best_epoch: number | null;
+  best_monitor_loss: number | null;
+  observation_version: string | null;
+}
+
+export interface BCStatus {
+  primary: string;
+  torch_available: boolean;
+  models: BCModel[];
 }
 
 export interface Overview {
@@ -153,6 +179,8 @@ export interface ActiveGame {
   sessionToken: string;
   config: string;
   language: string;
+  /** Set once the server reports a final status; drives the floating resume button. */
+  finished?: boolean;
 }
 
 export type ThemeMode = "system" | "light" | "dark";

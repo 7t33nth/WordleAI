@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
-import { api, ApiError, findConfig } from "../lib/api";
+import { api, findConfig } from "../lib/api";
 import { configSummary, firstConfigName } from "../lib/format";
 import { errorMessage } from "../lib/errors";
-import type { Config, GameState } from "../types";
+import type { Config } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 
 function defaultConfigName(catalogNames: string[]): string {
   return catalogNames.includes("en_5_normal") ? "en_5_normal" : (catalogNames[0] ?? "");
+}
+
+function formatParameters(value: number | null): string {
+  if (!value) return "—";
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}k`;
+  return String(value);
 }
 
 export function HomeScreen() {
@@ -19,15 +26,14 @@ export function HomeScreen() {
     catalogError,
     reloadCatalog,
     navigate,
-    active,
     setActiveGame,
-    streak,
-    activityReady,
+    bcStatus,
+    bcError,
+    reloadBC,
   } = useApp();
   const [configName, setConfigName] = useState("");
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeState, setActiveState] = useState<GameState | null>(null);
 
   useEffect(() => {
     if (!catalog || configName) return;
@@ -40,29 +46,6 @@ export function HomeScreen() {
     setConfigName(defaultConfigName(names) || firstConfigName(catalog));
   }, [catalog, configName]);
 
-  useEffect(() => {
-    if (!active) {
-      setActiveState(null);
-      return;
-    }
-    let cancelled = false;
-    api
-      .getSession(active.sessionId, active.sessionToken)
-      .then((state) => {
-        if (!cancelled) setActiveState(state);
-      })
-      .catch((caught: unknown) => {
-        if (cancelled) return;
-        if (caught instanceof ApiError && caught.code === "unknown_session") {
-          setActiveGame(null);
-          setActiveState(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [active, setActiveGame]);
-
   const startInfinite = async () => {
     if (!configName) return;
     setStarting(true);
@@ -74,6 +57,7 @@ export function HomeScreen() {
         sessionToken: state.session_token ?? "",
         config: state.config.name,
         language: state.config.language,
+        finished: false,
       });
       navigate("game");
     } catch (caught) {
@@ -85,16 +69,27 @@ export function HomeScreen() {
 
   const selectedConfig: Config | null =
     catalog && configName ? findConfig(catalog, configName) : null;
-  const activeConfig = activeState?.config ?? null;
-  const activeFinished = activeState ? activeState.status !== "in_progress" : false;
+  const bcModel = bcStatus?.models.find((model) => model.config === configName) ?? null;
 
   return (
     <div className="screen home-screen">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">WordleAI</p>
+          <p className="eyebrow">WordleAI · BC agent</p>
           <h1>{t("home.heroTitle")}</h1>
           <p>{t("home.heroBody")}</p>
+          <div className="hero-actions">
+            <button type="button" className="button button-primary" onClick={() => navigate("demo")}>
+              {t("demo.launch")}
+            </button>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => navigate("lab")}
+            >
+              {t("nav.lab")}
+            </button>
+          </div>
         </div>
         <div className="hero-tiles" aria-hidden="true">
           {["W", "O", "R", "D", "L"].map((letter, index) => (
@@ -110,43 +105,15 @@ export function HomeScreen() {
         </div>
       </section>
 
-      {active && activeState ? (
-        <section className="card continue-card">
-          <div>
-            <p className="eyebrow">{t("home.continueTitle")}</p>
-            <h2>{t("game.title")}</h2>
-            <p className="muted">
-              {configSummary(activeConfig ?? activeState.config, locale, t)} ·{" "}
-              {t("common.attemptsShort", { n: activeState.attempts_used })}
-            </p>
+      <div className="home-grid home-grid-wide">
+        <section className="card new-game-card">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t("home.newGame")}</p>
+              <h2>{t("home.infiniteBody")}</h2>
+            </div>
+            <span className="badge badge-neutral">{t("home.wheelHint")}</span>
           </div>
-          <div className="continue-actions">
-            <span
-              className={`badge ${
-                activeFinished
-                  ? activeState.status === "won"
-                    ? "badge-success"
-                    : "badge-danger"
-                  : "badge-neutral"
-              }`}
-            >
-              {activeFinished
-                ? activeState.status === "won"
-                  ? t("common.won")
-                  : t("common.lost")
-                : t("common.inProgress")}
-            </span>
-            <button type="button" className="button button-primary" onClick={() => navigate("game")}>
-              {t("home.continue")}
-            </button>
-          </div>
-        </section>
-      ) : null}
-
-      <div className="home-grid">
-        <section className="card">
-          <p className="eyebrow">{t("home.newGame")}</p>
-          <h2>{t("home.infiniteBody")}</h2>
           {catalog ? (
             <>
               <ConfigPicker
@@ -157,7 +124,7 @@ export function HomeScreen() {
               />
               <button
                 type="button"
-                className="button button-primary button-wide"
+                className="button button-primary button-wide button-hero"
                 onClick={() => void startInfinite()}
                 disabled={starting || !selectedConfig}
               >
@@ -173,22 +140,61 @@ export function HomeScreen() {
           {error ? <ErrorBox message={error} /> : null}
         </section>
 
-        <section className="card streak-card">
-          <div>
-            <p className="eyebrow">{t("home.streakTitle")}</p>
-            <h2>{t("home.streakBody")}</h2>
-          </div>
-          <div className="streak-values">
-            <div className="stat-card">
-              <span className="stat-value">{activityReady ? streak.current : "—"}</span>
-              <span className="stat-label">{t("home.streakCurrent")}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-value">{activityReady ? streak.max : "—"}</span>
-              <span className="stat-label">{t("home.streakMax")}</span>
-            </div>
-          </div>
-          <p className="muted small">{t("home.streakNote")}</p>
+        <section className="card agent-card">
+          <p className="eyebrow">{t("home.agentTitle")}</p>
+          <h2>{t("home.agentBody")}</h2>
+          {bcError ? (
+            <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+          ) : !bcStatus ? (
+            <Loading label={t("home.agentChecking")} />
+          ) : (
+            <>
+              <div className="agent-status">
+                <span
+                  className={`agent-dot ${bcModel?.available ? "online" : "offline"}`}
+                  aria-hidden="true"
+                />
+                <div>
+                  <strong>
+                    {bcModel?.available ? t("home.agentReady") : t("home.agentUnavailable")}
+                  </strong>
+                  <p className="muted small">
+                    {bcModel?.available
+                      ? t("home.agentSelected", {
+                          config: selectedConfig
+                            ? configSummary(selectedConfig, locale, t)
+                            : configName,
+                        })
+                      : bcModel?.reason ?? t("home.agentNoCheckpoint")}
+                  </p>
+                </div>
+              </div>
+              <dl className="agent-facts">
+                <div>
+                  <dt>{t("home.agentParameters")}</dt>
+                  <dd>{formatParameters(bcModel?.parameters ?? null)}</dd>
+                </div>
+                <div>
+                  <dt>{t("home.agentModel")}</dt>
+                  <dd>{bcModel?.checkpoint?.split("/").slice(-2).join("/") ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>{t("home.agentCoverage")}</dt>
+                  <dd>
+                    {bcStatus.models.filter((model) => model.available).length} /{" "}
+                    {bcStatus.models.length}
+                  </dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                className="button button-secondary button-wide"
+                onClick={() => navigate("demo")}
+              >
+                {t("demo.launch")}
+              </button>
+            </>
+          )}
         </section>
       </div>
 

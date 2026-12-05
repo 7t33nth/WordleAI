@@ -50,7 +50,7 @@ export function AISolverPanel({
     setResult(null);
     setVisible(0);
     try {
-      const value = await api.solve(config.name, "b4");
+      const value = await api.solve(config.name, "bc");
       setResult(value);
     } catch (caught) {
       setError(errorMessage(caught, t));
@@ -99,6 +99,9 @@ export function AISolverPanel({
 
       {result ? (
         <div className="ai-result">
+          <p>
+            <span className="badge badge-success">{result.model_label}</span>
+          </p>
           <div className="ai-progress">
             <div
               className="ai-progress-bar"

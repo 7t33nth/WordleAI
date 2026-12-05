@@ -24,12 +24,22 @@ function solverLabel(key: string, solvers: SolverInfo[]): string {
 }
 
 export function LabScreen() {
-  const { t, locale, catalog, catalogError, reloadCatalog } = useApp();
+  const {
+    t,
+    locale,
+    catalog,
+    catalogError,
+    reloadCatalog,
+    bcStatus,
+    bcError,
+    reloadBC,
+    navigate,
+  } = useApp();
   const [tab, setTab] = useState<Tab>("benchmark");
   const [configName, setConfigName] = useState("");
   const [solvers, setSolvers] = useState<SolverInfo[]>([]);
   const [solverError, setSolverError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string[]>(["b4", "b3", "b2"]);
+  const [selected, setSelected] = useState<string[]>(["bc", "b4", "b3"]);
   const [episodes, setEpisodes] = useState(10);
   const [benchmark, setBenchmark] = useState<Benchmark | null>(null);
   const [benchLoading, setBenchLoading] = useState(false);
@@ -72,7 +82,9 @@ export function LabScreen() {
         const available = value.filter((solver) => solver.available).map((solver) => solver.key);
         setSelected((current) => {
           const kept = current.filter((key) => available.includes(key));
-          return kept.length > 0 ? kept : available.filter((key) => key !== "bc").slice(0, 3);
+          if (kept.length > 0) return kept;
+          const primary = available.filter((key) => key === "bc");
+          return [...primary, ...available.filter((key) => key !== "bc").slice(0, 2)];
         });
       })
       .catch((caught: unknown) => {
@@ -168,11 +180,44 @@ export function LabScreen() {
     <div className="screen lab-screen">
       <header className="page-header">
         <div>
-          <p className="eyebrow">WordleAI</p>
+          <p className="eyebrow">WordleAI · BC</p>
           <h1>{t("lab.title")}</h1>
           <p className="muted">{t("lab.subtitle")}</p>
         </div>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="button button-primary button-small"
+            onClick={() => navigate("demo")}
+          >
+            {t("demo.launch")}
+          </button>
+        </div>
       </header>
+
+      <section className="card agent-strip">
+        <div>
+          <p className="eyebrow">{t("lab.primaryTitle")}</p>
+          <p className="muted small">{t("lab.primaryBody")}</p>
+        </div>
+        {bcError ? (
+          <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+        ) : bcStatus ? (
+          <div className="agent-strip-stats">
+            <span className="badge badge-success">
+              {t("lab.primaryCoverage", {
+                ready: bcStatus.models.filter((model) => model.available).length,
+                total: bcStatus.models.length,
+              })}
+            </span>
+            <span className={`badge ${bcStatus.torch_available ? "badge-neutral" : "badge-danger"}`}>
+              {bcStatus.torch_available ? "PyTorch CPU" : "PyTorch missing"}
+            </span>
+          </div>
+        ) : (
+          <Loading label={t("home.agentChecking")} />
+        )}
+      </section>
 
       <div className="tabs" role="tablist">
         {(["benchmark", "assistant", "solvers"] as const).map((item) => (
@@ -375,16 +420,20 @@ export function LabScreen() {
               {analysis.hint ? (
                 <div className="hint-card">
                   <div>
-                    <p className="eyebrow">{t("lab.hint")}</p>
+                    <p className="eyebrow">{analysis.hint.model_label || t("lab.hint")}</p>
                     <p className="hint-word">{analysis.hint.word}</p>
                     <p className="muted small">
                       {analysis.hint.entropy !== null
-                        ? t("game.hintEntropy", { value: analysis.hint.entropy.toFixed(2) })
+                        ? `${t("game.hintEntropy", { value: analysis.hint.entropy.toFixed(2) })} · `
                         : null}
-                      {" · "}
                       {t("game.hintCandidates", { n: analysis.hint.candidates })}
                     </p>
                   </div>
+                </div>
+              ) : analysis.hint_unavailable_reason ? (
+                <div className="notice notice-warning">
+                  <strong>{t("lab.hintUnavailable")}</strong>
+                  <p className="muted small">{analysis.hint_unavailable_reason}</p>
                 </div>
               ) : null}
 
@@ -431,18 +480,26 @@ export function LabScreen() {
                 <div>
                   <strong>{solver.label}</strong>
                   <p className="muted small">
-                    {solver.kind === "learned"
-                      ? "Behavioral cloning"
-                      : solver.kind === "experimental"
-                        ? t("lab.experimental")
-                        : t("lab.ready")}
+                    {solver.role === "primary"
+                      ? t("lab.primaryRole")
+                      : solver.kind === "learned"
+                        ? "Behavioral cloning"
+                        : solver.kind === "experimental"
+                          ? t("lab.experimental")
+                          : t("lab.baselineRole")}
                   </p>
                   {!solver.available && solver.reason ? (
                     <p className="muted small">{solver.reason}</p>
                   ) : null}
                 </div>
                 <span
-                  className={`badge ${solver.available ? "badge-success" : "badge-neutral"}`}
+                  className={`badge ${
+                    solver.role === "primary"
+                      ? "badge-primary"
+                      : solver.available
+                        ? "badge-success"
+                        : "badge-neutral"
+                  }`}
                 >
                   {solver.available ? t("lab.available") : t("lab.unavailable")}
                 </span>

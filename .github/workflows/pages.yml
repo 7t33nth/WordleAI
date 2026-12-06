@@ -1,0 +1,70 @@
+name: Research site
+
+# Publishes the standalone static research note in research-site/.
+#
+# This workflow is separate from ci.yml and does not run any Python/Node
+# product tests, so it cannot interfere with the existing CI pipeline.
+#
+# Activation (one-time, repository owner):
+#   1. Make the repository eligible for GitHub Pages (public repository, or a
+#      plan that supports Pages for private repositories).
+#   2. Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+#   3. Run this workflow from the Actions tab, or push to main.
+#
+# The expected project URL is https://7t33nth.github.io/WordleAI/.
+# Do not set `enablement: true` here: the workflow must not change repository
+# settings by itself.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research-site/**"
+      - "scripts/validate_research_site.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate research-site output
+        run: python scripts/validate_research_site.py
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: research-site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

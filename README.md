@@ -321,6 +321,29 @@ python scripts/run_stage8_russian.py
 * [Stage 8: русский язык](docs/stage8_russian.md)
 * [Stage 9: UI](docs/stage9_ui.md)
 * [Stage 3 runbook: BC/PPO](docs/training_en5.md)
+* [Research website: публикация и активация](docs/research_website.md)
+
+## Research website
+
+Исследовательская записка вынесена в отдельный статический сайт
+[`research-site/`](research-site/). Он не зависит от React, FastAPI или Render,
+использует относительные ассеты и публикуется через GitHub Pages workflow
+`.github/workflows/pages.yml`.
+
+Ожидаемый адрес проекта: **https://7t33nth.github.io/WordleAI/**. На момент
+подготовки репозиторий выглядит приватным (неаутентифицированный запрос к
+GitHub возвращает 404), поэтому для публикации владельцу нужно включить GitHub
+Pages: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Видимость репозитория и настройки Pages в рамках этой работы не менялись, сайт
+не публиковался. Точные шаги, проверка и ограничения описаны в
+[`docs/research_website.md`](docs/research_website.md).
+
+Локальная проверка:
+
+```powershell
+python -m http.server 8000 --directory research-site
+python scripts/validate_research_site.py
+```
 
 ## Структура результатов
 

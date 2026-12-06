@@ -44,6 +44,7 @@ export const en = {
   "common.error": "Something went wrong",
   "common.words": "{n} words",
   "common.letters": "{n} letters",
+  "common.opensInNewTab": "opens in a new tab",
 
   "home.heroTitle": "Guess the word. Learn from the AI.",
   "home.heroBody":
@@ -168,7 +169,81 @@ export const en = {
   "stats.assistedGames": "Assisted games: {n}",
 
   "lab.title": "AI Lab",
-  "lab.subtitle": "Research tools built on the same core as the game.",
+  "lab.subtitle": "How a behavioral-cloning agent learned to play Wordle.",
+  "lab.heroEyebrow": "Behavioral cloning · live inference",
+  "lab.heroTitle": "Meet the agent behind the hints.",
+  "lab.heroBody":
+    "A 233k-parameter neural scorer learns to imitate the B4 entropy expert. Watch a real episode, then follow the evidence from the research project.",
+  "lab.heroPrimary": "Watch the BC live demo",
+  "lab.heroSecondary": "Explore the research",
+  "lab.heroNote": "Real server inference · no scripted moves",
+  "lab.heroStatParams": "Parameters",
+  "lab.heroStatParamsValue": "233,443",
+  "lab.heroStatWin": "Test win rate",
+  "lab.heroStatWinValue": "100%",
+  "lab.heroStatLatency": "p95 decision latency",
+  "lab.heroStatLatencyValue": "37.5 ms",
+  "lab.heroStatCoverage": "Checkpoint coverage",
+  "lab.heroCoverage": "{ready} / {total} configs",
+  "lab.meetEyebrow": "The method",
+  "lab.meetTitle": "Meet the Agent",
+  "lab.meetBody":
+    "The app's AI is not a hand-written heuristic. It is a candidate scorer trained by behavioral cloning to reproduce the decisions of B4, the strongest entropy baseline, on 5,594 expert decisions from 1,620 training games.",
+  "lab.meetStep1Title": "Expert rollouts",
+  "lab.meetStep1Body": "B4 plays the training split and records every state → action pair.",
+  "lab.meetStep2Title": "Features",
+  "lab.meetStep2Body":
+    "Each decision becomes a 1,345-dimensional observation plus 35 relation features.",
+  "lab.meetStep3Title": "Candidate scorer",
+  "lab.meetStep3Body":
+    "A small convolutional scorer ranks every legal guess. It has 233,443 parameters.",
+  "lab.meetStep4Title": "Argmax",
+  "lab.meetStep4Body":
+    "At inference it selects the highest-scoring legal action. No search, no lookahead.",
+  "lab.meetFactDataset": "Training decisions",
+  "lab.meetFactDatasetValue": "5,594",
+  "lab.meetFactValidation": "Validation top-1",
+  "lab.meetFactValidationValue": "98.1%",
+  "lab.meetFactEpoch": "Best epoch",
+  "lab.meetFactEpochValue": "28 / 30",
+  "lab.meetFactLatency": "p95 latency",
+  "lab.meetFactLatencyValue": "37.5 ms",
+  "lab.highlightsEyebrow": "Research highlights",
+  "lab.highlightsTitle": "Four findings, with context",
+  "lab.highlightsBody":
+    "Every number is taken from the frozen evaluation artifacts. Each card states the game, split, sample size and comparator.",
+  "lab.highlight1Metric": "100%",
+  "lab.highlight1Title": "Clones the expert, not just the win rate",
+  "lab.highlight1Body":
+    "On the canonical English 5-letter test set, BC wins all 348 games and averages 3.497 attempts; B4 averages 3.491. The paired difference is +0.0057 attempts (95% CI −0.0144 to +0.0259), and 96.3% of full trajectories are identical.",
+  "lab.highlight1Context": "en_5_normal · normal mode · test split · n = 348 · comparator B4",
+  "lab.highlight2Metric": "11.4×",
+  "lab.highlight2Title": "Faster decisions at the same accuracy",
+  "lab.highlight2Body":
+    "BC's p95 decision time is 37.5 ms versus 426.6 ms for B4 on the same test set, an 11.4× reduction. Inference is one forward pass over legal actions, not an entropy sweep.",
+  "lab.highlight2Context": "en_5_normal · test split · 1,217 BC vs 1,215 B4 decisions",
+  "lab.highlight3Metric": "100%",
+  "lab.highlight3Title": "Zero-shot to a new word length",
+  "lab.highlight3Body":
+    "Trained on lengths 4 and 6 only, the multi-length model wins all 40 en_7 test games at 2.825 attempts without seeing a 7-letter word. Five expert demonstrations improve this to 2.525; training from scratch on 50 games reaches only 5.0%.",
+  "lab.highlight3Context": "en_7_normal · normal mode · test split · n = 40 · comparator B4 at 2.400",
+  "lab.highlight4Metric": "93.3%",
+  "lab.highlight4Title": "The boundary is real",
+  "lab.highlight4Body":
+    "Hard Mode lowers BC to 93.3% (56/60) versus B4's 100%. Russian lowers BC to 96.0% (72/75) versus B4's 100%. PPO, the reinforcement-learning alternative, wins 1 of 348 English test games.",
+  "lab.highlight4Context":
+    "en_5_hard 60 shared · ru_5_normal 75 test · en_5_normal 348 test",
+  "lab.researchCtaTitle": "Read the full research story",
+  "lab.researchCtaBody":
+    "Methodology, every experiment, the negative results, and the exact reproduction commands.",
+  "lab.researchCtaAction": "Explore the research",
+  "lab.researchCtaSecondary": "Source on GitHub",
+  "lab.researchCtaNote":
+    "The research site is a standalone static publication. It opens in a new tab.",
+  "lab.toolsEyebrow": "Lab tools",
+  "lab.toolsTitle": "Try the agent yourself",
+  "lab.toolsBody":
+    "The benchmark UI has moved out of the product. The assistant and solver inventory remain available for hands-on inspection.",
   "lab.tab.benchmark": "Benchmark",
   "lab.tab.assistant": "Assistant",
   "lab.tab.solvers": "Solvers",
@@ -371,6 +446,7 @@ export const ru: Record<TranslationKey, string> = {
   "common.error": "Что-то пошло не так",
   "common.words": "{n} слов",
   "common.letters": "{n} букв",
+  "common.opensInNewTab": "открывается в новой вкладке",
 
   "home.heroTitle": "Угадайте слово. Посмотрите, как думает ИИ.",
   "home.heroBody":
@@ -496,7 +572,81 @@ export const ru: Record<TranslationKey, string> = {
   "stats.assistedGames": "Игр с подсказкой: {n}",
 
   "lab.title": "AI Lab",
-  "lab.subtitle": "Исследовательские инструменты на том же ядре, что и игра.",
+  "lab.subtitle": "Как агент на behavioral cloning научился играть в Wordle.",
+  "lab.heroEyebrow": "Behavioral cloning · живой инференс",
+  "lab.heroTitle": "Познакомьтесь с агентом, который стоит за подсказками.",
+  "lab.heroBody":
+    "Небольшой нейросетевой scorer на 233 тыс. параметров учится имитировать энтропийного эксперта B4. Посмотрите реальный эпизод и изучите доказательства исследовательского проекта.",
+  "lab.heroPrimary": "Смотреть BC-демо",
+  "lab.heroSecondary": "Открыть исследование",
+  "lab.heroNote": "Реальный инференс на сервере · без сценарных ходов",
+  "lab.heroStatParams": "Параметры",
+  "lab.heroStatParamsValue": "233 443",
+  "lab.heroStatWin": "Победы на тесте",
+  "lab.heroStatWinValue": "100%",
+  "lab.heroStatLatency": "p95 задержки решения",
+  "lab.heroStatLatencyValue": "37,5 мс",
+  "lab.heroStatCoverage": "Покрытие чекпоинтов",
+  "lab.heroCoverage": "{ready} / {total} конфигураций",
+  "lab.meetEyebrow": "Метод",
+  "lab.meetTitle": "Познакомьтесь с агентом",
+  "lab.meetBody":
+    "ИИ приложения — не написанная вручную эвристика. Это candidate scorer, обученный behavioral cloning воспроизводить решения B4, самого сильного энтропийного baseline, на 5 594 экспертных решениях из 1 620 тренировочных партий.",
+  "lab.meetStep1Title": "Экспертные траектории",
+  "lab.meetStep1Body": "B4 играет train-сплит и записывает каждую пару состояние → действие.",
+  "lab.meetStep2Title": "Признаки",
+  "lab.meetStep2Body":
+    "Каждое решение превращается в наблюдение из 1 345 признаков плюс 35 relation-признаков.",
+  "lab.meetStep3Title": "Candidate scorer",
+  "lab.meetStep3Body":
+    "Небольшой свёрточный scorer ранжирует каждую легальную догадку. В нём 233 443 параметра.",
+  "lab.meetStep4Title": "Argmax",
+  "lab.meetStep4Body":
+    "На инференсе выбирается лучшее легальное действие. Без поиска и lookahead.",
+  "lab.meetFactDataset": "Тренировочные решения",
+  "lab.meetFactDatasetValue": "5 594",
+  "lab.meetFactValidation": "Точность top-1 на валидации",
+  "lab.meetFactValidationValue": "98,1%",
+  "lab.meetFactEpoch": "Лучшая эпоха",
+  "lab.meetFactEpochValue": "28 / 30",
+  "lab.meetFactLatency": "p95 задержки",
+  "lab.meetFactLatencyValue": "37,5 мс",
+  "lab.highlightsEyebrow": "Главные результаты",
+  "lab.highlightsTitle": "Четыре вывода с контекстом",
+  "lab.highlightsBody":
+    "Каждое число взято из замороженных артефактов оценки. В каждой карточке указаны игра, сплит, размер выборки и компаратор.",
+  "lab.highlight1Metric": "100%",
+  "lab.highlight1Title": "Воспроизводит эксперта, а не только win rate",
+  "lab.highlight1Body":
+    "На каноническом английском тесте из 5-буквенных слов BC выигрывает все 348 партий и в среднем тратит 3,497 попытки; у B4 — 3,491. Парная разница +0,0057 попытки (95% ДИ −0,0144…+0,0259), а 96,3% полных траекторий совпадают.",
+  "lab.highlight1Context": "en_5_normal · обычный режим · test · n = 348 · компаратор B4",
+  "lab.highlight2Metric": "11,4×",
+  "lab.highlight2Title": "Быстрее при той же точности",
+  "lab.highlight2Body":
+    "p95 времени решения у BC — 37,5 мс против 426,6 мс у B4 на том же тесте, снижение в 11,4 раза. Инференс — один forward pass по легальным действиям, а не перебор энтропии.",
+  "lab.highlight2Context": "en_5_normal · test · 1 217 решений BC против 1 215 у B4",
+  "lab.highlight3Metric": "100%",
+  "lab.highlight3Title": "Zero-shot на новой длине слова",
+  "lab.highlight3Body":
+    "Модель, обученная только на длинах 4 и 6, выигрывает все 40 тестовых партий en_7 в среднем за 2,825 попытки, не видя ни одного 7-буквенного слова. Пять экспертных демонстраций улучшают результат до 2,525; обучение с нуля на 50 партиях даёт лишь 5,0%.",
+  "lab.highlight3Context": "en_7_normal · обычный режим · test · n = 40 · компаратор B4 — 2,400",
+  "lab.highlight4Metric": "93,3%",
+  "lab.highlight4Title": "Граница возможностей реальна",
+  "lab.highlight4Body":
+    "Hard Mode снижает результат BC до 93,3% (56/60) против 100% у B4. Русский язык снижает BC до 96,0% (72/75) против 100% у B4. PPO, альтернатива с обучением с подкреплением, выигрывает 1 партию из 348 на английском тесте.",
+  "lab.highlight4Context":
+    "en_5_hard 60 общих · ru_5_normal 75 test · en_5_normal 348 test",
+  "lab.researchCtaTitle": "Прочитать полную историю исследования",
+  "lab.researchCtaBody":
+    "Методология, все эксперименты, отрицательные результаты и точные команды воспроизведения.",
+  "lab.researchCtaAction": "Открыть исследование",
+  "lab.researchCtaSecondary": "Исходный код на GitHub",
+  "lab.researchCtaNote":
+    "Сайт исследования — отдельная статическая публикация. Он открывается в новой вкладке.",
+  "lab.toolsEyebrow": "Инструменты лаборатории",
+  "lab.toolsTitle": "Попробуйте агента сами",
+  "lab.toolsBody":
+    "UI бенчмарка убран из продукта. Помощник по кандидатам и инвентарь решателей остаются для ручной проверки.",
   "lab.tab.benchmark": "Бенчмарк",
   "lab.tab.assistant": "Помощник",
   "lab.tab.solvers": "Решатели",

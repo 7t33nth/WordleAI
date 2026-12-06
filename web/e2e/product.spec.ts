@@ -139,6 +139,27 @@ test.describe("BC live demo", () => {
   });
 });
 
+test.describe("AI Lab", () => {
+  test("leads with the BC story and the external research publication", async ({ page }) => {
+    await page.goto("/");
+    await nav(page, "AI Lab");
+
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Meet the agent behind the hints/i,
+    );
+    await expect(page.getByRole("tab", { name: /benchmark/i })).toHaveCount(0);
+    await expect(page.getByText(/Four findings, with context/i)).toBeVisible();
+
+    const research = page.getByRole("link", { name: /explore the research/i }).first();
+    await expect(research).toHaveAttribute("href", "https://7t33nth.github.io/WordleAI/");
+    await expect(research).toHaveAttribute("target", "_blank");
+    await expect(research).toHaveAttribute("rel", "noopener noreferrer");
+
+    await page.getByRole("button", { name: /Watch the BC live demo/i }).click();
+    await expect(page).toHaveURL(/#\/demo/);
+  });
+});
+
 test.describe("game streak", () => {
   test("counts one local day per accepted guess and survives reload", async ({ page }) => {
     await startInfinite(page);

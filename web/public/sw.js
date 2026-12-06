@@ -5,10 +5,11 @@
  * network-only: offline play is intentionally not simulated.  When the network
  * is unavailable the UI explains that a connection is required.
  */
-const CACHE_VERSION = "wordleai-shell-v3";
+const CACHE_VERSION = "wordleai-shell-v4";
 const SHELL_URLS = [
   "/",
   "/index.html",
+  "/theme-init.js",
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",

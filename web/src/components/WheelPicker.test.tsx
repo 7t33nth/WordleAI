@@ -31,8 +31,8 @@ describe("WheelPicker", () => {
     );
 
     await user.keyboard("{ArrowRight}");
-    // German is disabled, so the selection stays on Russian.
-    expect(screen.getByRole("option", { name: /Russian/ })).toHaveAttribute(
+    // German is disabled, so the endless wheel skips it and wraps to English.
+    expect(screen.getByRole("option", { name: /English/ })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -57,5 +57,12 @@ describe("WheelPicker", () => {
       "aria-selected",
       "true",
     );
+  });
+
+  it("renders repeated copies while exposing only one set of options", () => {
+    const { container } = render(<Harness />);
+
+    expect(container.querySelectorAll(".wheel-item")).toHaveLength(options.length * 3);
+    expect(screen.getAllByRole("option")).toHaveLength(options.length);
   });
 });

@@ -117,6 +117,26 @@ test.describe("wheel configuration", () => {
     await expect(page.locator(".board")).toBeVisible();
     await expect(page.locator(".game-title")).toContainText(/Russian/);
   });
+
+  test("keeps spinning endlessly instead of stopping at the last option", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+
+    const language = page.getByRole("listbox", { name: "Word language" });
+    const summary = page.locator(".config-summary");
+    await expect(summary).toContainText(/English/);
+
+    const seen = new Set<string>();
+    for (let step = 0; step < 6; step += 1) {
+      // The E2E project emulates a touch device, where Playwright's mouse wheel
+      // is ignored. Dispatch the same wheel event the desktop handler receives.
+      await language.dispatchEvent("wheel", { deltaY: 180 });
+      await page.waitForTimeout(650);
+      seen.add((await summary.innerText()).includes("Russian") ? "Russian" : "English");
+    }
+
+    expect([...seen].sort()).toEqual(["English", "Russian"]);
+  });
 });
 
 test.describe("BC live demo", () => {

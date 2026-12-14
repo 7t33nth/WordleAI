@@ -5,11 +5,12 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { GameResult } from "../components/GameResult";
 import { Keyboard } from "../components/Keyboard";
 import { Modal } from "../components/Modal";
+import { Icon } from "../components/Icon";
 import { useApp } from "../context/AppContext";
 import { api, ApiError } from "../lib/api";
 import { copyText } from "../lib/clipboard";
 import { errorMessage } from "../lib/errors";
-import { configSummary, normalizeInput } from "../lib/format";
+import { configSummary, languageName, modeLabel, normalizeInput } from "../lib/format";
 import { recordFromState } from "../lib/records";
 import type { GameState, Hint } from "../types";
 
@@ -272,21 +273,33 @@ export function GameScreen() {
   }
 
   const over = state.status !== "in_progress";
+  const remaining = Math.max(0, state.remaining_attempts);
 
   return (
     <div className="screen game-screen">
-      <div className="game-header">
+      <header className="game-header">
         <button
           type="button"
-          className="icon-button"
+          className="icon-button game-back"
           onClick={() => navigate("home")}
           aria-label={t("common.back")}
         >
-          ←
+          <Icon name="arrow-left" size={20} />
         </button>
         <div className="game-title">
           <p className="eyebrow">{t("game.title")}</p>
           <h1>{configSummary(state.config, locale, t)}</h1>
+          <div className="badges-row">
+            {state.assisted ? (
+              <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
+            ) : null}
+            <span className="badge badge-neutral">
+              {t("game.triesBadge", {
+                used: state.attempts_used,
+                max: state.max_attempts,
+              })}
+            </span>
+          </div>
         </div>
         <div className="game-actions">
           <button
@@ -295,119 +308,201 @@ export function GameScreen() {
             onClick={() => setModal("hint")}
             disabled={over || submitting}
           >
-            {t("game.hint")}
+            <Icon name="spark" size={15} />
+            <span>{t("game.hint")}</span>
           </button>
           <button
             type="button"
             className="button button-secondary button-small"
             onClick={() => setModal("ai")}
           >
-            {t("game.solve")}
+            <Icon name="brain" size={15} />
+            <span>{t("game.solve")}</span>
           </button>
           <button
             type="button"
-            className="button button-ghost button-small"
+            className="button button-secondary button-small"
             onClick={() => navigate("demo")}
           >
-            {t("demo.short")}
+            <Icon name="play" size={14} />
+            <span>{t("demo.short")}</span>
           </button>
         </div>
-      </div>
-
-      <div className="badges-row">
-        {state.assisted ? (
-          <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
-        ) : null}
-        <span className="badge badge-neutral">
-          {t("common.attemptsShort", { n: state.attempts_used })}
-        </span>
-      </div>
+      </header>
 
       {!online ? (
         <div className="offline-note" role="status">
+          <Icon name="info" size={16} />
           <strong>{t("pwa.offlineTitle")}</strong>
           <span>{t("pwa.offlineBody")}</span>
         </div>
       ) : null}
 
-      <Board
-        config={state.config}
-        guesses={state.guesses}
-        current={current}
-        status={state.status}
-        animateIndex={animateIndex}
-        shake={shake}
-      />
+      <div className="game-layout">
+        <section className="game-stage card" aria-label={t("game.title")}>
+          <div className="game-stage-head">
+            <div className="attempt-progress">
+              <div className="attempt-dots" aria-hidden="true">
+                {Array.from({ length: state.max_attempts }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`attempt-dot ${index < state.attempts_used ? "used" : ""} ${
+                      index === state.attempts_used && !over ? "current" : ""
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="muted small">
+                {t("game.attemptsOf", { used: state.attempts_used, max: state.max_attempts })}
+              </span>
+            </div>
+            <span className={`badge ${over ? (state.status === "won" ? "badge-success" : "badge-danger") : "badge-primary"}`}>
+              {over
+                ? state.status === "won"
+                  ? t("common.won")
+                  : t("common.lost")
+                : t("common.inProgress")}
+            </span>
+          </div>
 
-      {message ? <p className="form-error" role="alert">{message}</p> : null}
+          <div className="game-board-wrap">
+            <Board
+              config={state.config}
+              guesses={state.guesses}
+              current={current}
+              status={state.status}
+              animateIndex={animateIndex}
+              shake={shake}
+            />
+          </div>
 
-      {hint ? (
-        <section className="hint-card">
-          <div>
-            <p className="eyebrow">{hint.model_label || t("game.hintSuggestion")}</p>
-            <p className="hint-word">{hint.word}</p>
-            <p className="muted small">
-              {hint.entropy !== null
-                ? `${t("game.hintEntropy", { value: hint.entropy.toFixed(2) })} · `
-                : null}
-              {t("game.hintCandidates", { n: hint.candidates })}
-              {" · "}
-              {t("game.hintLegal", { n: hint.legal_guesses })}
+          {message ? (
+            <p className="form-error" role="alert">
+              {message}
             </p>
-          </div>
-          <div className="hint-actions">
-            <button
-              type="button"
-              className="button button-secondary button-small"
-              onClick={() => setCurrent(hint.word)}
-              disabled={over}
-            >
-              {t("game.hintUse")}
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              onClick={() => setHint(null)}
-              aria-label={t("common.close")}
-            >
-              ×
-            </button>
-          </div>
+          ) : null}
+
+          {!over ? (
+            <div className="game-input">
+              <Keyboard
+                config={state.config}
+                guesses={state.guesses}
+                onKey={onKey}
+                disabled={submitting || !online}
+              />
+              <div className="keyboard-meta">
+                <p className="muted small">{t("game.keyboardHint")}</p>
+                <div className="legend" aria-label={t("game.usedLetters")}>
+                  <span className="legend-item">
+                    <i className="legend-swatch tile-green" /> {t("lab.meaningCorrect")}
+                  </span>
+                  <span className="legend-item">
+                    <i className="legend-swatch tile-yellow" /> {t("lab.meaningPresent")}
+                  </span>
+                  <span className="legend-item">
+                    <i className="legend-swatch tile-grey" /> {t("lab.meaningAbsent")}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </section>
-      ) : null}
 
-      {over ? (
-        <GameResult
-          state={state}
-          onNext={() => void nextGame()}
-          onHome={() => navigate("home")}
-          onCopy={(text) => void copy(text)}
-          copied={copied}
-        />
-      ) : (
-        <>
-          <Keyboard
-            config={state.config}
-            guesses={state.guesses}
-            onKey={onKey}
-            disabled={submitting || !online}
-          />
-          <p className="muted small center">{t("game.keyboardHint")}</p>
-          <div className="legend" aria-label={t("game.usedLetters")}>
-            <span className="legend-item">
-              <i className="legend-swatch tile-green" /> 2
-            </span>
-            <span className="legend-item">
-              <i className="legend-swatch tile-yellow" /> 1
-            </span>
-            <span className="legend-item">
-              <i className="legend-swatch tile-grey" /> 0
-            </span>
-          </div>
-        </>
-      )}
+        <aside className="game-rail">
+          <section className="card game-info">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">{t("game.details")}</p>
+                <h2>{t("game.attemptsLeft", { n: remaining })}</h2>
+              </div>
+              <span className="game-info-icon" aria-hidden="true">
+                <Icon name="target" size={20} />
+              </span>
+            </div>
+            <dl className="game-facts">
+              <div>
+                <dt>{t("common.language")}</dt>
+                <dd>{languageName(state.config.language, locale)}</dd>
+              </div>
+              <div>
+                <dt>{t("common.length")}</dt>
+                <dd>{t("common.letters", { n: state.config.word_length })}</dd>
+              </div>
+              <div>
+                <dt>{t("common.mode")}</dt>
+                <dd>{modeLabel(state.config.mode, t)}</dd>
+              </div>
+              <div>
+                <dt>{t("common.attempts")}</dt>
+                <dd>
+                  {state.attempts_used} / {state.max_attempts}
+                </dd>
+              </div>
+            </dl>
+            <div className="game-info-note">
+              <Icon name="keyboard" size={16} />
+              <span>{t("game.keyboardHint")}</span>
+            </div>
+          </section>
 
-      {starting ? <Loading label={t("common.loading")} /> : null}
+          {hint ? (
+            <section className="hint-card">
+              <div>
+                <p className="eyebrow">{hint.model_label || t("game.hintSuggestion")}</p>
+                <p className="hint-word">{hint.word}</p>
+                <p className="muted small">
+                  {hint.entropy !== null
+                    ? `${t("game.hintEntropy", { value: hint.entropy.toFixed(2) })} · `
+                    : null}
+                  {t("game.hintCandidates", { n: hint.candidates })}
+                  {" · "}
+                  {t("game.hintLegal", { n: hint.legal_guesses })}
+                </p>
+              </div>
+              <div className="hint-actions">
+                <button
+                  type="button"
+                  className="button button-secondary button-small"
+                  onClick={() => setCurrent(hint.word)}
+                  disabled={over}
+                >
+                  {t("game.hintUse")}
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => setHint(null)}
+                  aria-label={t("common.close")}
+                >
+                  <Icon name="close" size={16} />
+                </button>
+              </div>
+            </section>
+          ) : null}
+
+          {over ? (
+            <GameResult
+              state={state}
+              onNext={() => void nextGame()}
+              onHome={() => navigate("home")}
+              onCopy={(text) => void copy(text)}
+              copied={copied}
+            />
+          ) : (
+            <section className="card game-tip">
+              <span className="feature-icon" aria-hidden="true">
+                <Icon name="info" size={18} />
+              </span>
+              <div>
+                <strong>{t("game.hintSuggestion")}</strong>
+                <p className="muted small">{t("game.revealNote")}</p>
+              </div>
+            </section>
+          )}
+
+          {starting ? <Loading label={t("common.loading")} /> : null}
+        </aside>
+      </div>
 
       {modal === "hint" ? (
         <Modal

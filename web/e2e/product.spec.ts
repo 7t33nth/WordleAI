@@ -102,13 +102,13 @@ test.describe("infinite game", () => {
   });
 });
 
-test.describe("wheel configuration", () => {
-  test("selects a language from the wheel and starts that game", async ({ page }) => {
+test.describe("configuration cards", () => {
+  test("selects a language with the keyboard and starts that game", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
 
     const language = page.getByRole("listbox", { name: "Word language" });
-    await language.focus();
+    await language.getByRole("option", { name: /English/ }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".config-summary")).toContainText(/Russian/);
 
@@ -118,24 +118,34 @@ test.describe("wheel configuration", () => {
     await expect(page.locator(".game-title")).toContainText(/Russian/);
   });
 
-  test("keeps spinning endlessly instead of stopping at the last option", async ({ page }) => {
+  test("disables unavailable combinations and keeps one card per option", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
 
-    const language = page.getByRole("listbox", { name: "Word language" });
     const summary = page.locator(".config-summary");
     await expect(summary).toContainText(/English/);
 
-    const seen = new Set<string>();
-    for (let step = 0; step < 6; step += 1) {
-      // The E2E project emulates a touch device, where Playwright's mouse wheel
-      // is ignored. Dispatch the same wheel event the desktop handler receives.
-      await language.dispatchEvent("wheel", { deltaY: 180 });
-      await page.waitForTimeout(650);
-      seen.add((await summary.innerText()).includes("Russian") ? "Russian" : "English");
-    }
+    const languageOptions = page
+      .getByRole("listbox", { name: "Word language" })
+      .getByRole("option");
+    await expect(languageOptions).toHaveCount(2);
+    await expect(languageOptions.nth(0)).toHaveAttribute("aria-selected", "true");
 
-    expect([...seen].sort()).toEqual(["English", "Russian"]);
+    // Russian exists only with 5-letter words in the production catalog, so the
+    // 4-letter card must become visibly unavailable instead of disappearing or
+    // duplicating an option.
+    await page.getByRole("option", { name: /Russian/ }).click();
+    await expect(summary).toContainText(/Russian/);
+    await expect(page.getByRole("option", { name: /4 letters/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+
+    await page.getByRole("option", { name: /English/ }).click();
+    await expect(page.getByRole("option", { name: /4 letters/ })).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 });
 

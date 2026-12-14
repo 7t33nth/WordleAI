@@ -7,6 +7,7 @@ import { RESEARCH_SITE_URL, SOURCE_REPO_URL } from "../lib/links";
 import type { Analyze, Config, SolverInfo } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { Icon } from "../components/Icon";
 
 type Tab = "assistant" | "solvers";
 
@@ -134,6 +135,7 @@ export function LabScreen() {
 
   const readyModels = bcStatus?.models.filter((model) => model.available).length ?? 0;
   const totalModels = bcStatus?.models.length ?? 0;
+  const agentOnline = readyModels > 0;
 
   const steps = [
     { title: t("lab.meetStep1Title"), body: t("lab.meetStep1Body") },
@@ -177,7 +179,10 @@ export function LabScreen() {
     <div className="screen lab-screen">
       <section className="lab-hero">
         <div className="lab-hero-copy">
-          <p className="eyebrow">{t("lab.heroEyebrow")}</p>
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            {t("lab.heroEyebrow")}
+          </p>
           <h1>{t("lab.heroTitle")}</h1>
           <p className="lab-hero-body">{t("lab.heroBody")}</p>
           <div className="lab-hero-actions">
@@ -186,8 +191,8 @@ export function LabScreen() {
               className="button button-primary button-hero"
               onClick={() => navigate("demo")}
             >
+              <Icon name="play" size={17} />
               {t("lab.heroPrimary")}
-              <span aria-hidden="true">→</span>
             </button>
             <a
               className="button button-secondary button-hero"
@@ -196,18 +201,22 @@ export function LabScreen() {
               rel="noopener noreferrer"
             >
               {t("lab.heroSecondary")}
-              <span aria-hidden="true">↗</span>
+              <Icon name="arrow-up-right" size={16} />
               <ExternalHint />
             </a>
           </div>
           <p className="lab-hero-note">
-            <span className="agent-dot online" aria-hidden="true" />
+            <span className={`agent-dot ${agentOnline ? "online" : "offline"}`} aria-hidden="true" />
             {t("lab.heroNote")}
           </p>
         </div>
 
         <div className="lab-hero-visual" aria-hidden="true">
           <div className="lab-demo-board">
+            <div className="lab-demo-board-head">
+              <span>{t("lab.visualScorer")}</span>
+              <span className="lab-live-pill">{t("lab.visualLive")}</span>
+            </div>
             {["c", "r", "a", "n", "e"].map((letter) => (
               <span key={letter} className="lab-demo-tile tile-green">
                 {letter}
@@ -227,27 +236,40 @@ export function LabScreen() {
           <div className="lab-hero-chip">
             <span className="agent-dot online" />
             <div>
-              <strong>BC candidate scorer</strong>
+              <strong>{t("lab.visualChip")}</strong>
               <span>{t("lab.heroStatLatencyValue")}</span>
             </div>
           </div>
+          <div className="lab-hero-orbit" />
         </div>
       </section>
 
       <section className="lab-stat-strip" aria-label={t("lab.heroEyebrow")}>
         <div className="lab-stat">
+          <span className="lab-stat-icon" aria-hidden="true">
+            <Icon name="layers" size={17} />
+          </span>
           <span className="lab-stat-value">{t("lab.heroStatParamsValue")}</span>
           <span className="lab-stat-label">{t("lab.heroStatParams")}</span>
         </div>
         <div className="lab-stat">
+          <span className="lab-stat-icon" aria-hidden="true">
+            <Icon name="trophy" size={17} />
+          </span>
           <span className="lab-stat-value">{t("lab.heroStatWinValue")}</span>
           <span className="lab-stat-label">{t("lab.heroStatWin")}</span>
         </div>
         <div className="lab-stat">
+          <span className="lab-stat-icon" aria-hidden="true">
+            <Icon name="clock" size={17} />
+          </span>
           <span className="lab-stat-value">{t("lab.heroStatLatencyValue")}</span>
           <span className="lab-stat-label">{t("lab.heroStatLatency")}</span>
         </div>
         <div className="lab-stat">
+          <span className="lab-stat-icon" aria-hidden="true">
+            <Icon name="check" size={17} />
+          </span>
           <span className="lab-stat-value">
             {bcStatus ? t("lab.heroCoverage", { ready: readyModels, total: totalModels }) : "—"}
           </span>
@@ -259,59 +281,119 @@ export function LabScreen() {
         <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
       ) : null}
 
-      <section className="card lab-section" id="meet-the-agent">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t("lab.meetEyebrow")}</p>
-            <h2>{t("lab.meetTitle")}</h2>
+      <div className="lab-story-grid">
+        <section className="card lab-section" id="meet-the-agent">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t("lab.meetEyebrow")}</p>
+              <h2>{t("lab.meetTitle")}</h2>
+            </div>
+            <span className="badge badge-primary">
+              <Icon name="spark" size={13} />
+              {t("lab.primaryTitle")}
+            </span>
           </div>
-          <span className="badge badge-primary">{t("lab.primaryTitle")}</span>
-        </div>
-        <p className="lab-prose">{t("lab.meetBody")}</p>
+          <p className="lab-prose">{t("lab.meetBody")}</p>
 
-        <ol className="lab-flow">
-          {steps.map((step, index) => (
-            <li className="lab-flow-step" key={step.title}>
-              <span className="lab-flow-index">{index + 1}</span>
-              <strong>{step.title}</strong>
-              <p>{step.body}</p>
-            </li>
-          ))}
-        </ol>
+          <ol className="lab-flow">
+            {steps.map((step, index) => (
+              <li className="lab-flow-step" key={step.title}>
+                <span className="lab-flow-index">{index + 1}</span>
+                <strong>{step.title}</strong>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
 
-        <div className="lab-facts">
-          <div>
-            <span className="lab-fact-value">{t("lab.meetFactDatasetValue")}</span>
-            <span className="lab-fact-label">{t("lab.meetFactDataset")}</span>
+          <div className="lab-facts">
+            <div>
+              <span className="lab-fact-value">{t("lab.meetFactDatasetValue")}</span>
+              <span className="lab-fact-label">{t("lab.meetFactDataset")}</span>
+            </div>
+            <div>
+              <span className="lab-fact-value">{t("lab.meetFactValidationValue")}</span>
+              <span className="lab-fact-label">{t("lab.meetFactValidation")}</span>
+            </div>
+            <div>
+              <span className="lab-fact-value">{t("lab.meetFactEpochValue")}</span>
+              <span className="lab-fact-label">{t("lab.meetFactEpoch")}</span>
+            </div>
+            <div>
+              <span className="lab-fact-value">{t("lab.meetFactLatencyValue")}</span>
+              <span className="lab-fact-label">{t("lab.meetFactLatency")}</span>
+            </div>
           </div>
-          <div>
-            <span className="lab-fact-value">{t("lab.meetFactValidationValue")}</span>
-            <span className="lab-fact-label">{t("lab.meetFactValidation")}</span>
-          </div>
-          <div>
-            <span className="lab-fact-value">{t("lab.meetFactEpochValue")}</span>
-            <span className="lab-fact-label">{t("lab.meetFactEpoch")}</span>
-          </div>
-          <div>
-            <span className="lab-fact-value">{t("lab.meetFactLatencyValue")}</span>
-            <span className="lab-fact-label">{t("lab.meetFactLatency")}</span>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="lab-section" aria-labelledby="research-highlights">
+        <aside className="card lab-agent-aside">
+          <div className="agent-card-head">
+            <div>
+              <p className="eyebrow">{t("lab.primaryTitle")}</p>
+              <h2>BC</h2>
+            </div>
+            <span className="agent-orb" aria-hidden="true">
+              <Icon name="brain" size={24} />
+            </span>
+          </div>
+          <div className="agent-status">
+            <span className={`agent-dot ${agentOnline ? "online" : "offline"}`} aria-hidden="true" />
+            <div>
+              <strong>{agentOnline ? t("demo.agentLive") : t("demo.agentOffline")}</strong>
+              <p className="muted small">{t("lab.primaryBody")}</p>
+            </div>
+          </div>
+          <div className="lab-coverage">
+            <div className="lab-coverage-head">
+              <span>{t("lab.primaryCoverage", { ready: readyModels, total: totalModels })}</span>
+              <strong>{totalModels === 0 ? 0 : Math.round((readyModels / totalModels) * 100)}%</strong>
+            </div>
+            <div className="agent-coverage-track">
+              <span
+                style={{
+                  width: `${totalModels === 0 ? 0 : Math.round((readyModels / totalModels) * 100)}%`,
+                }}
+              />
+            </div>
+          </div>
+          <div className="lab-aside-actions">
+            <button type="button" className="button button-primary" onClick={() => navigate("demo")}>
+              <Icon name="play" size={15} />
+              {t("demo.launch")}
+            </button>
+            <a
+              className="button button-secondary"
+              href={RESEARCH_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t("lab.asideResearch")}
+              <Icon name="arrow-up-right" size={15} />
+              <ExternalHint />
+            </a>
+          </div>
+          <p className="lab-aside-note">{t("lab.heroNote")}</p>
+        </aside>
+      </div>
+
+      <section className="lab-section lab-highlights-section" aria-labelledby="research-highlights">
         <div className="section-heading">
           <div>
             <p className="eyebrow">{t("lab.highlightsEyebrow")}</p>
             <h2 id="research-highlights">{t("lab.highlightsTitle")}</h2>
           </div>
-          <p className="muted small">{t("lab.highlightsBody")}</p>
+          <p className="muted small lab-highlights-body">{t("lab.highlightsBody")}</p>
         </div>
 
         <div className="lab-highlights">
-          {highlights.map((highlight) => (
-            <article className="card lab-highlight-card" key={highlight.title}>
-              <span className="lab-highlight-metric">{highlight.metric}</span>
+          {highlights.map((highlight, index) => (
+            <article
+              className={`card lab-highlight-card ${index === 0 ? "lab-highlight-featured" : ""}`}
+              key={highlight.title}
+            >
+              <div className="lab-highlight-top">
+                <span className="lab-highlight-index">0{index + 1}</span>
+                <span className="lab-highlight-metric">{highlight.metric}</span>
+              </div>
               <h3>{highlight.title}</h3>
               <p className="lab-prose">{highlight.body}</p>
               <p className="lab-context">{highlight.context}</p>
@@ -337,7 +419,7 @@ export function LabScreen() {
             rel="noopener noreferrer"
           >
             {t("lab.researchCtaAction")}
-            <span aria-hidden="true">→</span>
+            <Icon name="arrow-up-right" size={16} />
             <ExternalHint />
           </a>
           <a
@@ -347,7 +429,7 @@ export function LabScreen() {
             rel="noopener noreferrer"
           >
             {t("lab.researchCtaSecondary")}
-            <span aria-hidden="true">↗</span>
+            <Icon name="arrow-up-right" size={15} />
             <ExternalHint />
           </a>
           <p className="muted small">{t("lab.researchCtaNote")}</p>
@@ -373,6 +455,7 @@ export function LabScreen() {
               className={`tab ${tab === item ? "selected" : ""}`}
               onClick={() => setTab(item)}
             >
+              <Icon name={item === "assistant" ? "spark" : "layers"} size={15} />
               {t(`lab.tab.${item}`)}
             </button>
           ))}
@@ -389,147 +472,162 @@ export function LabScreen() {
 
         {tab === "assistant" && config ? (
           <div className="lab-tool-body">
-            <h3>{t("lab.assistantTitle")}</h3>
-            <p className="muted">{t("lab.assistantBody")}</p>
-
-            <div className="assistant-input">
-              <label className="field">
-                <span>{t("lab.word")}</span>
-                <input
-                  type="text"
-                  value={word}
-                  maxLength={config.word_length}
-                  placeholder={t("lab.guessExample")}
-                  onChange={(event) => setWord(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault();
-                      if (word.trim().length === config.word_length) addFeedback();
-                    }
-                  }}
-                />
-              </label>
-              <div className="signal-preview" aria-label={t("lab.signals")}>
-                {signals.map((signal, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className={`mini-tile signal-tile tile-${signalClass(signal)}`}
-                    onClick={() =>
-                      setSignals((current) =>
-                        current.map((value, position) =>
-                          position === index ? (value + 1) % 3 : value,
-                        ),
-                      )
-                    }
-                    aria-label={`${t("lab.signals")} ${index + 1}: ${signalClass(signal)}`}
-                  >
-                    {word[index] ?? "·"}
-                  </button>
-                ))}
-              </div>
-              <p className="muted small">{t("lab.signalHint")}</p>
-              <div className="button-row">
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={addFeedback}
-                  disabled={word.trim().length !== config.word_length || analyzeLoading}
-                >
-                  {t("lab.addFeedback")}
-                </button>
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={undo}
-                  disabled={feedback.length === 0}
-                >
-                  {t("common.undo")}
-                </button>
-                <button type="button" className="button button-ghost" onClick={reset}>
-                  {t("common.reset")}
-                </button>
-              </div>
+            <div className="lab-assistant-intro">
+              <h3>{t("lab.assistantTitle")}</h3>
+              <p className="muted">{t("lab.assistantBody")}</p>
             </div>
 
-            {analyzeError ? <ErrorBox message={analyzeError} /> : null}
-            {analyzeLoading ? <Loading label={t("common.loading")} /> : null}
-
-            {analysis ? (
-              <div className="analysis">
-                <div className="stat-grid">
-                  <div className="stat-card">
-                    <span className="stat-value">{analysis.candidates_total}</span>
-                    <span className="stat-label">{t("lab.candidates")}</span>
-                  </div>
-                  <div className="stat-card">
-                    <span className="stat-value">{analysis.legal_guesses}</span>
-                    <span className="stat-label">{t("lab.legalGuesses")}</span>
-                  </div>
+            <div className="lab-assistant-grid">
+              <div className="assistant-input card card-inset">
+                <label className="field">
+                  <span>{t("lab.word")}</span>
+                  <input
+                    type="text"
+                    value={word}
+                    maxLength={config.word_length}
+                    placeholder={t("lab.guessExample")}
+                    onChange={(event) => setWord(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        if (word.trim().length === config.word_length) addFeedback();
+                      }
+                    }}
+                  />
+                </label>
+                <div className="signal-preview" aria-label={t("lab.signals")}>
+                  {signals.map((signal, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className={`mini-tile signal-tile tile-${signalClass(signal)}`}
+                      onClick={() =>
+                        setSignals((current) =>
+                          current.map((value, position) =>
+                            position === index ? (value + 1) % 3 : value,
+                          ),
+                        )
+                      }
+                      aria-label={`${t("lab.signals")} ${index + 1}: ${signalClass(signal)}`}
+                    >
+                      {word[index] ?? "·"}
+                    </button>
+                  ))}
                 </div>
-                <p className="muted small">
-                  {t("lab.candidatesTotal", { n: analysis.candidates_total })}
-                </p>
+                <p className="muted small">{t("lab.signalHint")}</p>
+                <div className="button-row">
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={addFeedback}
+                    disabled={word.trim().length !== config.word_length || analyzeLoading}
+                  >
+                    {t("lab.addFeedback")}
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={undo}
+                    disabled={feedback.length === 0}
+                  >
+                    {t("common.undo")}
+                  </button>
+                  <button type="button" className="button button-ghost" onClick={reset}>
+                    {t("common.reset")}
+                  </button>
+                </div>
+              </div>
 
-                {analysis.hint ? (
-                  <div className="hint-card">
-                    <div>
-                      <p className="eyebrow">{analysis.hint.model_label || t("lab.hint")}</p>
-                      <p className="hint-word">{analysis.hint.word}</p>
-                      <p className="muted small">
-                        {analysis.hint.entropy !== null
-                          ? `${t("game.hintEntropy", { value: analysis.hint.entropy.toFixed(2) })} · `
-                          : null}
-                        {t("game.hintCandidates", { n: analysis.hint.candidates })}
-                      </p>
+              <div className="assistant-output">
+                {analyzeError ? <ErrorBox message={analyzeError} /> : null}
+                {analyzeLoading ? <Loading label={t("common.loading")} /> : null}
+
+                {analysis ? (
+                  <div className="analysis">
+                    <div className="stat-grid">
+                      <div className="stat-card">
+                        <span className="stat-value">{analysis.candidates_total}</span>
+                        <span className="stat-label">{t("lab.candidates")}</span>
+                      </div>
+                      <div className="stat-card">
+                        <span className="stat-value">{analysis.legal_guesses}</span>
+                        <span className="stat-label">{t("lab.legalGuesses")}</span>
+                      </div>
                     </div>
+                    <p className="muted small">
+                      {t("lab.candidatesTotal", { n: analysis.candidates_total })}
+                    </p>
+
+                    {analysis.hint ? (
+                      <div className="hint-card">
+                        <div>
+                          <p className="eyebrow">{analysis.hint.model_label || t("lab.hint")}</p>
+                          <p className="hint-word">{analysis.hint.word}</p>
+                          <p className="muted small">
+                            {analysis.hint.entropy !== null
+                              ? `${t("game.hintEntropy", { value: analysis.hint.entropy.toFixed(2) })} · `
+                              : null}
+                            {t("game.hintCandidates", { n: analysis.hint.candidates })}
+                          </p>
+                        </div>
+                      </div>
+                    ) : analysis.hint_unavailable_reason ? (
+                      <div className="notice notice-warning">
+                        <strong>{t("lab.hintUnavailable")}</strong>
+                        <p className="muted small">{analysis.hint_unavailable_reason}</p>
+                      </div>
+                    ) : null}
+
+                    <h3>{t("lab.analysis")}</h3>
+                    <ul className="analysis-records">
+                      {analysis.records.map((record, index) => (
+                        <li key={`${record.word}-${index}`}>
+                          <span className="mono">{record.word}</span>
+                          <span className="mono">{record.pattern}</span>
+                          <span className="muted small">
+                            {record.candidates_before} → {record.candidates_after}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <h3>{t("lab.candidateList")}</h3>
+                    {analysis.candidates.length === 0 ? (
+                      <p className="muted">{t("lab.emptyCandidates")}</p>
+                    ) : (
+                      <div className="candidate-list">
+                        {analysis.candidates.map((candidate) => (
+                          <span key={candidate} className="candidate">
+                            {candidate}
+                          </span>
+                        ))}
+                        {analysis.candidates_total > analysis.candidates.length ? (
+                          <span className="candidate muted">
+                            +{analysis.candidates_total - analysis.candidates.length}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
-                ) : analysis.hint_unavailable_reason ? (
-                  <div className="notice notice-warning">
-                    <strong>{t("lab.hintUnavailable")}</strong>
-                    <p className="muted small">{analysis.hint_unavailable_reason}</p>
+                ) : !analyzeLoading ? (
+                  <div className="lab-placeholder">
+                    <span aria-hidden="true">
+                      <Icon name="spark" size={22} />
+                    </span>
+                    <p className="muted small">{t("lab.assistantBody")}</p>
                   </div>
                 ) : null}
-
-                <h3>{t("lab.analysis")}</h3>
-                <ul className="analysis-records">
-                  {analysis.records.map((record, index) => (
-                    <li key={`${record.word}-${index}`}>
-                      <span className="mono">{record.word}</span>
-                      <span className="mono">{record.pattern}</span>
-                      <span className="muted small">
-                        {record.candidates_before} → {record.candidates_after}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <h3>{t("lab.candidateList")}</h3>
-                {analysis.candidates.length === 0 ? (
-                  <p className="muted">{t("lab.emptyCandidates")}</p>
-                ) : (
-                  <div className="candidate-list">
-                    {analysis.candidates.map((candidate) => (
-                      <span key={candidate} className="candidate">
-                        {candidate}
-                      </span>
-                    ))}
-                    {analysis.candidates_total > analysis.candidates.length ? (
-                      <span className="candidate muted">
-                        +{analysis.candidates_total - analysis.candidates.length}
-                      </span>
-                    ) : null}
-                  </div>
-                )}
               </div>
-            ) : null}
+            </div>
           </div>
         ) : null}
 
         {tab === "solvers" ? (
           <div className="lab-tool-body">
-            <h3>{t("lab.solversTitle")}</h3>
-            <p className="muted">{t("lab.solversBody")}</p>
+            <div className="lab-assistant-intro">
+              <h3>{t("lab.solversTitle")}</h3>
+              <p className="muted">{t("lab.solversBody")}</p>
+            </div>
             <ul className="solver-list">
               {solvers.map((solver) => (
                 <li key={solver.key} className="solver-item">

@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api, findConfig } from "../lib/api";
 import { errorMessage } from "../lib/errors";
-import { configSummary, firstConfigName } from "../lib/format";
+import { configSummary, firstConfigName, modeLabel } from "../lib/format";
 import type { AISolve, GameStatus, Guess } from "../types";
 import { Board } from "../components/Board";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { Icon } from "../components/Icon";
 
 type Phase = "idle" | "loading" | "typing" | "revealing" | "between" | "done" | "error";
 
@@ -76,6 +77,20 @@ export function DemoScene() {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!showPicker) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowPicker(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [showPicker]);
 
   const startGame = useCallback(async () => {
     if (!configName) return;
@@ -175,6 +190,7 @@ export function DemoScene() {
     phase === "done" && trajectory ? (trajectory.solved ? "won" : "lost") : "in_progress";
   const currentStep = trajectory?.steps[stepIndex] ?? null;
   const canStart = Boolean(configName) && Boolean(bcModel?.available);
+  const running = phase !== "idle" && phase !== "error";
 
   const statusLabel: Record<Phase, string> = {
     idle: t("demo.statusIdle"),
@@ -185,6 +201,14 @@ export function DemoScene() {
     done: trajectory?.solved ? t("demo.statusWon") : t("demo.statusLost"),
     error: t("demo.statusError"),
   };
+
+  const progress = trajectory
+    ? Math.round(
+        (Math.min(revealed + (phase === "done" ? 0 : 1), trajectory.steps.length) /
+          Math.max(1, trajectory.steps.length)) *
+          100,
+      )
+    : 0;
 
   if (!catalog) {
     return (
@@ -207,10 +231,13 @@ export function DemoScene() {
           onClick={() => navigate("home")}
           aria-label={t("common.back")}
         >
-          ←
+          <Icon name="arrow-left" size={20} />
         </button>
         <div className="demo-title">
-          <p className="eyebrow">{t("demo.eyebrow")}</p>
+          <p className="eyebrow">
+            <span className="demo-live-dot" aria-hidden="true" />
+            {t("demo.eyebrow")}
+          </p>
           <h1>{t("demo.title")}</h1>
           <p className="muted small">
             {selectedConfig ? configSummary(selectedConfig, locale, t) : configName}
@@ -219,10 +246,13 @@ export function DemoScene() {
         <div className="demo-controls">
           <button
             type="button"
-            className="button button-secondary button-small"
+            className={`button button-secondary button-small demo-setup-button ${showPicker ? "active" : ""}`}
             onClick={() => setShowPicker((value) => !value)}
+            aria-expanded={showPicker}
+            aria-controls="demo-settings"
           >
-            {t("demo.changeConfig")}
+            <Icon name="sliders" size={15} />
+            <span>{t("demo.changeConfig")}</span>
           </button>
           {phase === "idle" || phase === "error" ? (
             <button
@@ -231,7 +261,8 @@ export function DemoScene() {
               onClick={() => void startGame()}
               disabled={!canStart}
             >
-              {t("demo.start")}
+              <Icon name="play" size={15} />
+              <span>{t("demo.start")}</span>
             </button>
           ) : (
             <>
@@ -240,33 +271,21 @@ export function DemoScene() {
                 className="button button-secondary button-small"
                 onClick={() => setPaused((value) => !value)}
               >
-                {paused ? t("demo.resume") : t("demo.pause")}
+                <Icon name={paused ? "play" : "pause"} size={15} />
+                <span>{paused ? t("demo.resume") : t("demo.pause")}</span>
               </button>
               <button
                 type="button"
                 className="button button-danger button-small"
                 onClick={stop}
               >
-                {t("demo.stop")}
+                <Icon name="stop" size={14} />
+                <span>{t("demo.stop")}</span>
               </button>
             </>
           )}
         </div>
       </header>
-
-      {showPicker ? (
-        <section className="card demo-picker">
-          <p className="eyebrow">{t("demo.pickConfig")}</p>
-          <p className="muted small">{t("demo.pickConfigBody")}</p>
-          <ConfigPicker
-            catalog={catalog}
-            value={configName}
-            onChange={setConfigName}
-            idPrefix="demo"
-            bcOnly
-          />
-        </section>
-      ) : null}
 
       {bcError ? (
         <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
@@ -281,15 +300,21 @@ export function DemoScene() {
 
       <div className="demo-stage">
         <section className="demo-board-panel">
-          <div className="demo-status">
-            <span
-              className={`demo-pulse ${phase === "loading" || phase === "typing" || phase === "revealing" ? "active" : ""}`}
-              aria-hidden="true"
-            />
-            <span>{statusLabel[phase]}</span>
-            {paused ? <span className="badge badge-neutral">{t("demo.paused")}</span> : null}
+          <div className="demo-panel-head">
+            <div className="demo-status">
+              <span
+                className={`demo-pulse ${
+                  phase === "loading" || phase === "typing" || phase === "revealing" || phase === "between"
+                    ? "active"
+                    : ""
+                }`}
+                aria-hidden="true"
+              />
+              <span>{statusLabel[phase]}</span>
+              {paused ? <span className="badge badge-neutral">{t("demo.paused")}</span> : null}
+            </div>
             {trajectory ? (
-              <span className="muted small">
+              <span className="demo-step-chip">
                 {t("demo.attemptProgress", {
                   n: Math.min(revealed + (phase === "done" ? 0 : 1), trajectory.steps.length),
                   total: trajectory.steps.length,
@@ -297,17 +322,50 @@ export function DemoScene() {
               </span>
             ) : null}
           </div>
-          {selectedConfig ? (
-            <Board
-              config={selectedConfig}
-              guesses={revealedGuesses}
-              current={typed.join("")}
-              status={boardStatus}
-              animateIndex={revealed > 0 ? revealed - 1 : null}
-              shake={false}
-            />
+
+          <div className="demo-progress" aria-hidden="true">
+            <span style={{ width: `${progress}%` }} />
+          </div>
+
+          <div className="demo-board-wrap">
+            {selectedConfig ? (
+              <Board
+                config={selectedConfig}
+                guesses={revealedGuesses}
+                current={typed.join("")}
+                status={boardStatus}
+                animateIndex={revealed > 0 ? revealed - 1 : null}
+                shake={false}
+              />
+            ) : null}
+          </div>
+
+          <div className="demo-underboard">
+            <div className="demo-underboard-item">
+              <span>{t("demo.candidatesLeft")}</span>
+              <strong>{currentStep?.candidates_after ?? trajectory?.candidates_initial ?? "—"}</strong>
+            </div>
+            <div className="demo-underboard-item">
+              <span>{t("demo.legalMoves")}</span>
+              <strong>{currentStep?.legal_actions_before ?? "—"}</strong>
+            </div>
+            <div className="demo-underboard-item">
+              <span>{t("demo.currentMove")}</span>
+              <strong className="mono">
+                {currentStep
+                  ? phase === "done"
+                    ? currentStep.guess
+                    : typed.join("") || currentStep.guess
+                  : "—"}
+              </strong>
+            </div>
+          </div>
+
+          {phase === "loading" ? (
+            <div className="demo-loading">
+              <Loading label={t("demo.requesting")} />
+            </div>
           ) : null}
-          {phase === "loading" ? <Loading label={t("demo.requesting")} /> : null}
           {error ? (
             <ErrorBox
               message={error}
@@ -317,24 +375,39 @@ export function DemoScene() {
           ) : null}
           {phase === "done" && trajectory ? (
             <div className={`demo-summary ${trajectory.solved ? "result-won" : "result-lost"}`}>
-              <h2>{trajectory.solved ? t("demo.wonTitle") : t("demo.lostTitle")}</h2>
-              <p>
-                {t("common.answer")}: <strong>{trajectory.answer}</strong>
-              </p>
+              <div className="demo-summary-head">
+                <span className="result-icon" aria-hidden="true">
+                  <Icon name={trajectory.solved ? "trophy" : "target"} size={20} />
+                </span>
+                <div>
+                  <h2>{trajectory.solved ? t("demo.wonTitle") : t("demo.lostTitle")}</h2>
+                  <p className="muted small">
+                    {t("common.answer")}: <strong>{trajectory.answer}</strong>
+                  </p>
+                </div>
+              </div>
               <p className="muted small">
                 {t("demo.modelLine", {
                   model: trajectory.model_label,
                   duration: trajectory.duration_s.toFixed(2),
                 })}
               </p>
-              <p className="muted small">{t("demo.autoLoop")}</p>
+              <p className="demo-loop-note">{t("demo.autoLoop")}</p>
             </div>
           ) : null}
         </section>
 
         <aside className="demo-side">
           <section className="card demo-agent-card">
-            <p className="eyebrow">{t("demo.agentTitle")}</p>
+            <div className="agent-card-head">
+              <div>
+                <p className="eyebrow">{t("demo.agentTitle")}</p>
+                <h2>{bcModel?.available ? t("demo.agentLive") : t("demo.agentOffline")}</h2>
+              </div>
+              <span className="agent-orb" aria-hidden="true">
+                <Icon name="brain" size={23} />
+              </span>
+            </div>
             {bcStatus === null ? (
               <Loading label={t("home.agentChecking")} />
             ) : (
@@ -345,9 +418,7 @@ export function DemoScene() {
                     aria-hidden="true"
                   />
                   <div>
-                    <strong>
-                      {bcModel?.available ? t("demo.agentLive") : t("demo.agentOffline")}
-                    </strong>
+                    <strong>{selectedConfig ? modeLabel(selectedConfig.mode, t) : configName}</strong>
                     <p className="muted small">
                       {bcModel?.reason ?? t("demo.agentParams", { n: bcModel?.parameters ?? 0 })}
                     </p>
@@ -367,12 +438,23 @@ export function DemoScene() {
                     <dd>{currentStep?.legal_actions_before ?? "—"}</dd>
                   </div>
                 </dl>
+                <div className="demo-model-line">
+                  <span className="badge badge-primary">BC</span>
+                  <code>{bcModel?.checkpoint?.split("/").slice(-2).join("/") ?? t("demo.agentOffline")}</code>
+                </div>
               </>
             )}
           </section>
 
           <section className="card demo-trace">
-            <p className="eyebrow">{t("demo.trace")}</p>
+            <div className="section-heading">
+              <p className="eyebrow">{t("demo.trace")}</p>
+              {trajectory ? (
+                <span className="badge badge-neutral">
+                  {revealed} / {trajectory.steps.length}
+                </span>
+              ) : null}
+            </div>
             {trajectory ? (
               <ol className="trace-list">
                 {trajectory.steps.map((step, index) => {
@@ -395,8 +477,70 @@ export function DemoScene() {
               <p className="muted small">{t("demo.traceEmpty")}</p>
             )}
           </section>
+
+          <section className={`demo-phase-card ${running ? "is-running" : ""}`}>
+            <p className="eyebrow">{t("demo.episode")}</p>
+            <div className="demo-phase-value">
+              <strong>{games.toString().padStart(2, "0")}</strong>
+              <span>{t("demo.gamesPlayed")}</span>
+            </div>
+            <div className="demo-progress" aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+          </section>
         </aside>
       </div>
+
+      {showPicker ? (
+        <div
+          className="demo-drawer-layer"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowPicker(false);
+          }}
+        >
+          <aside
+            className="demo-drawer"
+            id="demo-settings"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("demo.runSettings")}
+          >
+            <header className="demo-drawer-head">
+              <div>
+                <p className="eyebrow">{t("demo.pickConfig")}</p>
+                <h2>{t("demo.runSettings")}</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setShowPicker(false)}
+                aria-label={t("common.close")}
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </header>
+            <div className="demo-drawer-body">
+              <p className="muted small">{t("demo.runSettingsBody")}</p>
+              <ConfigPicker
+                catalog={catalog}
+                value={configName}
+                onChange={setConfigName}
+                idPrefix="demo"
+                bcOnly
+              />
+            </div>
+            <footer className="demo-drawer-foot">
+              <button
+                type="button"
+                className="button button-primary button-wide"
+                onClick={() => setShowPicker(false)}
+              >
+                {t("common.done")}
+              </button>
+            </footer>
+          </aside>
+        </div>
+      ) : null}
     </div>
   );
 }

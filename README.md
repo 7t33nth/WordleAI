@@ -88,7 +88,7 @@ streamlit run ui/app.py
 
 ## Веб-приложение (React + FastAPI)
 
-Продуктовый интерфейс находится в `web/`: три wheel-селектора
+Продуктовый интерфейс находится в `web/`: доступные карточки выбора
 (язык / длина / режим), игра с подсказками BC, статистика со стриком и
 отдельная иммерсивная **BC Live Demo**, которая проигрывает реальную
 траекторию модели. Backend отдаёт статику и API из одного процесса FastAPI.
@@ -179,7 +179,7 @@ environment/   Gymnasium-среда и observation/action spaces
 evaluation/    splits, метрики, Wilson/bootstrap CI, отчёты, графики
 api/           FastAPI routes, sessions, schemas и product orchestration
 ui/            framework-independent services + Streamlit shell
-web/           React 19 + Vite PWA (игра, стрик, wheel-конфигуратор, BC demo)
+web/           React 19 + Vite PWA (игра, стрик, конфигуратор, BC demo)
 scripts/       подготовка словарей и воспроизводимые stage-runners
 configs/       game configs, language configs, experiment configs
 data/          версионированные словари и манифесты

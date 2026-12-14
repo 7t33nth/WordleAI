@@ -7,17 +7,18 @@ import { LabScreen } from "./screens/LabScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { StatsScreen } from "./screens/StatsScreen";
 import { Toast } from "./components/Toast";
+import { Icon, type IconName } from "./components/Icon";
 import type { Route } from "./hooks/useHashRoute";
 
 const NAV: {
   route: Route;
-  icon: string;
+  icon: IconName;
   labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.settings";
 }[] = [
-  { route: "home", icon: "⌂", labelKey: "nav.home" },
-  { route: "stats", icon: "▥", labelKey: "nav.stats" },
-  { route: "lab", icon: "◈", labelKey: "nav.lab" },
-  { route: "settings", icon: "⚙", labelKey: "nav.settings" },
+  { route: "home", icon: "home", labelKey: "nav.home" },
+  { route: "stats", icon: "chart", labelKey: "nav.stats" },
+  { route: "lab", icon: "lab", labelKey: "nav.lab" },
+  { route: "settings", icon: "settings", labelKey: "nav.settings" },
 ];
 
 export default function App() {
@@ -42,7 +43,9 @@ export default function App() {
   }, [route]);
 
   const immersive = route === "demo";
-  const showContinue = Boolean(active && !active.finished && route !== "game" && !immersive);
+  // Resume belongs to the play surface.  Keeping the floating button off the
+  // other screens avoids covering their own bottom-aligned actions on phones.
+  const showContinue = Boolean(active && !active.finished && route === "home");
 
   let screen;
   switch (route) {
@@ -69,53 +72,66 @@ export default function App() {
     <div className={`app ${immersive ? "app-immersive" : ""}`.trim()}>
       {!immersive ? (
         <header className="topbar">
-          <button type="button" className="brand" onClick={() => navigate("home")}>
-            <span className="brand-mark" aria-hidden="true">
-              W
-            </span>
-            <span className="brand-name">WordleAI</span>
-          </button>
-          <nav className="top-nav" aria-label="Main navigation">
-            {NAV.map((item) => (
-              <button
-                key={item.route}
-                type="button"
-                className={`top-nav-link ${route === item.route ? "active" : ""}`}
-                onClick={() => navigate(item.route)}
-                aria-current={route === item.route ? "page" : undefined}
-              >
-                {t(item.labelKey)}
-              </button>
-            ))}
-          </nav>
-          <div className="topbar-actions">
-            {activityReady ? (
-              <button
-                type="button"
-                className="streak-chip"
-                onClick={() => navigate("stats")}
-                aria-label={t("home.streakChip", { n: streak.current })}
-                title={t("home.streakChipTitle", { current: streak.current, max: streak.max })}
-              >
-                <span aria-hidden="true">🔥</span>
-                <strong>{streak.current}</strong>
-              </button>
-            ) : null}
-            {canInstall ? (
-              <button
-                type="button"
-                className="button button-secondary button-small install-button"
-                onClick={() => void install()}
-              >
-                {t("install.action")}
-              </button>
-            ) : null}
+          <div className="topbar-inner">
+            <button type="button" className="brand" onClick={() => navigate("home")}>
+              <span className="brand-mark" aria-hidden="true">
+                <span className="brand-tile brand-tile-green">W</span>
+                <span className="brand-tile brand-tile-yellow">A</span>
+              </span>
+              <span className="brand-name">
+                Wordle<span>AI</span>
+              </span>
+            </button>
+
+            <nav className="top-nav" aria-label="Main navigation">
+              {NAV.map((item) => (
+                <button
+                  key={item.route}
+                  type="button"
+                  className={`top-nav-link ${route === item.route ? "active" : ""}`}
+                  onClick={() => navigate(item.route)}
+                  aria-current={route === item.route ? "page" : undefined}
+                >
+                  <Icon name={item.icon} size={17} />
+                  <span>{t(item.labelKey)}</span>
+                </button>
+              ))}
+            </nav>
+
+            <div className="topbar-actions">
+              {activityReady ? (
+                <button
+                  type="button"
+                  className={`streak-chip ${streak.current > 0 ? "is-active" : ""}`}
+                  onClick={() => navigate("stats")}
+                  aria-label={t("home.streakChip", { n: streak.current })}
+                  title={t("home.streakChipTitle", { current: streak.current, max: streak.max })}
+                >
+                  <span className="streak-chip-icon" aria-hidden="true">
+                    <Icon name="flame" size={17} />
+                  </span>
+                  <span className="streak-chip-value">{streak.current}</span>
+                  <span className="streak-chip-label">{t("home.streakShort")}</span>
+                </button>
+              ) : null}
+              {canInstall ? (
+                <button
+                  type="button"
+                  className="button button-secondary button-small install-button"
+                  onClick={() => void install()}
+                >
+                  <Icon name="install" size={16} />
+                  <span>{t("install.action")}</span>
+                </button>
+              ) : null}
+            </div>
           </div>
         </header>
       ) : null}
 
       {!immersive && !online ? (
         <div className="offline-banner" role="status">
+          <Icon name="info" size={16} />
           <strong>{t("pwa.offlineTitle")}</strong>
           <span>{t("pwa.offlineBody")}</span>
         </div>
@@ -130,7 +146,9 @@ export default function App() {
         </div>
       ) : null}
 
-      <main className={`app-main ${immersive ? "demo-main" : ""}`.trim()}>{screen}</main>
+      <main id="main" className={`app-main ${immersive ? "demo-main" : ""}`.trim()}>
+        {screen}
+      </main>
 
       {!immersive ? (
         <nav className="bottom-nav" aria-label="Main navigation">
@@ -143,7 +161,7 @@ export default function App() {
               aria-current={route === item.route ? "page" : undefined}
             >
               <span className="bottom-nav-icon" aria-hidden="true">
-                {item.icon}
+                <Icon name={item.icon} size={21} />
               </span>
               <span>{t(item.labelKey)}</span>
             </button>
@@ -158,7 +176,7 @@ export default function App() {
           onClick={() => navigate("game")}
         >
           <span className="floating-continue-icon" aria-hidden="true">
-            ▶
+            <Icon name="play" size={14} />
           </span>
           <span>
             <strong>{t("home.continue")}</strong>

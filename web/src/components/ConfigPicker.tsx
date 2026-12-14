@@ -1,9 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, type KeyboardEvent } from "react";
 import { findConfig } from "../lib/api";
 import { configSummary, firstConfigName, languageName, modeLabel } from "../lib/format";
 import { useApp } from "../context/AppContext";
 import type { Catalog, Config } from "../types";
-import { WheelPicker, type WheelOption } from "./WheelPicker";
+import { Icon } from "./Icon";
 
 const MODE_ORDER = ["normal", "hard", "strict_candidate"] as const;
 
@@ -49,6 +49,28 @@ function fallbackConfig(
     if (sameLength.length > 0) return preferred(sameLength) ?? null;
   }
   return preferred(candidates) ?? null;
+}
+
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
+  if (!keys.includes(event.key)) return;
+  const options = [
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]:not([disabled])'),
+  ];
+  if (options.length === 0) return;
+  event.preventDefault();
+  const active = document.activeElement as HTMLButtonElement | null;
+  const current = active ? options.indexOf(active) : -1;
+  let next = current;
+  if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = options.length - 1;
+  else if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (current + 1) % options.length;
+  else next = (current - 1 + options.length) % options.length;
+  const target = options[Math.max(0, next)];
+  target?.focus();
+  // A listbox uses arrow keys for both focus and selection here, matching the
+  // previous affordance while remaining keyboard-accessible.
+  target?.click();
 }
 
 export function ConfigPicker({
@@ -137,29 +159,28 @@ export function ConfigPicker({
 
   if (!selected) return null;
 
-  const languageOptions: WheelOption[] = catalog.languages.map((group) => {
+  const languageOptions = catalog.languages.map((group) => {
     const configs = validConfigs({ ...catalog, languages: [group] }, bcOnly, available);
     return {
       value: group.id,
+      code: group.id.slice(0, 2).toUpperCase(),
       label: languageName(group.id, locale),
-      detail: `${configs.length} ${t("common.config").toLocaleLowerCase()}`,
+      detail: t("home.optionGames", { n: configs.length }),
       disabled: configs.length === 0,
-      disabledReason: t("home.wheelUnavailable"),
     };
   });
 
-  const lengthOptions: WheelOption[] = lengths.map((length) => {
+  const lengthOptions = lengths.map((length) => {
     const configs = configsFor(selectedLanguage?.id, length);
     return {
-      value: String(length),
+      value: length,
       label: t("common.letters", { n: length }),
       detail: configs.length > 0 ? t("common.words", { n: configs[0].n_answers }) : undefined,
       disabled: configs.length === 0,
-      disabledReason: t("home.wheelUnavailable"),
     };
   });
 
-  const modeOptions: WheelOption[] = MODE_ORDER.map((mode) => {
+  const modeOptions = MODE_ORDER.map((mode) => {
     const config = configsFor(selectedLanguage?.id, currentLength).find(
       (item) => item.mode === mode,
     );
@@ -168,34 +189,153 @@ export function ConfigPicker({
       label: modeLabel(mode, t),
       detail: config ? t("common.words", { n: config.n_answers }) : undefined,
       disabled: !config,
-      disabledReason: t("home.wheelUnavailable"),
     };
   });
 
+  const unavailable = t("home.configUnavailable");
+
   return (
-    <div className={`config-picker wheel-config-picker ${bcOnly ? "bc-only" : ""}`.trim()}>
-      <WheelPicker
-        id={`${idPrefix}-language`}
-        label={t("home.languageLabel")}
-        options={languageOptions}
-        value={selected.language}
-        onChange={chooseLanguage}
-      />
-      <WheelPicker
-        id={`${idPrefix}-length`}
-        label={t("home.lengthLabel")}
-        options={lengthOptions}
-        value={String(currentLength)}
-        onChange={(next) => chooseLength(Number(next))}
-      />
-      <WheelPicker
-        id={`${idPrefix}-mode`}
-        label={t("home.modeLabel")}
-        options={modeOptions}
-        value={selected.mode}
-        onChange={chooseMode}
-      />
-      <p className="config-summary">{configSummary(selected, locale, t)}</p>
+    <div className={`config-picker ${bcOnly ? "bc-only" : ""}`.trim()}>
+      <div
+        className="config-group"
+        role="listbox"
+        aria-label={t("home.languageLabel")}
+        onKeyDown={moveFocus}
+      >
+        <p className="config-group-label">
+          <Icon name="globe" size={15} />
+          {t("home.languageLabel")}
+        </p>
+        <div className="config-options config-options-language">
+          {languageOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              id={`${idPrefix}-language-${option.value}`}
+              aria-selected={selected.language === option.value}
+              aria-disabled={option.disabled ? "true" : undefined}
+              aria-label={option.label}
+              className={`config-option config-language ${
+                selected.language === option.value ? "selected" : ""
+              } ${option.disabled ? "disabled" : ""}`.trim()}
+              disabled={option.disabled}
+              onClick={() => chooseLanguage(option.value)}
+              title={option.disabled ? unavailable : option.label}
+            >
+              <span className="config-language-code" aria-hidden="true">
+                {option.code}
+              </span>
+              <span className="config-option-copy">
+                <strong>{option.label}</strong>
+                <small>
+                  {option.disabled ? (
+                    <span className="config-option-locked">
+                      <Icon name="lock" size={12} /> {unavailable}
+                    </span>
+                  ) : (
+                    option.detail
+                  )}
+                </small>
+              </span>
+              <span className="config-option-mark" aria-hidden="true">
+                {selected.language === option.value ? <Icon name="check" size={15} /> : null}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className="config-group"
+        role="listbox"
+        aria-label={t("home.lengthLabel")}
+        onKeyDown={moveFocus}
+      >
+        <p className="config-group-label">
+          <Icon name="grid" size={15} />
+          {t("home.lengthLabel")}
+        </p>
+        <div className="config-options config-options-length">
+          {lengthOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              id={`${idPrefix}-length-${option.value}`}
+              aria-selected={currentLength === option.value}
+              aria-disabled={option.disabled ? "true" : undefined}
+              aria-label={option.label}
+              className={`config-option config-length ${
+                currentLength === option.value ? "selected" : ""
+              } ${option.disabled ? "disabled" : ""}`.trim()}
+              disabled={option.disabled}
+              onClick={() => chooseLength(option.value)}
+              title={option.disabled ? unavailable : option.label}
+            >
+              <span className="config-length-value" aria-hidden="true">
+                {option.value}
+              </span>
+              <span className="config-length-label" aria-hidden="true">
+                {t("common.length").toLocaleLowerCase(locale)}
+              </span>
+              <small aria-hidden="true">
+                {option.disabled ? <Icon name="lock" size={12} /> : option.detail}
+              </small>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div
+        className="config-group"
+        role="listbox"
+        aria-label={t("home.modeLabel")}
+        onKeyDown={moveFocus}
+      >
+        <p className="config-group-label">
+          <Icon name="sliders" size={15} />
+          {t("home.modeLabel")}
+        </p>
+        <div className="config-options config-options-mode">
+          {modeOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="option"
+              id={`${idPrefix}-mode-${option.value}`}
+              aria-selected={selected.mode === option.value}
+              aria-disabled={option.disabled ? "true" : undefined}
+              aria-label={option.label}
+              className={`config-option config-mode ${
+                selected.mode === option.value ? "selected" : ""
+              } ${option.disabled ? "disabled" : ""}`.trim()}
+              disabled={option.disabled}
+              onClick={() => chooseMode(option.value)}
+              title={option.disabled ? unavailable : option.label}
+            >
+              <span className="config-mode-dot" aria-hidden="true" />
+              <span className="config-option-copy">
+                <strong>{option.label}</strong>
+                <small>
+                  {option.disabled ? (
+                    <span className="config-option-locked">
+                      <Icon name="lock" size={12} /> {unavailable}
+                    </span>
+                  ) : (
+                    option.detail
+                  )}
+                </small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <p className="config-summary">
+        <Icon name="check" size={15} />
+        <span>{configSummary(selected, locale, t)}</span>
+      </p>
     </div>
   );
 }

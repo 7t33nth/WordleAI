@@ -13,8 +13,10 @@ import {
   type StatsFilter,
 } from "../lib/stats";
 import { languageName, modeLabel } from "../lib/format";
+import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
 import { Modal } from "../components/Modal";
 import { EmptyState, ErrorBox } from "../components/Feedback";
+import { Icon } from "../components/Icon";
 import { copyText } from "../lib/clipboard";
 import type { GameRecord } from "../types";
 
@@ -65,6 +67,27 @@ export function StatsScreen() {
   const modes = useMemo(() => availableModes(games), [games]);
   const maxDistribution = Math.max(1, ...stats.distribution);
 
+  const todayKey = localDateKey();
+  const activity = useMemo(() => new Set(activityDays), [activityDays]);
+  const recentDays = useMemo(() => {
+    const labels = new Intl.DateTimeFormat(locale === "ru" ? "ru" : "en", {
+      weekday: "short",
+      day: "numeric",
+    });
+    return Array.from({ length: 14 }, (_, index) => {
+      const key = addDays(todayKey, index - 13);
+      if (!key) return null;
+      const parts = parseDateKey(key);
+      const date = parts ? new Date(parts.year, parts.month - 1, parts.day) : new Date();
+      return {
+        key,
+        label: labels.format(date),
+        active: activity.has(key),
+        today: key === todayKey,
+      };
+    }).filter((day): day is NonNullable<typeof day> => day !== null);
+  }, [activity, locale, todayKey]);
+
   const exportData = () => {
     const date = new Date().toISOString().slice(0, 10);
     downloadJson(`wordleai-stats-${date}.json`, buildExport(games, activityDays));
@@ -109,6 +132,7 @@ export function StatsScreen() {
         </div>
         <div className="header-actions">
           <button type="button" className="button button-secondary button-small" onClick={exportData}>
+            <Icon name="download" size={15} />
             {t("stats.export")}
           </button>
           <button
@@ -116,6 +140,7 @@ export function StatsScreen() {
             className="button button-secondary button-small"
             onClick={() => fileInput.current?.click()}
           >
+            <Icon name="upload" size={15} />
             {t("stats.import")}
           </button>
           <input
@@ -136,7 +161,86 @@ export function StatsScreen() {
         <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
       ) : null}
 
-      <div className="filters">
+      <div className="stats-overview">
+        <section className="card streak-card">
+          <div className="streak-panel-head">
+            <span className="streak-flame" aria-hidden="true">
+              <Icon name="flame" size={21} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("stats.gameStreak")}</p>
+              <p className="muted small">{t("stats.gameStreakBody")}</p>
+            </div>
+          </div>
+          <div className="streak-values">
+            <div className="stat-card">
+              <span className="stat-value">{streak.current}</span>
+              <span className="stat-label">{t("stats.currentStreak")}</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value">{streak.max}</span>
+              <span className="stat-label">{t("stats.maxStreak")}</span>
+            </div>
+          </div>
+          <div className="activity-card">
+            <div className="activity-head">
+              <span>{t("stats.recentActivity")}</span>
+              <small>{t("stats.last14Days")}</small>
+            </div>
+            <div className="activity-grid" aria-label={t("stats.recentActivity")}>
+              {recentDays.map((day) => (
+                <span
+                  key={day.key}
+                  className={`activity-cell ${day.active ? "active" : ""} ${day.today ? "today" : ""}`}
+                  title={day.label}
+                />
+              ))}
+            </div>
+            {activityDays.length === 0 ? (
+              <p className="muted small">{t("stats.noActivity")}</p>
+            ) : null}
+          </div>
+        </section>
+
+        <div className="stat-grid stat-grid-main">
+          <div className="stat-card stat-card-accent">
+            <span className="stat-icon" aria-hidden="true">
+              <Icon name="grid" size={18} />
+            </span>
+            <span className="stat-value">{stats.total}</span>
+            <span className="stat-label">{t("stats.games")}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-icon" aria-hidden="true">
+              <Icon name="trophy" size={18} />
+            </span>
+            <span className="stat-value">{stats.wins}</span>
+            <span className="stat-label">{t("stats.wins")}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-icon" aria-hidden="true">
+              <Icon name="target" size={18} />
+            </span>
+            <span className="stat-value">{Math.round(stats.winRate)}%</span>
+            <span className="stat-label">{t("stats.winRate")}</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-icon" aria-hidden="true">
+              <Icon name="bolt" size={18} />
+            </span>
+            <span className="stat-value">
+              {stats.avgAttempts === 0 ? "—" : stats.avgAttempts.toFixed(2)}
+            </span>
+            <span className="stat-label">{t("stats.avgAttempts")}</span>
+          </div>
+        </div>
+      </div>
+
+      <section className="filters-card card" aria-label={t("stats.filters")}>
+        <div className="filters-head">
+          <p className="eyebrow">{t("stats.filters")}</p>
+          <span className="muted small">{t("stats.showing", { n: filtered.length })}</span>
+        </div>
         <div className="field-row">
           <label className="field">
             <span>{t("stats.filterLanguage")}</span>
@@ -187,52 +291,20 @@ export function StatsScreen() {
             </select>
           </label>
         </div>
-      </div>
-
-      <section className="card streak-card">
-        <div>
-          <p className="eyebrow">{t("stats.gameStreak")}</p>
-          <p className="muted small">{t("stats.gameStreakBody")}</p>
-        </div>
-        <div className="streak-values">
-          <div className="stat-card">
-            <span className="stat-value">{streak.current}</span>
-            <span className="stat-label">{t("stats.currentStreak")}</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-value">{streak.max}</span>
-            <span className="stat-label">{t("stats.maxStreak")}</span>
-          </div>
-        </div>
       </section>
 
       {games.length === 0 ? (
-        <EmptyState title={t("stats.noGames")} />
+        <EmptyState title={t("stats.noGames")} body={t("stats.noHistory")} />
       ) : (
-        <>
-          <div className="stat-grid">
-            <div className="stat-card">
-              <span className="stat-value">{stats.total}</span>
-              <span className="stat-label">{t("stats.games")}</span>
+        <div className="stats-detail-grid">
+          <section className="card distribution-card">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">{t("stats.history")}</p>
+                <h2>{t("stats.distribution")}</h2>
+              </div>
+              <span className="badge badge-primary">{t("stats.wins")}: {stats.wins}</span>
             </div>
-            <div className="stat-card">
-              <span className="stat-value">{stats.wins}</span>
-              <span className="stat-label">{t("stats.wins")}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-value">{Math.round(stats.winRate)}%</span>
-              <span className="stat-label">{t("stats.winRate")}</span>
-            </div>
-            <div className="stat-card">
-              <span className="stat-value">
-                {stats.avgAttempts === 0 ? "—" : stats.avgAttempts.toFixed(2)}
-              </span>
-              <span className="stat-label">{t("stats.avgAttempts")}</span>
-            </div>
-          </div>
-
-          <section className="card">
-            <h2>{t("stats.distribution")}</h2>
             <div className="distribution">
               {stats.distribution.map((count, index) => (
                 <div className="distribution-row" key={index}>
@@ -247,14 +319,17 @@ export function StatsScreen() {
                 </div>
               ))}
             </div>
-            <p className="muted small">
+            <p className="muted small distribution-note">
               {t("stats.averageWins")} {t("stats.assistedGames", { n: stats.assisted })}
             </p>
           </section>
 
-          <section className="card">
+          <section className="card history-card">
             <div className="section-heading">
-              <h2>{t("stats.history")}</h2>
+              <div>
+                <p className="eyebrow">{t("stats.games")}</p>
+                <h2>{t("stats.history")}</h2>
+              </div>
               <span className="muted small">{t("stats.showing", { n: filtered.length })}</span>
             </div>
             {filtered.length === 0 ? (
@@ -267,16 +342,21 @@ export function StatsScreen() {
                       <summary className="history-summary">
                         <span className="history-date">{formatDate(record.finishedAt, locale)}</span>
                         <span className="history-config">{recordLabel(record, locale, t)}</span>
-                        <span
-                          className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
-                        >
-                          {record.won
-                            ? t("common.attemptsShort", { n: record.attempts })
-                            : t("common.lost")}
+                        <span className="history-badges">
+                          <span
+                            className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
+                          >
+                            {record.won
+                              ? t("common.attemptsShort", { n: record.attempts })
+                              : t("common.lost")}
+                          </span>
+                          {record.assisted ? (
+                            <span className="badge badge-assisted">{t("common.assisted")}</span>
+                          ) : null}
                         </span>
-                        {record.assisted ? (
-                          <span className="badge badge-assisted">{t("common.assisted")}</span>
-                        ) : null}
+                        <span className="history-chevron" aria-hidden="true">
+                          <Icon name="chevron-down" size={15} />
+                        </span>
                       </summary>
                       <div className="history-body">
                         <pre className="emoji-result">{shareText(record, locale)}</pre>
@@ -297,7 +377,7 @@ export function StatsScreen() {
               </ul>
             )}
           </section>
-        </>
+        </div>
       )}
 
       <div className="danger-zone">
@@ -307,6 +387,7 @@ export function StatsScreen() {
           onClick={() => setClearOpen(true)}
           disabled={games.length === 0 && activityDays.length === 0}
         >
+          <Icon name="trash" size={15} />
           {t("stats.clear")}
         </button>
       </div>

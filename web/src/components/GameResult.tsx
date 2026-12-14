@@ -2,6 +2,7 @@ import { useApp } from "../context/AppContext";
 import { recordFromState } from "../lib/records";
 import { emojiGrid, shareText } from "../lib/stats";
 import type { GameState } from "../types";
+import { Icon } from "./Icon";
 
 export function GameResult({
   state,
@@ -23,13 +24,19 @@ export function GameResult({
 
   return (
     <section className={`result-card ${won ? "result-won" : "result-lost"}`} aria-live="polite">
-      <div className="result-heading">
-        <h2>{won ? t("game.wonTitle") : t("game.lostTitle")}</h2>
+      <div className="result-hero">
+        <span className="result-icon" aria-hidden="true">
+          <Icon name={won ? "trophy" : "target"} size={22} />
+        </span>
+        <div>
+          <p className="eyebrow">{won ? t("common.won") : t("common.lost")}</p>
+          <h2>{won ? t("game.wonTitle") : t("game.lostTitle")}</h2>
+        </div>
         <span className={`badge ${won ? "badge-success" : "badge-danger"}`}>
           {won ? t("common.won") : t("common.lost")}
         </span>
       </div>
-      <p>
+      <p className="result-body">
         {won
           ? t("game.wonBody", { n: state.attempts_used })
           : t("game.lostBody", { answer: state.answer ?? "—" })}
@@ -42,6 +49,7 @@ export function GameResult({
       ) : null}
       <div className="result-actions">
         <button type="button" className="button button-primary" onClick={onNext}>
+          <Icon name="refresh" size={15} />
           {t("game.nextGame")}
         </button>
         <button

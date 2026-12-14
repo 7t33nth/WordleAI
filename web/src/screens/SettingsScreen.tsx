@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { buildExport, parseExport } from "../lib/records";
 import { Modal } from "../components/Modal";
 import { ErrorBox } from "../components/Feedback";
+import { Icon } from "../components/Icon";
 import type { Locale, ThemeMode } from "../types";
 
 function downloadJson(filename: string, data: unknown) {
@@ -77,117 +78,179 @@ export function SettingsScreen() {
         <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
       ) : null}
 
-      <section className="card">
-        <h2>{t("settings.appearance")}</h2>
-        <div className="settings-row">
-          <span>{t("settings.theme")}</span>
-          <div className="pill-row">
-            {(["system", "light", "dark"] as ThemeMode[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`pill ${theme === value ? "selected" : ""}`}
-                onClick={() => setTheme(value)}
-                aria-pressed={theme === value}
-              >
-                {value === "system"
-                  ? t("settings.system")
-                  : value === "light"
-                    ? t("settings.light")
-                    : t("settings.dark")}
-              </button>
-            ))}
+      <div className="settings-grid">
+        <section className="card settings-card settings-card-appearance">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="sliders" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("settings.theme")}</p>
+              <h2>{t("settings.appearance")}</h2>
+            </div>
           </div>
-        </div>
-        <div className="settings-row">
-          <span>{t("settings.language")}</span>
-          <div className="pill-row">
-            {(["ru", "en"] as Locale[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`pill ${locale === value ? "selected" : ""}`}
-                onClick={() => setLocale(value)}
-                aria-pressed={locale === value}
-              >
-                {value === "ru" ? "Русский" : "English"}
-              </button>
-            ))}
+          <div className="settings-row">
+            <span>{t("settings.theme")}</span>
+            <div className="pill-row">
+              {(["system", "light", "dark"] as ThemeMode[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`pill ${theme === value ? "selected" : ""}`}
+                  onClick={() => setTheme(value)}
+                  aria-pressed={theme === value}
+                >
+                  {value === "system"
+                    ? t("settings.system")
+                    : value === "light"
+                      ? t("settings.light")
+                      : t("settings.dark")}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+          <div className="settings-row">
+            <span>{t("settings.language")}</span>
+            <div className="pill-row">
+              {(["ru", "en"] as Locale[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`pill ${locale === value ? "selected" : ""}`}
+                  onClick={() => setLocale(value)}
+                  aria-pressed={locale === value}
+                >
+                  {value === "ru" ? "Русский" : "English"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <section className="card">
-        <h2>{t("settings.data")}</h2>
-        <p className="muted">{t("settings.dataBody")}</p>
-        <div className="button-row">
-          <button type="button" className="button button-secondary" onClick={exportData}>
-            {t("settings.exportData")}
-          </button>
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => fileInput.current?.click()}
-          >
-            {t("settings.importData")}
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void importData(file);
-              event.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            className="button button-danger"
-            onClick={() => setClearOpen(true)}
-            disabled={games.length === 0 && activityDays.length === 0}
-          >
-            {t("settings.clearData")}
-          </button>
-        </div>
-        <p className="muted small">{t("settings.importHelp")}</p>
-        <p className="muted small">{t("settings.sessionNote")}</p>
-      </section>
+        <section className="card settings-card settings-card-install">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="install" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">PWA</p>
+              <h2>{t("settings.install")}</h2>
+            </div>
+          </div>
+          {installed ? (
+            <p className="badge badge-success">{t("settings.installed")}</p>
+          ) : canInstall ? (
+            <button type="button" className="button button-primary" onClick={() => void install()}>
+              <Icon name="install" size={15} />
+              {t("settings.install")}
+            </button>
+          ) : (
+            <p className="muted">{t("settings.installUnavailable")}</p>
+          )}
+        </section>
 
-      <section className="card">
-        <h2>{t("settings.install")}</h2>
-        {installed ? (
-          <p className="badge badge-success">{t("settings.installed")}</p>
-        ) : canInstall ? (
-          <button type="button" className="button button-primary" onClick={() => void install()}>
-            {t("settings.install")}
-          </button>
-        ) : (
-          <p className="muted">{t("settings.installUnavailable")}</p>
-        )}
-      </section>
+        <section className="card settings-card settings-card-data">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="layers" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("settings.dataEyebrow")}</p>
+              <h2>{t("settings.data")}</h2>
+            </div>
+          </div>
+          <p className="muted">{t("settings.dataBody")}</p>
+          <div className="button-row">
+            <button type="button" className="button button-secondary" onClick={exportData}>
+              <Icon name="download" size={15} />
+              {t("settings.exportData")}
+            </button>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => fileInput.current?.click()}
+            >
+              <Icon name="upload" size={15} />
+              {t("settings.importData")}
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) void importData(file);
+                event.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="button button-danger"
+              onClick={() => setClearOpen(true)}
+              disabled={games.length === 0 && activityDays.length === 0}
+            >
+              <Icon name="trash" size={15} />
+              {t("settings.clearData")}
+            </button>
+          </div>
+          <p className="muted small">{t("settings.importHelp")}</p>
+          <p className="muted small">{t("settings.sessionNote")}</p>
+        </section>
 
-      <section className="card">
-        <h2>{t("settings.offlineTitle")}</h2>
-        <p className="muted">{t("settings.offlineBody")}</p>
-      </section>
+        <section className="card settings-card">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="info" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("common.offline")}</p>
+              <h2>{t("settings.offlineTitle")}</h2>
+            </div>
+          </div>
+          <p className="muted">{t("settings.offlineBody")}</p>
+        </section>
 
-      <section className="card">
-        <h2>{t("settings.privacy")}</h2>
-        <p className="muted">{t("settings.privacyBody")}</p>
-      </section>
+        <section className="card settings-card">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="lock" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("settings.privacyEyebrow")}</p>
+              <h2>{t("settings.privacy")}</h2>
+            </div>
+          </div>
+          <p className="muted">{t("settings.privacyBody")}</p>
+        </section>
 
-      <section className="card">
-        <h2>{t("settings.licenses")}</h2>
-        <p className="muted">{t("settings.licensesBody")}</p>
-      </section>
+        <section className="card settings-card">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="grid" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">{t("settings.licensesEyebrow")}</p>
+              <h2>{t("settings.licenses")}</h2>
+            </div>
+          </div>
+          <p className="muted">{t("settings.licensesBody")}</p>
+        </section>
 
-      <section className="card about-card">
-        <h2>{t("settings.about")}</h2>
-        <p className="muted">{t("settings.version", { version: "1.0.0" })}</p>
-        <p className="muted small">{t("tagline")}</p>
-      </section>
+        <section className="card settings-card about-card">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Icon name="spark" size={19} />
+            </span>
+            <div>
+              <p className="eyebrow">WordleAI</p>
+              <h2>{t("settings.about")}</h2>
+            </div>
+          </div>
+          <p className="muted">{t("settings.version", { version: "1.0.0" })}</p>
+          <p className="muted small">{t("tagline")}</p>
+        </section>
+      </div>
 
       {clearOpen ? (
         <Modal

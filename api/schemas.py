@@ -39,6 +39,7 @@ class GameStateOut(BaseModel):
     guesses: list[GuessOut]
     answer: str | None = None
     assisted: bool = False
+    ai_played: bool = False
     created_at: str | None = None
     updated_at: str | None = None
     session_token: str | None = None

@@ -584,13 +584,28 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         seed = payload.seed if payload.seed is not None else secrets.randbelow(2**31)
 
         def run():
-            return game_service.solve_with_ai(
+            # Create a temporary game session for AI solving
+            store_ = _store(request)
+            answer = secrets.choice(config.answer_words)
+            record = store_.create(
+                config_name=config.name,
+                answer=answer,
+                client_id=None,  # No client for AI solves
+            )
+            
+            # Run the AI solver on this temporary session
+            result = game_service.solve_with_ai(
                 config,
                 get_matrix(config),
                 payload.solver,
                 seed=seed,
                 root=settings_.project_root,
             )
+            
+            # Mark this session as played by AI
+            store_.mark_ai_played(record.id)
+            
+            return result
 
         try:
             return await _run_ai(

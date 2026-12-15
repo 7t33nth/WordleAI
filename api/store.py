@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     answer TEXT NOT NULL,
     guesses TEXT NOT NULL DEFAULT '[]',
     assisted INTEGER NOT NULL DEFAULT 0,
+    ai_played INTEGER NOT NULL DEFAULT 0,
     client_id TEXT,
     version INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
@@ -55,6 +56,7 @@ class StoredSession:
     answer: str
     guesses: tuple[str, ...]
     assisted: bool
+    ai_played: bool
     client_id: str | None
     version: int
     created_at: str
@@ -72,6 +74,7 @@ def _row_to_session(row: sqlite3.Row) -> StoredSession:
         answer=str(row["answer"]),
         guesses=tuple(json.loads(row["guesses"])),
         assisted=bool(row["assisted"]),
+        ai_played=bool(row["ai_played"]),
         client_id=row["client_id"],
         version=int(row["version"]),
         created_at=str(row["created_at"]),
@@ -111,6 +114,10 @@ class SessionStore:
             self._connection.execute(
                 "ALTER TABLE sessions ADD COLUMN version INTEGER NOT NULL DEFAULT 0"
             )
+        if "ai_played" not in columns:
+            self._connection.execute(
+                "ALTER TABLE sessions ADD COLUMN ai_played INTEGER NOT NULL DEFAULT 0"
+            )
         if "kind" in columns:
             # Daily mode was removed.  Unfinished server sessions are disposable,
             # so stale Daily rows and their indexes can be dropped safely.
@@ -135,9 +142,9 @@ class SessionStore:
             self._connection.execute(
                 """
                 INSERT INTO sessions
-                    (id, kind, config_name, answer, guesses, assisted,
-                     client_id, version, created_at, updated_at)
-                VALUES (?, 'infinite', ?, ?, '[]', 0, ?, 0, ?, ?)
+                    (id, kind, config_name, answer, guesses, assisted, ai_played,
+                      client_id, version, created_at, updated_at)
+                VALUES (?, 'infinite', ?, ?, '[]', 0, 0, ?, 0, ?, ?)
                 """,
                 (session_id, config_name, answer, client_id, now, now),
             )
@@ -148,6 +155,7 @@ class SessionStore:
             answer=answer,
             guesses=(),
             assisted=False,
+            ai_played=False,
             client_id=client_id,
             version=0,
             created_at=now,
@@ -198,6 +206,21 @@ class SessionStore:
         with self._lock:
             self._connection.execute(
                 "UPDATE sessions SET assisted = 1, updated_at = ? WHERE id = ?",
+                (_now(), session_id),
+            )
+            row = self._connection.execute(
+                "SELECT * FROM sessions WHERE id = ?", (session_id,)
+            ).fetchone()
+        return _row_to_session(row) if row is not None else None
+
+    def mark_ai_played(self, session_id: str) -> StoredSession | None:
+        """Set the ai_played flag without touching guesses or the version.
+        
+        This marks a game that was auto-completed by AI.
+        """
+        with self._lock:
+            self._connection.execute(
+                "UPDATE sessions SET ai_played = 1, updated_at = ? WHERE id = ?",
                 (_now(), session_id),
             )
             row = self._connection.execute(

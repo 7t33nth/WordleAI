@@ -19,6 +19,7 @@ export function recordFromState(state: GameState): GameRecord | null {
     attempts: state.attempts_used,
     maxAttempts: state.config.max_attempts,
     assisted: state.assisted,
+    aiPlayed: state.ai_played,
     answer: state.answer ?? "",
     guesses: state.guesses,
     finishedAt: state.updated_at ?? state.created_at ?? new Date().toISOString(),
@@ -66,6 +67,7 @@ export function isGameRecord(value: unknown): value is GameRecord {
     typeof record.attempts === "number" &&
     typeof record.maxAttempts === "number" &&
     typeof record.assisted === "boolean" &&
+    typeof record.aiPlayed === "boolean" &&
     typeof record.answer === "string" &&
     Array.isArray(record.guesses) &&
     record.guesses.every(isGuess) &&

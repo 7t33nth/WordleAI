@@ -169,6 +169,7 @@ export interface GameRecord {
   attempts: number;
   maxAttempts: number;
   assisted: boolean;
+  aiPlayed: boolean;
   answer: string;
   guesses: Guess[];
   finishedAt: string;

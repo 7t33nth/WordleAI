@@ -153,6 +153,7 @@ export const en = {
   "error.solver_timeout": "The solver took too long. Try a shorter word.",
   "error.unknown_session": "The game session was not found.",
   "error.stale_state": "This game changed in another tab. The latest state has been reloaded.",
+  "error.stale_hint": "This hint is stale and no longer valid for the current game state.",
   "error.session_limit": "Too many new games in a short period. Please wait before starting another.",
   "error.ai_busy": "The AI queue is busy. Please retry shortly.",
   "error.storage": "Could not save games in this browser. Check that storage is available and try again.",
@@ -365,6 +366,7 @@ export const en = {
   "home.agentParameters": "Parameters",
   "home.agentModel": "Checkpoint",
   "home.agentCoverage": "Configs",
+  "home.agentCoverageSummary": "{ready} of {total} configurations ready",
 
   "error.bc_unavailable": "The trained BC agent is not available for this game.",
 
@@ -584,6 +586,7 @@ export const ru: Record<TranslationKey, string> = {
   "error.solver_timeout": "Решатель работал слишком долго. Попробуйте слово короче.",
   "error.unknown_session": "Игровая сессия не найдена.",
   "error.stale_state": "Партия изменилась в другой вкладке. Загружено актуальное состояние.",
+  "error.stale_hint": "Эта подсказка устарела и больше не действительна для текущего состояния игры.",
   "error.session_limit": "Слишком много новых игр за короткое время. Подождите перед началом следующей.",
   "error.ai_busy": "Очередь ИИ занята. Повторите попытку чуть позже.",
   "error.storage": "Не удалось сохранить игры в этом браузере. Проверьте доступность хранилища и повторите попытку.",
@@ -797,6 +800,7 @@ export const ru: Record<TranslationKey, string> = {
   "home.agentParameters": "Параметры",
   "home.agentModel": "Чекпоинт",
   "home.agentCoverage": "Конфигурации",
+  "home.agentCoverageSummary": "{ready} из {total} конфигураций готово",
 
   "error.bc_unavailable": "Обученный BC-агент недоступен для этой игры.",
 

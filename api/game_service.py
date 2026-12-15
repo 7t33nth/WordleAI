@@ -146,6 +146,7 @@ def state_out(live: LiveGame) -> GameStateOut:
         ],
         answer=live.record.answer if over else None,
         assisted=live.record.assisted,
+        ai_played=live.record.ai_played,
         created_at=live.record.created_at,
         updated_at=live.record.updated_at,
     )

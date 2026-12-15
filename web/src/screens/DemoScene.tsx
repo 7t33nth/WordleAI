@@ -15,6 +15,7 @@ const TYPE_MS = 135;
 const REVEAL_MS = 420;
 const BETWEEN_MS = 900;
 const LOOP_MS = 2100;
+const MAX_CONSECUTIVE_ERRORS = 3;
 
 export function DemoScene() {
   const { t, locale, catalog, catalogError, reloadCatalog, bcStatus, bcError, reloadBC, active, navigate } =
@@ -31,6 +32,8 @@ export function DemoScene() {
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const requestId = useRef(0);
+  const consecutiveErrors = useRef(0);
+  const visibilityChangeTimer = useRef<number | null>(null);
 
   const bcNames = useMemo(
     () =>
@@ -68,24 +71,88 @@ export function DemoScene() {
     setRevealed(0);
     setStepIndex(0);
     setError(null);
+    consecutiveErrors.current = 0;
   }, [configName]);
 
   useEffect(
     () => () => {
       abortRef.current?.abort();
       requestId.current += 1;
+      if (visibilityChangeTimer.current) {
+        clearTimeout(visibilityChangeTimer.current);
+      }
     },
     [],
   );
 
   useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        // Pause animation when tab is hidden
+        setPaused(true);
+        if (visibilityChangeTimer.current) {
+          clearTimeout(visibilityChangeTimer.current);
+        }
+      } else {
+        // Resume animation when tab becomes visible again
+        // Only resume if we were not manually paused
+        if (!paused) {
+          setPaused(false);
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (visibilityChangeTimer.current) {
+        clearTimeout(visibilityChangeTimer.current);
+      }
+    };
+  }, [paused]);
+
+  useEffect(() => {
     if (!showPicker) return;
+    
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowPicker(false);
+      if (event.key === "Escape") {
+        setShowPicker(false);
+        // Return focus to the button that opened the drawer
+        const openButton = document.querySelector('.demo-setup-button');
+        if (openButton) openButton.focus();
+      }
+      
+      // Handle tab key for focus trapping
+      if (event.key === "Tab") {
+        const drawer = document.getElementById("demo-settings");
+        if (!drawer) return;
+        
+        const focusableElements = drawer.querySelectorAll(
+          'button, input, select, textarea'
+        ) as NodeListOf<HTMLElement>;
+        
+        if (focusableElements.length === 0) return;
+        
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        
+        if (event.shiftKey && document.activeElement === firstElement) {
+          // Shift+Tab from first element - move to last
+          event.preventDefault();
+          lastElement.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          // Tab from last element - move to first
+          event.preventDefault();
+          firstElement.focus();
+        }
+      }
     };
+    
     document.addEventListener("keydown", onKey);
+    
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
@@ -110,15 +177,29 @@ export function DemoScene() {
       const value = await api.solve(configName, "bc", undefined, controller.signal);
       if (controller.signal.aborted || id !== requestId.current) return;
       setTrajectory(value);
-      setGames((count) => count + 1);
+      // Only increment games counter when a complete episode finishes
+      if (phase === "done") {
+        setGames((count) => count + 1);
+      }
       setPhase("typing");
+      consecutiveErrors.current = 0; // Reset error count on success
     } catch (caught) {
       if (controller.signal.aborted) return;
       if (caught instanceof DOMException && caught.name === "AbortError") return;
-      setError(errorMessage(caught, t));
-      setPhase("error");
+      
+      // Increment consecutive errors counter
+      consecutiveErrors.current += 1;
+      
+      // Show retry status if we've had multiple consecutive errors
+      if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) {
+        setError(t("demo.retryLimitReached"));
+        setPhase("error");
+      } else {
+        setError(errorMessage(caught, t));
+        setPhase("error");
+      }
     }
-  }, [configName, t]);
+  }, [configName, t, phase]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
@@ -130,6 +211,7 @@ export function DemoScene() {
     setStepIndex(0);
     setError(null);
     setPhase("idle");
+    consecutiveErrors.current = 0;
   }, []);
 
   // A single effect drives the animation. It schedules exactly one timeout for
@@ -174,8 +256,18 @@ export function DemoScene() {
     }
 
     if (phase === "done") {
+      // Clear any existing timer
+      if (visibilityChangeTimer.current) {
+        clearTimeout(visibilityChangeTimer.current);
+      }
+      
       const timer = window.setTimeout(() => void startGame(), LOOP_MS);
-      return () => window.clearTimeout(timer);
+      visibilityChangeTimer.current = timer;
+      return () => {
+        if (visibilityChangeTimer.current) {
+          clearTimeout(visibilityChangeTimer.current);
+        }
+      };
     }
 
     return undefined;
@@ -189,6 +281,10 @@ export function DemoScene() {
   const boardStatus: GameStatus =
     phase === "done" && trajectory ? (trajectory.solved ? "won" : "lost") : "in_progress";
   const currentStep = trajectory?.steps[stepIndex] ?? null;
+  
+  // Show placeholder when no letters typed yet, otherwise show actual typed letters
+  const displayTyped = typed.length > 0 ? typed.join("") : currentStep?.guess || "";
+  
   const canStart = Boolean(configName) && Boolean(bcModel?.available);
   const running = phase !== "idle" && phase !== "error";
 
@@ -358,7 +454,7 @@ export function DemoScene() {
                 {currentStep
                   ? phase === "done"
                     ? currentStep.guess
-                    : typed.join("") || currentStep.guess
+                    : displayTyped
                   : "—"}
               </strong>
             </div>
@@ -507,6 +603,15 @@ export function DemoScene() {
             role="dialog"
             aria-modal="true"
             aria-label={t("demo.runSettings")}
+            ref={(el) => {
+              if (el && showPicker) {
+                // Set initial focus to the first focusable element in the drawer
+                const firstFocusable = el.querySelector('button, input, select, textarea') as HTMLElement | null;
+                if (firstFocusable) {
+                  firstFocusable.focus();
+                }
+              }
+            }}
           >
             <header className="demo-drawer-head">
               <div>

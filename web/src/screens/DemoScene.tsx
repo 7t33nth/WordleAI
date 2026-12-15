@@ -294,7 +294,10 @@ export function DemoScene() {
       {bcStatus && bcNames.size === 0 ? (
         <div className="notice notice-warning">
           <strong>{t("demo.noAgentTitle")}</strong>
-          <p className="muted small">{t("demo.noAgentBody")}</p>
+          <p className="muted small">
+            Агент недоступен для демонстрационного режима.
+            Пожалуйста, выберите конфигурацию с доступным агентом.
+          </p>
         </div>
       ) : null}
 

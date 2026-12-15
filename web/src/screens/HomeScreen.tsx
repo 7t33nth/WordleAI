@@ -301,7 +301,9 @@ export function HomeScreen() {
                       }}
                     />
                   </div>
-                  <small className="muted">{bcModel?.checkpoint?.split("/").slice(-2).join("/") ?? "—"}</small>
+                  <small className="muted">
+                    {t("home.agentCoverageSummary", { ready: readyModels, total: totalModels })}
+                  </small>
                 </div>
                 <button
                   type="button"

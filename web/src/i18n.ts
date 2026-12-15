@@ -67,7 +67,7 @@ export const en = {
   "home.startGame": "Start game",
   "home.startPlaying": "Start playing",
   "home.optionGames": "{n} games",
-  "home.streakShort": "day streak",
+  "home.streakShort": "дней подряд",
   "home.last7Days": "Last 7 days",
   "home.todayPlayed": "Played today",
   "home.todayIdle": "Not yet today",
@@ -868,10 +868,22 @@ export function translate(
   params?: Record<string, string | number>,
 ): string {
   let value = DICTIONARIES[locale][key] ?? en[key];
+  
   if (params) {
     for (const [name, replacement] of Object.entries(params)) {
-      value = value.split(`{${name}}`).join(String(replacement));
+      // Handle special formatting for numbers
+      if (typeof replacement === "number") {
+        // Format numbers according to locale with proper decimal separator
+        const formatter = new Intl.NumberFormat(locale, {
+          maximumFractionDigits: 2,
+          minimumFractionDigits: 0
+        });
+        value = value.split(`{${name}}`).join(formatter.format(replacement));
+      } else {
+        value = value.split(`{${name}}`).join(String(replacement));
+      }
     }
   }
+  
   return value;
 }

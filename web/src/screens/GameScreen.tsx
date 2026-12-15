@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AISolverPanel } from "../components/AISolverPanel";
 import { Board } from "../components/Board";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { GameResult } from "../components/GameResult";
@@ -40,6 +39,7 @@ export function GameScreen() {
   const [hintLoading, setHintLoading] = useState(false);
   const [hintKey, setHintKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
   const saved = useRef<Set<string>>(new Set());
 
   const persist = useCallback(
@@ -308,6 +308,99 @@ export function GameScreen() {
     window.setTimeout(() => setCopied(false), 2000);
   };
 
+  // Function to continue game as AI
+  const continueAsAI = useCallback(async () => {
+    if (!state || state.status !== "in_progress") return;
+    
+    setIsAutoPlaying(true);
+    setMessage(null);
+    
+    try {
+      let currentGameState = state;
+      
+      // Mark the game as assisted since we're using AI
+      const updatedState = { ...currentGameState, assisted: true };
+      setState(updatedState);
+      
+      // Play until game over or no attempts left
+      while (
+        currentGameState.status === "in_progress" && 
+        currentGameState.remaining_attempts > 0
+      ) {
+        let guessWord = "";
+        
+        try {
+          // Get a hint for the current move
+          const response = await api.hint(currentGameState.session_id, currentGameState.session_token ?? "");
+          
+          if (response.hint && response.hint.word) {
+            guessWord = response.hint.word;
+          } else {
+            setMessage(t("error.noHintAvailable"));
+            break;
+          }
+          
+          // Submit the guess
+          const submitResponse = await api.submitGuess(
+            currentGameState.session_id,
+            guessWord,
+            currentGameState.session_token ?? ""
+          );
+          
+          // Update state with new game state
+          currentGameState = submitResponse;
+          setState(currentGameState);
+          
+          // Record activity for this move (but not for every auto-move as per requirements)
+          if (currentGameState.status !== "in_progress") {
+            // Only record at the end of the game
+            await recordActivity();
+          }
+          
+          // Add delay between moves to make it visible
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          // Get fresh game state after submission (in case it changed)
+          try {
+            const freshState = await api.getSession(currentGameState.session_id, currentGameState.session_token ?? "");
+            currentGameState = freshState;
+            setState(freshState);
+          } catch (refreshError) {
+            console.warn("Could not refresh game state:", refreshError);
+          }
+        } catch (error) {
+          if (error instanceof ApiError && error.code === "stale_state") {
+            // Refresh the game state and continue
+            try {
+              const freshState = await api.getSession(currentGameState.session_id, currentGameState.session_token ?? "");
+              currentGameState = freshState;
+              setState(freshState);
+            } catch (refreshError) {
+              console.warn("Could not refresh game state:", refreshError);
+              break; // Stop if we can't refresh
+            }
+          } else if (error instanceof ApiError && error.code === "rate_limit") {
+            setMessage(t("error.rateLimit"));
+            break;
+          } else if (error instanceof ApiError && error.code === "bc_unavailable") {
+            setMessage(t("error.bcUnavailable"));
+            break;
+          } else {
+            setMessage(errorMessage(error, t));
+            break;
+          }
+        }
+      }
+      
+      setIsAutoPlaying(false);
+      toast(t("game.aiContinueComplete"));
+    } catch (error) {
+      console.error("Error during AI continue:", error);
+      setIsAutoPlaying(false);
+      setMessage(t("error.generic"));
+    }
+  }, [state, t, recordActivity, toast]);
+
   if (!active) {
     return (
       <div className="screen game-screen">
@@ -381,10 +474,11 @@ export function GameScreen() {
           <button
             type="button"
             className="button button-secondary button-small"
-            onClick={() => setModal("ai")}
+            onClick={continueAsAI}
+            disabled={over || submitting || state.assisted}
           >
             <Icon name="brain" size={15} />
-            <span>{t("game.solve")}</span>
+            <span>{t("game.continueAsAI")}</span>
           </button>
           <button
             type="button"
@@ -603,9 +697,36 @@ export function GameScreen() {
         </Modal>
       ) : null}
 
-      {modal === "ai" ? (
-        <AISolverPanel config={state.config} onClose={() => setModal(null)} />
+      {isAutoPlaying ? (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h2>{t("game.aiContinueTitle")}</h2>
+            <p>{t("game.aiContinueIntro")}</p>
+            <p>{t("game.aiContinueNote")}</p>
+            {message ? (
+              <p className="form-error" role="alert">{message}</p>
+            ) : null}
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => setIsAutoPlaying(false)}
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={continueAsAI}
+              >
+                {t("game.start")}
+              </button>
+            </div>
+          </div>
+        </div>
       ) : null}
+
+      {/* Note: Removed AISolverPanel since we're implementing direct auto-play */}
     </div>
   );
 }

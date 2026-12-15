@@ -14,6 +14,7 @@ export function Board({
   status,
   animateIndex,
   shake,
+  readOnly = false,
 }: {
   config: Config;
   guesses: Guess[];
@@ -21,19 +22,21 @@ export function Board({
   status: GameStatus;
   animateIndex: number | null;
   shake: boolean;
+  readOnly?: boolean;
 }) {
   const rows = Array.from({ length: config.max_attempts }, (_, index) => index);
   const currentLetters = [...current];
 
   return (
     <div
-      className={`board ${shake ? "shake" : ""}`}
+      className={`board ${shake && !readOnly ? "shake" : ""} ${readOnly ? "board-readonly" : ""}`.trim()}
       style={{ ["--cols" as string]: config.word_length }}
       aria-label="Game board"
     >
       {rows.map((rowIndex) => {
         const guess = guesses[rowIndex];
-        const isCurrent = !guess && rowIndex === guesses.length && status === "in_progress";
+        const isCurrent =
+          !readOnly && !guess && rowIndex === guesses.length && status === "in_progress";
         const letters = guess
           ? [...guess.word]
           : isCurrent
@@ -45,7 +48,7 @@ export function Board({
                 ),
               ]
             : Array.from({ length: config.word_length }, () => "");
-        const animate = animateIndex === rowIndex;
+        const animate = !readOnly && animateIndex === rowIndex;
         return (
           <div className="board-row" key={rowIndex} role="row">
             {letters.map((letter, columnIndex) => {

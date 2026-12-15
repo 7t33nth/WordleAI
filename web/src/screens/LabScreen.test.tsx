@@ -29,6 +29,7 @@ vi.mock("../lib/api", async (importOriginal) => {
 });
 
 import { RESEARCH_SITE_URL, SOURCE_REPO_URL } from "../lib/links";
+import { labRecordedGame } from "../lib/recordedGames";
 import { LabScreen } from "./LabScreen";
 
 function config(name: string): Config {
@@ -127,5 +128,14 @@ describe("LabScreen", () => {
     expect(screen.getByRole("heading", { name: "Candidate assistant" })).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Solvers" }));
     expect(screen.getByRole("heading", { name: "Solver inventory" })).toBeInTheDocument();
+  });
+
+  it("shows the recorded trajectory replay without API data", () => {
+    mockApp.catalog = null;
+    mockApp.catalogError = "Network request failed";
+    render(<LabScreen />);
+
+    expect(screen.getByText("Real trajectory example")).toBeInTheDocument();
+    expect(screen.getByText(labRecordedGame.answer)).toBeInTheDocument();
   });
 });

@@ -8,6 +8,8 @@ import type { Analyze, Config, SolverInfo } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
+import { RecordedBoard } from "../components/RecordedBoard";
+import { labRecordedGame } from "../lib/recordedGames";
 
 type Tab = "assistant" | "solvers";
 
@@ -124,6 +126,19 @@ export function LabScreen() {
   if (!catalog) {
     return (
       <div className="screen lab-screen">
+        <section className="lab-hero">
+          <div className="lab-hero-copy">
+            <h1>{t("lab.heroTitle")}</h1>
+            <p className="lab-hero-body">{t("lab.heroBody")}</p>
+          </div>
+          <div className="lab-hero-visual">
+            <RecordedBoard
+              game={labRecordedGame}
+              label={t("lab.recordedLabel")}
+              className="lab-recorded-board"
+            />
+          </div>
+        </section>
         {catalogError ? (
           <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
         ) : (
@@ -207,28 +222,12 @@ export function LabScreen() {
           </p>
         </div>
 
-        <div className="lab-hero-visual" aria-hidden="true">
-          <div className="lab-demo-board">
-            <div className="lab-demo-board-head">
-              <span>{t("lab.visualScorer")}</span>
-              <span className="lab-live-pill">{t("lab.visualLive")}</span>
-            </div>
-            {["c", "r", "a", "n", "e"].map((letter) => (
-              <span key={letter} className="lab-demo-tile tile-green">
-                {letter}
-              </span>
-            ))}
-            {["s", "l", "a", "t", "e"].map((letter) => (
-              <span key={letter} className="lab-demo-tile tile-yellow">
-                {letter}
-              </span>
-            ))}
-            {["p", "o", "i", "n", "t"].map((letter) => (
-              <span key={letter} className="lab-demo-tile">
-                {letter}
-              </span>
-            ))}
-          </div>
+        <div className="lab-hero-visual">
+          <RecordedBoard
+            game={labRecordedGame}
+            label={t("lab.recordedLabel")}
+            className="lab-recorded-board"
+          />
         </div>
       </section>
 

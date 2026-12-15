@@ -1448,6 +1448,72 @@ li {
   font-weight: 500;
 }
 
+.recorded-board {
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.recorded-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.recorded-board-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.recorded-board-board {
+  padding: 2px 0 8px;
+}
+
+.recorded-board .board {
+  width: min(100%, calc(var(--cols, 5) * 52px));
+  gap: 5px;
+}
+
+.recorded-board .board-row {
+  gap: 5px;
+}
+
+.recorded-board .tile {
+  font-size: clamp(0.95rem, 2vw, 1.35rem);
+}
+
+.recorded-board-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.recorded-board-foot span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.recorded-board-foot strong {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
 .home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);

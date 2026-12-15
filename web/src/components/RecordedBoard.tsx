@@ -1,0 +1,43 @@
+import { useApp } from "../context/AppContext";
+import type { AISolve, Guess } from "../types";
+import { Board } from "./Board";
+
+export function RecordedBoard({
+  game,
+  label,
+  className = "",
+}: {
+  game: AISolve;
+  label: string;
+  className?: string;
+}) {
+  const { t } = useApp();
+  const guesses: Guess[] = game.steps.map((step) => ({
+    word: step.guess,
+    pattern: step.pattern,
+    signals: step.signals,
+  }));
+
+  return (
+    <div className={`recorded-board ${className}`.trim()}>
+      <div className="recorded-board-head">
+        <span className="recorded-board-label">{label}</span>
+      </div>
+      <div className="recorded-board-board">
+        <Board
+          config={game.config}
+          guesses={guesses}
+          current=""
+          status={game.status}
+          animateIndex={null}
+          shake={false}
+          readOnly
+        />
+      </div>
+      <div className="recorded-board-foot">
+        <span>{t("common.answer")}</span>
+        <strong>{game.answer}</strong>
+      </div>
+    </div>
+  );
+}

@@ -53,6 +53,7 @@ export const en = {
   "home.infiniteBody": "Choose language, word length and rules.",
   "home.heroAgent": "BC agent",
   "home.heroLive": "LIVE",
+  "home.recordedLabel": "Recorded AI game",
   "home.heroCandidates": "Candidates",
   "home.heroStep": "Step",
   "home.heroLatency": "Latency",
@@ -195,6 +196,7 @@ export const en = {
   "lab.heroEyebrow": "Behavioral cloning · live inference",
   "lab.visualScorer": "BC candidate scorer",
   "lab.visualLive": "live",
+  "lab.recordedLabel": "Real trajectory example",
   "lab.visualChip": "candidate scorer",
   "lab.heroTitle": "Meet the agent behind the hints.",
   "lab.heroBody":
@@ -490,6 +492,7 @@ export const ru: Record<TranslationKey, string> = {
   "home.infiniteBody": "Выберите язык, длину слова и правила.",
   "home.heroAgent": "BC-агент",
   "home.heroLive": "В ЭФИРЕ",
+  "home.recordedLabel": "Записанная партия ИИ",
   "home.heroCandidates": "Кандидаты",
   "home.heroStep": "Шаг",
   "home.heroLatency": "Задержка",
@@ -633,6 +636,7 @@ export const ru: Record<TranslationKey, string> = {
   "lab.heroEyebrow": "Behavioral cloning · живой инференс",
   "lab.visualScorer": "BC-оценщик кандидатов",
   "lab.visualLive": "онлайн",
+  "lab.recordedLabel": "Пример реальной траектории",
   "lab.visualChip": "оценщик кандидатов",
   "lab.heroTitle": "Познакомьтесь с агентом, который стоит за подсказками.",
   "lab.heroBody":

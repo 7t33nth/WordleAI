@@ -8,6 +8,8 @@ import type { Config } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
+import { RecordedBoard } from "../components/RecordedBoard";
+import { homeRecordedGame } from "../lib/recordedGames";
 
 function defaultConfigName(catalogNames: string[]): string {
   return catalogNames.includes("en_5_normal") ? "en_5_normal" : (catalogNames[0] ?? "");
@@ -18,18 +20,6 @@ function formatParameters(value: number | null): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(0)}k`;
   return String(value);
-}
-
-const HERO_ROWS = [
-  ["s", "l", "a", "t", "e"],
-  ["c", "r", "a", "n", "e"],
-  ["b", "r", "a", "v", "e"],
-];
-
-function heroTileState(row: number, column: number): string {
-  if (row === 0) return column === 1 ? "tile-yellow" : column === 4 ? "tile-green" : "tile-grey";
-  if (row === 1) return "tile-green";
-  return "tile-grey";
 }
 
 export function HomeScreen() {
@@ -156,44 +146,12 @@ export function HomeScreen() {
           </button>
         </div>
 
-        <div className="hero-stage" aria-hidden="true">
-          <div className="hero-board">
-            <div className="hero-board-head">
-              <span className="hero-board-agent">
-                <span className="agent-dot online" />
-                {t("home.heroAgent")}
-              </span>
-              <span className="hero-board-live">{t("home.heroLive")}</span>
-            </div>
-            <div className="hero-board-rows">
-              {HERO_ROWS.map((row, rowIndex) => (
-                <div className="hero-board-row" key={rowIndex}>
-                  {row.map((letter, columnIndex) => (
-                    <span
-                      key={`${rowIndex}-${columnIndex}`}
-                      className={`hero-tile ${heroTileState(rowIndex, columnIndex)}`}
-                    >
-                      {letter}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div className="hero-board-stats">
-              <div>
-                <span>{t("home.heroCandidates")}</span>
-                <strong>12</strong>
-              </div>
-              <div>
-                <span>{t("home.heroStep")}</span>
-                <strong>3 / 6</strong>
-              </div>
-              <div>
-                <span>{t("home.heroLatency")}</span>
-                <strong>37 ms</strong>
-              </div>
-            </div>
-          </div>
+        <div className="hero-stage">
+          <RecordedBoard
+            game={homeRecordedGame}
+            label={t("home.recordedLabel")}
+            className="hero-recorded-board"
+          />
         </div>
       </section>
 

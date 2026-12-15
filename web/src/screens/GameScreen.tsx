@@ -454,10 +454,7 @@ export function GameScreen() {
               <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
             ) : null}
             <span className="badge badge-neutral">
-              {t("game.triesBadge", {
-                used: state.attempts_used,
-                max: state.max_attempts,
-              })}
+              {t("game.attemptsLeft", { n: remaining })}
             </span>
           </div>
         </div>
@@ -514,7 +511,7 @@ export function GameScreen() {
                 ))}
               </div>
               <span className="muted small">
-                {t("game.attemptsOf", { used: state.attempts_used, max: state.max_attempts })}
+                {t("game.attemptsLeft", { n: remaining })}
               </span>
             </div>
             <span className={`badge ${over ? (state.status === "won" ? "badge-success" : "badge-danger") : "badge-primary"}`}>
@@ -551,20 +548,22 @@ export function GameScreen() {
                 onKey={onKey}
                 disabled={submitting || !online}
               />
-              <div className="keyboard-meta">
-                <p className="muted small">{t("game.keyboardHint")}</p>
-                <div className="legend" aria-label={t("game.usedLetters")}>
-                  <span className="legend-item">
-                    <i className="legend-swatch tile-green" /> {t("lab.meaningCorrect")}
-                  </span>
-                  <span className="legend-item">
-                    <i className="legend-swatch tile-yellow" /> {t("lab.meaningPresent")}
-                  </span>
-                  <span className="legend-item">
-                    <i className="legend-swatch tile-grey" /> {t("lab.meaningAbsent")}
-                  </span>
+              {state.attempts_used === 0 && (
+                <div className="keyboard-meta">
+                  <p className="muted small">{t("game.keyboardHint")}</p>
+                  <div className="legend" aria-label={t("game.usedLetters")}>
+                    <span className="legend-item">
+                      <i className="legend-swatch tile-green" /> {t("lab.meaningCorrect")}
+                    </span>
+                    <span className="legend-item">
+                      <i className="legend-swatch tile-yellow" /> {t("lab.meaningPresent")}
+                    </span>
+                    <span className="legend-item">
+                      <i className="legend-swatch tile-grey" /> {t("lab.meaningAbsent")}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           ) : null}
         </section>
@@ -600,10 +599,6 @@ export function GameScreen() {
                 </dd>
               </div>
             </dl>
-            <div className="game-info-note">
-              <Icon name="keyboard" size={16} />
-              <span>{t("game.keyboardHint")}</span>
-            </div>
           </section>
 
           {hint ? (
@@ -658,7 +653,7 @@ export function GameScreen() {
                 <Icon name="info" size={18} />
               </span>
               <div>
-                <strong>{t("game.hintSuggestion")}</strong>
+                <strong>{t("game.tip")}</strong>
                 <p className="muted small">{t("game.revealNote")}</p>
               </div>
             </section>

@@ -124,10 +124,6 @@ export function HomeScreen() {
     <div className="screen home-screen">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            WordleAI · BC agent
-          </p>
           <h1>{t("home.heroTitle")}</h1>
           <p className="hero-body">{t("home.heroBody")}</p>
           <div className="hero-actions">
@@ -196,20 +192,6 @@ export function HomeScreen() {
                 <span>{t("home.heroLatency")}</span>
                 <strong>37 ms</strong>
               </div>
-            </div>
-          </div>
-          <div className="hero-float hero-float-a">
-            <Icon name="spark" size={15} />
-            <div>
-              <strong>100%</strong>
-              <span>{t("home.heroWinRate")}</span>
-            </div>
-          </div>
-          <div className="hero-float hero-float-b">
-            <span className="agent-dot online" />
-            <div>
-              <strong>CRANE</strong>
-              <span>{t("home.heroSolved")}</span>
             </div>
           </div>
         </div>

@@ -126,7 +126,6 @@ export function StatsScreen() {
     <div className="screen stats-screen">
       <header className="page-header">
         <div>
-          <p className="eyebrow">WordleAI</p>
           <h1>{t("stats.title")}</h1>
           <p className="muted">{t("stats.subtitle")}</p>
         </div>
@@ -300,7 +299,6 @@ export function StatsScreen() {
           <section className="card distribution-card">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">{t("stats.history")}</p>
                 <h2>{t("stats.distribution")}</h2>
               </div>
               <span className="badge badge-primary">{t("stats.wins")}: {stats.wins}</span>
@@ -327,7 +325,6 @@ export function StatsScreen() {
           <section className="card history-card">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">{t("stats.games")}</p>
                 <h2>{t("stats.history")}</h2>
               </div>
               <span className="muted small">{t("stats.showing", { n: filtered.length })}</span>

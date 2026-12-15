@@ -68,7 +68,6 @@ export function SettingsScreen() {
     <div className="screen settings-screen">
       <header className="page-header">
         <div>
-          <p className="eyebrow">WordleAI</p>
           <h1>{t("settings.title")}</h1>
           <p className="muted">{t("settings.dataBody")}</p>
         </div>

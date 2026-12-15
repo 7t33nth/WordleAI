@@ -287,7 +287,6 @@ export function GameScreen() {
           <Icon name="arrow-left" size={20} />
         </button>
         <div className="game-title">
-          <p className="eyebrow">{t("game.title")}</p>
           <h1>{configSummary(state.config, locale, t)}</h1>
           <div className="badges-row">
             {state.assisted ? (

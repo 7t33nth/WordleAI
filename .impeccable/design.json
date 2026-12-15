@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T00:00:00Z",
+  "title": "Design System: WordleAI",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Stock",
+        "canonical": "#f6f2e9",
+        "tonalRamp": ["#191813", "#2d2b22", "#494639", "#6d6857", "#9c9481", "#c6bca7", "#e5ddcb", "#f6f2e9"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#191813",
+        "tonalRamp": ["#191813", "#2c2a21", "#403d33", "#5a5648", "#7a7462", "#a09884", "#c9c1ac", "#f0ebdd"]
+      },
+      "green-ink": {
+        "role": "primary",
+        "displayName": "Press Green",
+        "canonical": "#1d4b39",
+        "tonalRamp": ["#0d251c", "#12362a", "#1d4b39", "#2f6a52", "#4d8a70", "#7cab94", "#b3cdbe", "#e2e9e0"]
+      },
+      "ochre-ink": {
+        "role": "secondary",
+        "displayName": "Ochre Ink",
+        "canonical": "#a9770b",
+        "tonalRamp": ["#3b2a04", "#5f4507", "#855d05", "#a9770b", "#c8962a", "#dcb45f", "#edd39b", "#f4e8c8"]
+      },
+      "tile-green": {
+        "role": "tertiary",
+        "displayName": "Tile Green",
+        "canonical": "#2f7a52",
+        "tonalRamp": ["#12301f", "#1d5537", "#2f7a52", "#4b9a6e", "#74b790", "#a3d0b5", "#cde5d7", "#eaf3ee"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline only; capped at 15ch." },
+      "headline": { "displayName": "Headline", "purpose": "Page headers on Stats, Lab and Settings." },
+      "title": { "displayName": "Title", "purpose": "Section and card headings." },
+      "body": { "displayName": "Body", "purpose": "Reading copy and controls." },
+      "label": { "displayName": "Label", "purpose": "Mono uppercase group labels and metadata." },
+      "data": { "displayName": "Data", "purpose": "Stat values, evaluation figures, move traces." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-press", "value": "cubic-bezier(0.2, 0.75, 0.25, 1)", "purpose": "The single authored easing used for hovers and the tile reveal." },
+      { "name": "duration-reveal", "value": "0.36s", "purpose": "Tile reveal on guess submit; removed under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "wide", "value": "1080px" },
+      { "name": "stack", "value": "860px" },
+      { "name": "narrow", "value": "620px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one committing action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Start game</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 18px; border:1px solid var(--primary); border-radius:2px; background:var(--primary); color:var(--primary-contrast); font-family:var(--font-sans); font-size:0.875rem; font-weight:500; cursor:pointer; transition:background 0.16s var(--ease), border-color 0.16s var(--ease); } .ds-btn-primary:hover { background:var(--primary-strong); border-color:var(--primary-strong); } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:focus-visible { outline:2px solid var(--focus); outline-offset:2px; } .ds-btn-primary:disabled { opacity:0.45; cursor:not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Alternate action; rule border, ink text.",
+      "html": "<button class=\"ds-btn-secondary\">AI solve</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 18px; border:1px solid var(--border-strong); border-radius:2px; background:transparent; color:var(--text); font-family:var(--font-sans); font-size:0.875rem; font-weight:500; cursor:pointer; transition:background 0.16s var(--ease), border-color 0.16s var(--ease); } .ds-btn-secondary:hover { background:var(--surface-2); border-color:var(--text); } .ds-btn-secondary:focus-visible { outline:2px solid var(--focus); outline-offset:2px; } .ds-btn-secondary:disabled { opacity:0.45; cursor:not-allowed; }"
+    },
+    {
+      "name": "Label Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Mono uppercase status marker; tinted variants only.",
+      "html": "<span class=\"ds-badge\">assisted</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border:1px solid var(--border-strong); border-radius:2px; background:transparent; color:var(--text-muted); font-family:var(--font-mono); font-size:0.615rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; line-height:1.5; }"
+    },
+    {
+      "name": "Paper Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The base surface: paper fill, hairline rule, no shadow.",
+      "html": "<section class=\"ds-card\"><h2>Streak</h2><p>3 days in a row</p></section>",
+      "css": ".ds-card { padding:26px; border:1px solid var(--border); border-radius:2px; background:var(--surface); color:var(--text); } .ds-card h2 { margin:0 0 8px; font-family:var(--font-display); font-size:1.45rem; font-weight:450; letter-spacing:-0.015em; line-height:1.12; } .ds-card p { margin:0; font-family:var(--font-sans); font-size:15.5px; line-height:1.62; color:var(--text-soft); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "Mono label over a 40px paper input.",
+      "html": "<label class=\"ds-field\"><span>Name</span><input type=\"text\" placeholder=\"Export label\" /></label>",
+      "css": ".ds-field { display:flex; flex-direction:column; gap:6px; } .ds-field > span { font-family:var(--font-mono); font-size:0.625rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); } .ds-field input { min-height:40px; padding:8px 10px; border:1px solid var(--border-strong); border-radius:2px; background:var(--surface); color:var(--text); font-family:var(--font-sans); font-size:0.9rem; } .ds-field input::placeholder { color:var(--text-muted); opacity:0.75; } .ds-field input:hover { border-color:var(--text-muted); } .ds-field input:focus { outline:none; border-color:var(--text); box-shadow:0 0 0 1px var(--text); }"
+    },
+    {
+      "name": "Wordle Tile",
+      "kind": "custom",
+      "refersTo": "tile-green",
+      "description": "The only saturated surface in the interface.",
+      "html": "<div class=\"ds-tile-row\"><span class=\"ds-tile\">C</span><span class=\"ds-tile ds-tile-green\">R</span><span class=\"ds-tile ds-tile-yellow\">A</span><span class=\"ds-tile ds-tile-grey\">N</span><span class=\"ds-tile\">E</span></div>",
+      "css": ".ds-tile-row { display:flex; gap:7px; } .ds-tile { display:grid; place-items:center; width:56px; height:56px; border:1px solid var(--border-strong); border-radius:2px; background:transparent; color:var(--text); font-family:var(--font-sans); font-size:1.5rem; font-weight:600; text-transform:uppercase; } .ds-tile-green { background:var(--tile-green); border-color:var(--tile-green); color:#fff; } .ds-tile-yellow { background:var(--tile-yellow); border-color:var(--tile-yellow); color:#241d09; } .ds-tile-grey { background:var(--tile-grey); border-color:var(--tile-grey); color:#fff; }"
+    },
+    {
+      "name": "Keyboard Key",
+      "kind": "button",
+      "refersTo": "key",
+      "description": "On-screen letter key; state matches the tile it produces.",
+      "html": "<button class=\"ds-key\">Q</button>",
+      "css": ".ds-key { display:grid; place-items:center; width:44px; height:46px; border:1px solid var(--border); border-radius:2px; background:var(--surface); color:var(--text); font-family:var(--font-sans); font-size:0.85rem; font-weight:500; text-transform:uppercase; cursor:pointer; } .ds-key:hover { border-color:var(--text-muted); background:var(--surface-2); } .ds-key:focus-visible { outline:2px solid var(--focus); outline-offset:2px; } .ds-key:disabled { opacity:0.45; cursor:not-allowed; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Research Press",
+    "overview": "The app is set like a paper someone would actually print: warm off-white stock, black-brown ink, hairline rules, and one serif doing all the speaking. The screen is a page, not a panel; sections stack in a single reading column, and the few numbers that matter are set in monospace the way a table would set them. There is no chrome pretending to be a device and no atmospheric gradient pretending to be depth.",
+    "keyCharacteristics": [
+      "Paper stock and ink, with a single accent used sparingly.",
+      "Serif display, grotesque body, monospace data; nothing in between.",
+      "1px hairline borders and 2–3px radii; no shadows, no glass, no pills.",
+      "Colour only where the game and the evaluation need it.",
+      "Editorial density: tight groups, generous section separation, no decorative scaffolding."
+    ],
+    "rules": [
+      {
+        "name": "The Printed Page Rule",
+        "body": "Interface colour stays paper, ink, rule. Green and ochre appear only on an action, a state, or an evaluation figure — never as a decorative background.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tiles Are the Only Colour Rule",
+        "body": "On the game screen the tiles own green (#2f7a52), yellow (#d3a01f) and grey (#7b7668); no other element may borrow those hues.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep interface surfaces on stock, paper and rule; put colour only on actions, states, tiles and evaluation figures.",
+      "Do set headings in Source Serif 4 at 450 with −0.015em tracking; body in IBM Plex Sans at 15.5px/1.62.",
+      "Do separate with 1px --rule lines and 2px radii; use 26px card padding and the 4/8/16/26/40 spacing scale.",
+      "Do set every number that carries meaning in IBM Plex Mono with font-variant-numeric: tabular-nums.",
+      "Do label groups with mono uppercase 0.66rem/0.16em at --text-muted.",
+      "Do test 320px, 390px, 860px and 1440px, and both themes, before calling a screen done."
+    ],
+    "donts": [
+      "Don't add shadows, glows, gradients, glass or blur; elevation is a border.",
+      "Don't raise radii above 3px, or use pills for anything but the game's own geometry.",
+      "Don't put an uppercase kicker above a page heading.",
+      "Don't use green, ochre or tile colours as decorative fills or as a second brand in dark mode.",
+      "Don't use one-sided accent bars, nested cards, or icon+heading+text card grids as page structure.",
+      "Don't introduce another typeface, a font CDN, or emoji/unicode glyphs in place of icons."
+    ]
+  }
+}

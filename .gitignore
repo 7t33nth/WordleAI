@@ -50,3 +50,7 @@ Thumbs.db
 
 # Jupyter
 .ipynb_checkpoints/
+
+graphify-out/
+PRODUCT.md
+DESIGN.md

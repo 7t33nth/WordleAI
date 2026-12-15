@@ -179,10 +179,6 @@ export function LabScreen() {
     <div className="screen lab-screen">
       <section className="lab-hero">
         <div className="lab-hero-copy">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" aria-hidden="true" />
-            {t("lab.heroEyebrow")}
-          </p>
           <h1>{t("lab.heroTitle")}</h1>
           <p className="lab-hero-body">{t("lab.heroBody")}</p>
           <div className="lab-hero-actions">
@@ -233,14 +229,6 @@ export function LabScreen() {
               </span>
             ))}
           </div>
-          <div className="lab-hero-chip">
-            <span className="agent-dot online" />
-            <div>
-              <strong>{t("lab.visualChip")}</strong>
-              <span>{t("lab.heroStatLatencyValue")}</span>
-            </div>
-          </div>
-          <div className="lab-hero-orbit" />
         </div>
       </section>
 
@@ -266,15 +254,17 @@ export function LabScreen() {
           <span className="lab-stat-value">{t("lab.heroStatLatencyValue")}</span>
           <span className="lab-stat-label">{t("lab.heroStatLatency")}</span>
         </div>
-        <div className="lab-stat">
-          <span className="lab-stat-icon" aria-hidden="true">
-            <Icon name="check" size={17} />
-          </span>
-          <span className="lab-stat-value">
-            {bcStatus ? t("lab.heroCoverage", { ready: readyModels, total: totalModels }) : "—"}
-          </span>
-          <span className="lab-stat-label">{t("lab.heroStatCoverage")}</span>
-        </div>
+        {totalModels > 0 ? (
+          <div className="lab-stat">
+            <span className="lab-stat-icon" aria-hidden="true">
+              <Icon name="check" size={17} />
+            </span>
+            <span className="lab-stat-value">
+              {t("lab.heroCoverage", { ready: readyModels, total: totalModels })}
+            </span>
+            <span className="lab-stat-label">{t("lab.heroStatCoverage")}</span>
+          </div>
+        ) : null}
       </section>
 
       {bcError ? (
@@ -285,7 +275,6 @@ export function LabScreen() {
         <section className="card lab-section" id="meet-the-agent">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">{t("lab.meetEyebrow")}</p>
               <h2>{t("lab.meetTitle")}</h2>
             </div>
             <span className="badge badge-primary">
@@ -328,7 +317,6 @@ export function LabScreen() {
         <aside className="card lab-agent-aside">
           <div className="agent-card-head">
             <div>
-              <p className="eyebrow">{t("lab.primaryTitle")}</p>
               <h2>BC</h2>
             </div>
             <span className="agent-orb" aria-hidden="true">
@@ -378,7 +366,6 @@ export function LabScreen() {
       <section className="lab-section lab-highlights-section" aria-labelledby="research-highlights">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{t("lab.highlightsEyebrow")}</p>
             <h2 id="research-highlights">{t("lab.highlightsTitle")}</h2>
           </div>
           <p className="muted small lab-highlights-body">{t("lab.highlightsBody")}</p>
@@ -391,7 +378,6 @@ export function LabScreen() {
               key={highlight.title}
             >
               <div className="lab-highlight-top">
-                <span className="lab-highlight-index">0{index + 1}</span>
                 <span className="lab-highlight-metric">{highlight.metric}</span>
               </div>
               <h3>{highlight.title}</h3>
@@ -407,7 +393,6 @@ export function LabScreen() {
 
       <section className="lab-research-cta">
         <div>
-          <p className="eyebrow">{t("lab.highlightsEyebrow")}</p>
           <h2>{t("lab.researchCtaTitle")}</h2>
           <p className="lab-prose">{t("lab.researchCtaBody")}</p>
         </div>
@@ -439,7 +424,6 @@ export function LabScreen() {
       <section className="card lab-tools" id="lab-tools">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{t("lab.toolsEyebrow")}</p>
             <h2>{t("lab.toolsTitle")}</h2>
           </div>
           <p className="muted small">{t("lab.toolsBody")}</p>

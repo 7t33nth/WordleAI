@@ -48,10 +48,11 @@ export const en = {
   "common.ms": "ms",
   "common.opensInNewTab": "opens in a new tab",
   "common.done": "Done",
+  "common.stopping": "Stopping…",
 
   "home.heroTitle": "Guess the word. Learn from the AI.",
   "home.heroBody":
-    "Play Wordle in English or Russian at several word lengths and rules, then open the research lab to see how the solvers think.",
+    "Play Wordle in English or Russian, or watch a neural agent trained on an entropy teacher.",
   "home.infiniteBody": "Choose language, word length and rules.",
   "home.heroAgent": "BC agent",
   "home.heroLive": "LIVE",
@@ -59,11 +60,21 @@ export const en = {
   "home.heroCandidates": "Candidates",
   "home.heroStep": "Step",
   "home.heroLatency": "Latency",
-  "home.metricLatencyContext": "faster decisions than B4 (p95, English test)",
-  "home.metricWinContext": "{wins} wins out of {total} games on the English test (5 letters, normal mode)",
+  "home.factTeacherValue": "{episodes} games",
+  "home.factTeacherLabel": "learned from B4 entropy teacher",
+  "home.factLatencyValue": "{ratio}× faster",
+  "home.factLatencyLabel": "decision latency vs B4 baseline",
+  "home.factTestValue": "{mean} · {wins}/{total}",
+  "home.factTestLabel": "avg moves & wins on English test",
   "home.metricMethodology": "Methodology and limitations",
+  "home.play": "Play",
+  "home.howAiPlays": "How the AI plays",
+  "home.configure": "Configure",
+  "home.hideConfigure": "Hide setup",
+  "home.returningTitle": "Ready to play",
   "home.continueTitle": "Continue your game",
   "home.continue": "Continue",
+  "home.continueGame": "Continue game",
   "home.newGame": "New game",
   "home.startGame": "Start game",
   "home.startPlaying": "Start playing",
@@ -71,7 +82,7 @@ export const en = {
   "home.streakShort": "дней подряд",
   "home.last7Days": "Last 7 days",
   "home.todayPlayed": "Played today",
-  "home.todayIdle": "Not yet today",
+  "home.todayIdle": "No game played today yet",
   "home.languageLabel": "Word language",
   "home.lengthLabel": "Word length",
   "home.modeLabel": "Difficulty",
@@ -93,6 +104,9 @@ export const en = {
   "mode.normal": "Normal",
   "mode.hard": "Hard mode",
   "mode.strict_candidate": "Strict candidate mode",
+  "mode.normalDesc": "Any word from the dictionary is allowed.",
+  "mode.hardDesc": "Revealed green and yellow letters must be reused.",
+  "mode.strict_candidateDesc": "Every guess must remain a possible answer.",
 
   "game.title": "Game",
   "game.details": "Game details",
@@ -138,6 +152,9 @@ export const en = {
   "game.submitting": "Checking…",
   "game.restoreFailed": "This game is no longer available on the server. Start a new one.",
   "game.backHome": "Back to play",
+  "game.stop": "Stop",
+  "game.start": "Start",
+  "game.continueAsAI": "Continue as AI",
 
   "error.not_in_dictionary": "That word is not in the dictionary.",
   "error.illegal_mode": "That guess does not satisfy the current mode.",
@@ -357,7 +374,9 @@ export const en = {
 
   "home.streakChip": "Game streak: {n}",
   "home.streakChipTitle": "Current streak {current}, best {max}",
-  "home.configUnavailable": "Not available for this selection",
+  "home.configUnavailable": "Not in dictionary for this choice",
+  "home.configUnavailableBc": "No trained BC checkpoint",
+  "home.russianOnlyFive": "Russian currently supports 5-letter words only.",
   "home.agentTitle": "Trained AI agent",
   "home.agentBody": "Behavioral cloning is the primary AI for hints, analysis and the live demo.",
   "home.agentChecking": "Verifying the trained checkpoint…",
@@ -430,6 +449,36 @@ export const en = {
     "The app shell is available, but new guesses need the server. Reconnect to continue.",
   "pwa.updateBody": "A new version of WordleAI is ready.",
   "pwa.updateAction": "Reload",
+
+  "assistant.heroTitle": "Candidate assistant",
+  "assistant.heroBody": "Access the candidate assistant to analyze guesses and get word suggestions.",
+  "assistant.toolsTitle": "Tools",
+  "assistant.toolsBody": "Access the candidate assistant and solver inventory directly.",
+  "assistant.tab.assistant": "Assistant",
+  "assistant.tab.solvers": "Solvers",
+  "assistant.assistantTitle": "Candidate assistant",
+  "assistant.assistantBody":
+    "Enter a guess and mark the feedback you got. The core filters candidates and the trained BC agent suggests a next word.",
+  "assistant.solversTitle": "Available solvers",
+  "assistant.solversBody": "List of solvers available for analysis.",
+  "assistant.noSolversAvailable": "No solvers available",
+  "assistant.solverNotAvailable": "Solver unavailable",
+  "assistant.solverError": "Failed to load solver",
+  "assistant.solverLoading": "Loading solver...",
+
+  // Game related keys
+  "game.aiContinueTitle": "Continue as AI",
+  "game.aiContinueIntro": "Are you sure you want to continue the game with AI?",
+  "game.aiContinueNote": "The AI will use hints to finish the game.",
+  "game.aiContinueComplete": "Game completed with AI",
+
+  // Error keys
+  "error.noHintAvailable": "No hint available",
+  "error.rateLimit": "Too many requests. Please wait a moment.",
+  "error.bcUnavailable": "BC agent is unavailable for this game",
+
+  // Demo keys
+  "demo.retryLimitReached": "Retry limit reached",
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -442,6 +491,7 @@ export const ru: Record<TranslationKey, string> = {
   "nav.stats": "Статистика",
   "nav.lab": "AI Lab",
   "nav.settings": "Настройки",
+  "nav.assistant": "Помощник",
 
   "common.loading": "Загрузка…",
   "common.retry": "Повторить",
@@ -481,10 +531,11 @@ export const ru: Record<TranslationKey, string> = {
   "common.ms": "мс",
   "common.opensInNewTab": "открывается в новой вкладке",
   "common.done": "Готово",
+  "common.stopping": "Останавливается…",
 
   "home.heroTitle": "Угадайте слово. Посмотрите, как думает ИИ.",
   "home.heroBody":
-    "Играйте в Wordle на русском или английском с разной длиной слов и правилами, а затем загляните в исследовательскую лабораторию.",
+    "Играйте в Wordle на русском или английском или посмотрите, как играет нейросеть, обученная на энтропийном учителе.",
   "home.infiniteBody": "Выберите язык, длину слова и правила.",
   "home.heroAgent": "BC-агент",
   "home.heroLive": "В ЭФИРЕ",
@@ -492,11 +543,21 @@ export const ru: Record<TranslationKey, string> = {
   "home.heroCandidates": "Кандидаты",
   "home.heroStep": "Шаг",
   "home.heroLatency": "Задержка",
-  "home.metricLatencyContext": "быстрее B4 (p95, английский тест)",
-  "home.metricWinContext": "{wins} побед из {total} игр на английском тесте (5 букв, обычный режим)",
+  "home.factTeacherValue": "{episodes} партий",
+  "home.factTeacherLabel": "обучение на примерах учителя B4",
+  "home.factLatencyValue": "в {ratio}× быстрее",
+  "home.factLatencyLabel": "быстрее эталона B4 по задержке",
+  "home.factTestValue": "{mean} · {wins}/{total}",
+  "home.factTestLabel": "ходов в среднем и побед в английском тесте",
   "home.metricMethodology": "Методика и ограничения",
+  "home.play": "Играть",
+  "home.howAiPlays": "Как играет ИИ",
+  "home.configure": "Настроить",
+  "home.hideConfigure": "Скрыть настройки",
+  "home.returningTitle": "Готово к игре",
   "home.continueTitle": "Продолжить игру",
   "home.continue": "Продолжить",
+  "home.continueGame": "Продолжить партию",
   "home.newGame": "Новая игра",
   "home.startGame": "Начать игру",
   "home.startPlaying": "Начать играть",
@@ -504,7 +565,7 @@ export const ru: Record<TranslationKey, string> = {
   "home.streakShort": "дней подряд",
   "home.last7Days": "Последние 7 дней",
   "home.todayPlayed": "Сегодня есть",
-  "home.todayIdle": "Пока нет",
+  "home.todayIdle": "Сегодня ещё не играли",
   "home.languageLabel": "Язык слов",
   "home.lengthLabel": "Длина слова",
   "home.modeLabel": "Сложность",
@@ -527,6 +588,9 @@ export const ru: Record<TranslationKey, string> = {
   "mode.normal": "Обычный режим",
   "mode.hard": "Сложный режим",
   "mode.strict_candidate": "Режим строгих кандидатов",
+  "mode.normalDesc": "Можно вводить любое слово из словаря.",
+  "mode.hardDesc": "Открытые зелёные и жёлтые буквы нужно использовать дальше.",
+  "mode.strict_candidateDesc": "Каждая догадка должна оставаться возможным ответом.",
 
   "game.title": "Игра",
   "game.details": "Детали партии",
@@ -572,6 +636,9 @@ export const ru: Record<TranslationKey, string> = {
   "game.submitting": "Проверяем…",
   "game.restoreFailed": "Эта партия больше недоступна на сервере. Начните новую.",
   "game.backHome": "Вернуться к игре",
+  "game.stop": "Стоп",
+  "game.start": "Начать",
+  "game.continueAsAI": "Продолжить как ИИ",
 
   "error.not_in_dictionary": "Такого слова нет в словаре.",
   "error.illegal_mode": "Догадка не соответствует текущему режиму.",
@@ -791,7 +858,9 @@ export const ru: Record<TranslationKey, string> = {
 
   "home.streakChip": "Серия игр: {n}",
   "home.streakChipTitle": "Текущая серия {current}, лучшая {max}",
-  "home.configUnavailable": "Недоступно для этого выбора",
+  "home.configUnavailable": "Нет словаря для этого выбора",
+  "home.configUnavailableBc": "Нет обученного BC-чекпоинта",
+  "home.russianOnlyFive": "Для русского пока только 5 букв",
   "home.agentTitle": "Обученный ИИ-агент",
   "home.agentBody":
     "Behavioral cloning — основной ИИ для подсказок, анализа и живого демо.",
@@ -877,6 +946,24 @@ export const ru: Record<TranslationKey, string> = {
     "Введите догадку и отметьте полученную обратную связь. Ядро отфильтрует кандидатов, а обученный BC-агент предложит следующее слово.",
   "assistant.solversTitle": "Доступные решатели",
   "assistant.solversBody": "Список решателей доступных для анализа.",
+  "assistant.noSolversAvailable": "Нет доступных решателей",
+  "assistant.solverNotAvailable": "Решатель недоступен",
+  "assistant.solverError": "Ошибка при загрузке решателя",
+  "assistant.solverLoading": "Загрузка решателя...",
+  
+  // Game related keys
+  "game.aiContinueTitle": "Продолжить как ИИ",
+  "game.aiContinueIntro": "Вы уверены, что хотите продолжить игру с помощью ИИ?",
+  "game.aiContinueNote": "ИИ будет использовать подсказки для завершения игры.",
+  "game.aiContinueComplete": "Игра завершена с помощью ИИ",
+  
+  // Error keys
+  "error.noHintAvailable": "Подсказка недоступна",
+  "error.rateLimit": "Слишком много запросов. Пожалуйста, подождите немного.",
+  "error.bcUnavailable": "BC агент недоступен для этой игры",
+  
+  // Demo keys
+  "demo.retryLimitReached": "Достигнут предел попыток повтора",
 };
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { en, ru };

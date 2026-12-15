@@ -119,5 +119,16 @@ describe("ConfigPicker", () => {
       "aria-disabled",
       "true",
     );
+    expect(screen.getAllByText(/No trained BC checkpoint/).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("hides locked lengths for Russian when only 5 letters are available and shows single word count", () => {
+    render(<Harness initial="ru_5_normal" />);
+
+    expect(screen.queryByRole("option", { name: /4 letters/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /5 letters/ })).toBeInTheDocument();
+    expect(screen.getByText("Russian currently supports 5-letter words only.")).toBeInTheDocument();
+    expect(screen.getAllByText(/100 words/)).toHaveLength(1);
+    expect(screen.getByText("Any word from the dictionary is allowed.")).toBeInTheDocument();
   });
 });

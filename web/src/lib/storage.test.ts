@@ -113,3 +113,12 @@ describe("loadSettings", () => {
     expect(loadSettings()).toEqual({ theme: "dark", locale: "ru" });
   });
 });
+
+describe("lastConfig", () => {
+  it("returns null on a clean profile and restores saved config", async () => {
+    const { loadLastConfig, saveLastConfig } = await import("./storage");
+    expect(loadLastConfig()).toBeNull();
+    saveLastConfig("ru_5_hard");
+    expect(loadLastConfig()).toBe("ru_5_hard");
+  });
+});

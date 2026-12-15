@@ -3,6 +3,7 @@ import type { ActiveGame, Locale, ThemeMode } from "../types";
 const SETTINGS_KEY = "wordleai.settings.v1";
 const CLIENT_KEY = "wordleai.client.v1";
 const ACTIVE_KEY = "wordleai.active.v1";
+const LAST_CONFIG_KEY = "wordleai.lastConfig.v1";
 const CLIENT_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 
 let memoryClientId: string | null = null;
@@ -120,6 +121,26 @@ export function saveActive(active: ActiveGame): void {
 export function clearActive(): void {
   try {
     localStorage.removeItem(ACTIVE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function loadLastConfig(): string | null {
+  try {
+    const raw = localStorage.getItem(LAST_CONFIG_KEY);
+    if (!raw || typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastConfig(configName: string): void {
+  try {
+    if (!configName) return;
+    localStorage.setItem(LAST_CONFIG_KEY, configName);
   } catch {
     /* ignore */
   }

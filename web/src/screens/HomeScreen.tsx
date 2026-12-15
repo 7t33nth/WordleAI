@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api, findConfig } from "../lib/api";
 import { configSummary, firstConfigName } from "../lib/format";
 import { errorMessage } from "../lib/errors";
 import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
 import { metricDecimal, metricInt, researchMetrics } from "../lib/researchMetrics";
+import { loadLastConfig, saveLastConfig } from "../lib/storage";
 import type { Config } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -24,21 +25,33 @@ export function HomeScreen() {
     catalogError,
     reloadCatalog,
     navigate,
+    active = null,
     setActiveGame,
     bcStatus,
     bcError,
     reloadBC,
-    activityDays,
+    games = [],
+    activityDays = [],
     activityReady,
     streak,
   } = useApp();
+
+  const [initialSavedConfig] = useState<string | null>(loadLastConfig);
   const [configName, setConfigName] = useState("");
+  const [configOpen, setConfigOpen] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const setupRef = useRef<HTMLElement | null>(null);
+
+  const hasActiveGame = Boolean(active && !active.finished);
+  const isReturning =
+    hasActiveGame || Boolean(initialSavedConfig) || games.length > 0 || activityDays.length > 0;
 
   useEffect(() => {
     if (!catalog || configName) return;
+    if (initialSavedConfig && findConfig(catalog, initialSavedConfig)) {
+      setConfigName(initialSavedConfig);
+      return;
+    }
     const names: string[] = [];
     for (const language of catalog.languages) {
       for (const configs of Object.values(language.lengths)) {
@@ -46,12 +59,18 @@ export function HomeScreen() {
       }
     }
     setConfigName(defaultConfigName(names) || firstConfigName(catalog));
-  }, [catalog, configName]);
+  }, [catalog, configName, initialSavedConfig]);
+
+  const handleConfigChange = (next: string) => {
+    setConfigName(next);
+    saveLastConfig(next);
+  };
 
   const startInfinite = async () => {
     if (!configName) return;
     setStarting(true);
     setError(null);
+    saveLastConfig(configName);
     try {
       const state = await api.createGame(configName);
       setActiveGame({
@@ -71,9 +90,9 @@ export function HomeScreen() {
 
   const selectedConfig: Config | null =
     catalog && configName ? findConfig(catalog, configName) : null;
+  const activeConfig: Config | null =
+    catalog && active ? findConfig(catalog, active.config) : null;
   const bcModel = bcStatus?.models.find((model) => model.config === configName) ?? null;
-  const readyModels = bcStatus?.models.filter((model) => model.available).length ?? 0;
-  const totalModels = bcStatus?.models.length ?? 0;
 
   const todayKey = localDateKey();
   const activity = useMemo(() => new Set(activityDays), [activityDays]);
@@ -95,15 +114,180 @@ export function HomeScreen() {
     }).filter((day): day is NonNullable<typeof day> => day !== null);
   }, [activity, locale, todayKey]);
 
-  const scrollToSetup = () => {
-    setupRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => {
-      setupRef.current?.querySelector<HTMLElement>('[role="option"]')?.focus({ preventScroll: true });
-    }, 420);
-  };
-
   const englishMetrics = researchMetrics.englishNormal;
   const trainingMetrics = researchMetrics.training;
+
+  const agentStatusLine = bcError ? (
+    <div className="home-agent-status">
+      <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+    </div>
+  ) : !bcStatus ? (
+    <p className="home-agent-status muted small">{t("home.agentChecking")}</p>
+  ) : (
+    <p className="home-agent-status small">
+      <span
+        className={`agent-dot ${bcModel?.available ? "online" : "offline"}`}
+        aria-hidden="true"
+      />
+      <span>{bcModel?.available ? t("home.agentReady") : t("home.agentUnavailable")}</span>
+    </p>
+  );
+
+  const configPanel = configOpen ? (
+    <div className="setup-disclosure" id="home-config-panel">
+      {catalog ? (
+        <ConfigPicker
+          catalog={catalog}
+          value={configName}
+          onChange={handleConfigChange}
+          idPrefix="home"
+        />
+      ) : catalogError ? (
+        <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+      ) : (
+        <Loading label={t("common.loading")} />
+      )}
+    </div>
+  ) : null;
+
+  if (isReturning) {
+    return (
+      <div className="screen home-screen home-returning">
+        <div className="home-layout">
+          <section className="card setup-card" id="new-game" aria-labelledby="returning-game-title">
+            <div className="section-heading setup-heading">
+              <div>
+                <p className="eyebrow">{hasActiveGame ? t("home.continueTitle") : t("home.newGame")}</p>
+                <h1 className="returning-title" id="returning-game-title">
+                  {hasActiveGame
+                    ? activeConfig
+                      ? configSummary(activeConfig, locale, t)
+                      : t("home.continueTitle")
+                    : selectedConfig
+                      ? configSummary(selectedConfig, locale, t)
+                      : t("home.returningTitle")}
+                </h1>
+              </div>
+              {bcModel?.available ? (
+                <span className="badge badge-success">
+                  <Icon name="check" size={13} />
+                  {t("home.agentReady")}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="returning-actions">
+              {hasActiveGame ? (
+                <>
+                  <button
+                    type="button"
+                    className="button button-primary button-hero"
+                    onClick={() => navigate("game")}
+                  >
+                    {t("home.continueGame")}
+                    <Icon name="arrow-right" size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary button-hero"
+                    onClick={() => void startInfinite()}
+                    disabled={starting || !selectedConfig}
+                  >
+                    {starting ? t("common.loading") : t("home.newGame")}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="button button-primary button-hero"
+                  onClick={() => void startInfinite()}
+                  disabled={starting || !selectedConfig}
+                >
+                  {starting ? t("common.loading") : t("home.newGame")}
+                  {!starting ? <Icon name="arrow-right" size={17} /> : null}
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="button button-secondary"
+                aria-expanded={configOpen}
+                aria-controls="home-config-panel"
+                onClick={() => setConfigOpen((open) => !open)}
+              >
+                <Icon name="sliders" size={15} />
+                {configOpen ? t("home.hideConfigure") : t("home.configure")}
+              </button>
+
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => navigate("demo")}
+              >
+                <Icon name="play" size={15} />
+                {t("home.howAiPlays")}
+              </button>
+            </div>
+
+            {catalogError && !configOpen ? (
+              <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+            ) : null}
+            {error ? <ErrorBox message={error} /> : null}
+
+            {configPanel}
+
+            <div className="home-start-meta">
+              {agentStatusLine}
+              <p className="muted small">{t("home.assistedNote")}</p>
+            </div>
+          </section>
+
+          <aside className="home-rail">
+            <section className="card streak-panel" aria-labelledby="home-streak-title">
+              <div className="streak-panel-head">
+                <span className="streak-flame" aria-hidden="true">
+                  <Icon name="flame" size={21} />
+                </span>
+                <div>
+                  <p className="eyebrow" id="home-streak-title">{t("home.streakTitle")}</p>
+                  <p className="muted small">{t("home.streakBody")}</p>
+                </div>
+              </div>
+              <div className="streak-main">
+                <div>
+                  <strong>{streak.current}</strong>
+                  <span>{t("home.streakCurrent")}</span>
+                </div>
+                <div className="streak-best">
+                  <Icon name="trophy" size={16} />
+                  <span>{t("home.streakMax")}</span>
+                  <strong>{streak.max}</strong>
+                </div>
+              </div>
+              <div className="streak-week">
+                <div className="streak-week-head">
+                  <span>{t("home.last7Days")}</span>
+                  <span className={activity.has(todayKey) ? "streak-today on" : "streak-today"}>
+                    {activity.has(todayKey) ? t("home.todayPlayed") : t("home.todayIdle")}
+                  </span>
+                </div>
+                <div className="week-days">
+                  {activityReady
+                    ? week.map((day) => (
+                        <div className="week-day" key={day.key}>
+                          <span className={`week-dot ${day.active ? "on" : ""} ${day.today ? "today" : ""}`} />
+                          <small>{day.label}</small>
+                        </div>
+                      ))
+                    : null}
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="screen home-screen">
@@ -112,32 +296,76 @@ export function HomeScreen() {
           <h1>{t("home.heroTitle")}</h1>
           <p className="hero-body">{t("home.heroBody")}</p>
           <div className="hero-actions">
-            <button type="button" className="button button-primary button-hero" onClick={() => navigate("demo")}>
-              <Icon name="play" size={17} />
-              {t("demo.launch")}
+            <button
+              type="button"
+              className="button button-primary button-hero"
+              onClick={() => void startInfinite()}
+              disabled={starting || !selectedConfig}
+            >
+              {starting ? t("common.loading") : t("home.play")}
+              {!starting ? <Icon name="arrow-right" size={17} /> : null}
             </button>
-            <button type="button" className="button button-secondary button-hero" onClick={scrollToSetup}>
-              {t("home.startPlaying")}
-              <Icon name="arrow-right" size={17} />
+            <button
+              type="button"
+              className="button button-secondary button-hero"
+              onClick={() => navigate("demo")}
+            >
+              <Icon name="play" size={17} />
+              {t("home.howAiPlays")}
+            </button>
+            <button
+              type="button"
+              className="button button-ghost"
+              aria-expanded={configOpen}
+              aria-controls="home-config-panel"
+              onClick={() => setConfigOpen((open) => !open)}
+            >
+              <Icon name="sliders" size={15} />
+              {configOpen ? t("home.hideConfigure") : t("home.configure")}
             </button>
           </div>
+
+          <div className="home-start-meta">
+            {agentStatusLine}
+            <p className="muted small">{t("home.assistedNote")}</p>
+          </div>
+
+          {catalogError && !configOpen ? (
+            <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+          ) : null}
+          {error ? <ErrorBox message={error} /> : null}
+
+          {configPanel}
+
           <div className="hero-proof">
             <div className="hero-proof-item">
-              <strong>{metricInt(trainingMetrics.parameters, locale)}</strong>
-              <span>{t("lab.heroStatParams")}</span>
-            </div>
-            <div className="hero-proof-item">
-              <strong>{metricDecimal(englishMetrics.latencyRatio, locale, 1)}×</strong>
-              <span>{t("home.metricLatencyContext")}</span>
+              <strong>
+                {t("home.factTeacherValue", {
+                  episodes: metricInt(trainingMetrics.episodes, locale),
+                })}
+              </strong>
+              <span>{t("home.factTeacherLabel")}</span>
             </div>
             <div className="hero-proof-item">
               <strong>
-                {metricInt(englishMetrics.bc.wins, locale)} /{" "}
-                {metricInt(englishMetrics.bc.n, locale)}
+                {t("home.factLatencyValue", {
+                  ratio: metricDecimal(englishMetrics.latencyRatio, locale, 1),
+                })}
               </strong>
-              <span>{t("home.metricWinContext", { wins: metricInt(englishMetrics.bc.wins, locale), total: metricInt(englishMetrics.bc.n, locale) })}</span>
+              <span>{t("home.factLatencyLabel")}</span>
+            </div>
+            <div className="hero-proof-item">
+              <strong>
+                {t("home.factTestValue", {
+                  mean: metricDecimal(englishMetrics.bc.meanAttemptsPenalty, locale, 2),
+                  wins: metricInt(englishMetrics.bc.wins, locale),
+                  total: metricInt(englishMetrics.bc.n, locale),
+                })}
+              </strong>
+              <span>{t("home.factTestLabel")}</span>
             </div>
           </div>
+
           <button type="button" className="hero-lab-link" onClick={() => navigate("lab")}>
             {t("home.metricMethodology")}
             <Icon name="arrow-up-right" size={15} />
@@ -151,202 +379,6 @@ export function HomeScreen() {
             className="hero-recorded-board"
           />
         </div>
-      </section>
-
-      <div className="home-layout">
-        <section className="card setup-card" ref={setupRef} id="new-game" aria-labelledby="new-game-title">
-          <div className="section-heading setup-heading">
-            <div>
-              <p className="eyebrow">{t("home.newGame")}</p>
-              <h2 id="new-game-title">{t("home.infiniteBody")}</h2>
-            </div>
-            {bcModel?.available ? (
-              <span className="badge badge-success">
-                <Icon name="check" size={13} />
-                {t("home.agentReady")}
-              </span>
-            ) : (
-              <span className="badge badge-neutral">{t("mode.normal")}</span>
-            )}
-          </div>
-
-          {catalog ? (
-            <>
-              <ConfigPicker
-                catalog={catalog}
-                value={configName}
-                onChange={setConfigName}
-                idPrefix="home"
-              />
-              <div className="setup-actions">
-                <button
-                  type="button"
-                  className="button button-primary button-hero setup-start"
-                  onClick={() => void startInfinite()}
-                  disabled={starting || !selectedConfig}
-                >
-                  {starting ? t("common.loading") : t("home.startGame")}
-                  {!starting ? <Icon name="arrow-right" size={17} /> : null}
-                </button>
-                <p className="muted small">{t("home.assistedNote")}</p>
-              </div>
-            </>
-          ) : catalogError ? (
-            <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
-          ) : (
-            <Loading label={t("common.loading")} />
-          )}
-          {error ? <ErrorBox message={error} /> : null}
-        </section>
-
-        <aside className="home-rail">
-          <section className="card streak-panel" aria-labelledby="home-streak-title">
-            <div className="streak-panel-head">
-              <span className="streak-flame" aria-hidden="true">
-                <Icon name="flame" size={21} />
-              </span>
-              <div>
-                <p className="eyebrow" id="home-streak-title">{t("home.streakTitle")}</p>
-                <p className="muted small">{t("home.streakBody")}</p>
-              </div>
-            </div>
-            <div className="streak-main">
-              <div>
-                <strong>{streak.current}</strong>
-                <span>{t("home.streakCurrent")}</span>
-              </div>
-              <div className="streak-best">
-                <Icon name="trophy" size={16} />
-                <span>{t("home.streakMax")}</span>
-                <strong>{streak.max}</strong>
-              </div>
-            </div>
-            <div className="streak-week">
-              <div className="streak-week-head">
-                <span>{t("home.last7Days")}</span>
-                <span className={activity.has(todayKey) ? "streak-today on" : "streak-today"}>
-                  {activity.has(todayKey) ? t("home.todayPlayed") : t("home.todayIdle")}
-                </span>
-              </div>
-              <div className="week-days">
-                {activityReady
-                  ? week.map((day) => (
-                      <div className="week-day" key={day.key}>
-                        <span className={`week-dot ${day.active ? "on" : ""} ${day.today ? "today" : ""}`} />
-                        <small>{day.label}</small>
-                      </div>
-                    ))
-                  : null}
-              </div>
-            </div>
-          </section>
-
-          <section className="card agent-card" aria-labelledby="home-agent-title">
-            <div className="agent-card-head">
-              <div>
-                <p className="eyebrow" id="home-agent-title">{t("home.agentTitle")}</p>
-                <h2>{t("home.agentBody")}</h2>
-              </div>
-              <span className="agent-orb" aria-hidden="true">
-                <Icon name="brain" size={24} />
-              </span>
-            </div>
-            {bcError ? (
-              <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
-            ) : !bcStatus ? (
-              <Loading label={t("home.agentChecking")} />
-            ) : (
-              <>
-                <div className="agent-status">
-                  <span
-                    className={`agent-dot ${bcModel?.available ? "online" : "offline"}`}
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <strong>
-                      {bcModel?.available ? t("home.agentReady") : t("home.agentUnavailable")}
-                    </strong>
-                    <p className="muted small">
-                      {bcModel?.available
-                        ? t("home.agentSelected", {
-                            config: selectedConfig
-                              ? configSummary(selectedConfig, locale, t)
-                              : configName,
-                          })
-                        : bcModel?.reason ?? t("home.agentNoCheckpoint")}
-                    </p>
-                  </div>
-                </div>
-                <dl className="agent-facts">
-                  <div>
-                    <dt>{t("home.agentParameters")}</dt>
-                    <dd>
-                      {bcModel?.parameters
-                        ? metricInt(bcModel.parameters, locale)
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("home.agentCoverage")}</dt>
-                    <dd>
-                      {readyModels} / {totalModels}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="agent-coverage">
-                  <div className="agent-coverage-track">
-                    <span
-                      style={{
-                        width: `${totalModels === 0 ? 0 : Math.round((readyModels / totalModels) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <small className="muted">
-                    {t("home.agentCoverageSummary", { ready: readyModels, total: totalModels })}
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="button button-secondary button-wide"
-                  onClick={() => navigate("demo")}
-                >
-                  <Icon name="play" size={15} />
-                  {t("demo.launch")}
-                </button>
-              </>
-            )}
-          </section>
-        </aside>
-      </div>
-
-      <section className="feature-grid" aria-label={t("home.newGame")}>
-        <article className="feature-card">
-          <span className="feature-icon" aria-hidden="true">
-            <Icon name="spark" size={19} />
-          </span>
-          <div>
-            <h3>{t("home.features.ai")}</h3>
-            <p>{t("home.features.aiBody")}</p>
-          </div>
-        </article>
-        <article className="feature-card">
-          <span className="feature-icon" aria-hidden="true">
-            <Icon name="chart" size={19} />
-          </span>
-          <div>
-            <h3>{t("home.features.stats")}</h3>
-            <p>{t("home.features.statsBody")}</p>
-          </div>
-        </article>
-        <article className="feature-card">
-          <span className="feature-icon" aria-hidden="true">
-            <Icon name="install" size={19} />
-          </span>
-          <div>
-            <h3>{t("home.features.offline")}</h3>
-            <p>{t("home.features.offlineBody")}</p>
-          </div>
-        </article>
       </section>
     </div>
   );

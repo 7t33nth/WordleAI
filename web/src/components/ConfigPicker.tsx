@@ -1,6 +1,7 @@
 import { useEffect, type KeyboardEvent } from "react";
 import { findConfig } from "../lib/api";
 import { configSummary, firstConfigName, languageName, modeLabel } from "../lib/format";
+import { metricInt } from "../lib/researchMetrics";
 import { useApp } from "../context/AppContext";
 import type { Catalog, Config } from "../types";
 import { Icon } from "./Icon";
@@ -116,6 +117,11 @@ export function ConfigPicker({
       .filter((config) => isAvailable(config));
   };
 
+  const catalogConfigsFor = (languageId: string | undefined, length: number): Config[] => {
+    if (!languageId) return [];
+    return catalog.languages.find((group) => group.id === languageId)?.lengths[String(length)] ?? [];
+  };
+
   const chooseLanguage = (languageId: string) => {
     const group = catalog.languages.find((item) => item.id === languageId);
     if (!group) return;
@@ -159,40 +165,83 @@ export function ConfigPicker({
 
   if (!selected) return null;
 
+  const unavailableCatalog = t("home.configUnavailable");
+  const unavailableBc = t("home.configUnavailableBc");
+
   const languageOptions = catalog.languages.map((group) => {
+    const allForLang = validConfigs({ ...catalog, languages: [group] }, false, null);
     const configs = validConfigs({ ...catalog, languages: [group] }, bcOnly, available);
+    const reason =
+      configs.length === 0
+        ? bcOnly && allForLang.length > 0
+          ? unavailableBc
+          : unavailableCatalog
+        : undefined;
     return {
       value: group.id,
       code: group.id.slice(0, 2).toUpperCase(),
       label: languageName(group.id, locale),
       detail: t("home.optionGames", { n: configs.length }),
       disabled: configs.length === 0,
+      reason,
     };
   });
 
-  const lengthOptions = lengths.map((length) => {
+  const catalogLengthsForSelected = selectedLanguage
+    ? Object.keys(selectedLanguage.lengths)
+        .map(Number)
+        .filter((len) => (selectedLanguage.lengths[String(len)]?.length ?? 0) > 0)
+        .sort((a, b) => a - b)
+    : [];
+  const russianOnlyFive =
+    selectedLanguage?.id === "ru" &&
+    catalogLengthsForSelected.length === 1 &&
+    catalogLengthsForSelected[0] === 5;
+  const visibleLengths = russianOnlyFive ? [5] : lengths;
+
+  const lengthOptions = visibleLengths.map((length) => {
+    const allConfigs = catalogConfigsFor(selectedLanguage?.id, length);
     const configs = configsFor(selectedLanguage?.id, length);
+    const reason =
+      configs.length === 0
+        ? bcOnly && allConfigs.length > 0
+          ? unavailableBc
+          : unavailableCatalog
+        : undefined;
     return {
       value: length,
       label: t("common.letters", { n: length }),
-      detail: configs.length > 0 ? t("common.words", { n: configs[0].n_answers }) : undefined,
       disabled: configs.length === 0,
+      reason,
     };
   });
 
   const modeOptions = MODE_ORDER.map((mode) => {
+    const allConfig = catalogConfigsFor(selectedLanguage?.id, currentLength).find(
+      (item) => item.mode === mode,
+    );
     const config = configsFor(selectedLanguage?.id, currentLength).find(
       (item) => item.mode === mode,
     );
+    const reason = !config
+      ? bcOnly && allConfig
+        ? unavailableBc
+        : unavailableCatalog
+      : undefined;
     return {
       value: mode,
       label: modeLabel(mode, t),
-      detail: config ? t("common.words", { n: config.n_answers }) : undefined,
       disabled: !config,
+      reason,
     };
   });
 
-  const unavailable = t("home.configUnavailable");
+  const modeDescKey =
+    selected.mode === "hard"
+      ? "mode.hardDesc"
+      : selected.mode === "strict_candidate"
+        ? "mode.strict_candidateDesc"
+        : "mode.normalDesc";
 
   return (
     <div className={`config-picker ${bcOnly ? "bc-only" : ""}`.trim()}>
@@ -221,7 +270,7 @@ export function ConfigPicker({
               } ${option.disabled ? "disabled" : ""}`.trim()}
               disabled={option.disabled}
               onClick={() => chooseLanguage(option.value)}
-              title={option.disabled ? unavailable : option.label}
+              title={option.disabled ? option.reason : option.label}
             >
               <span className="config-language-code" aria-hidden="true">
                 {option.code}
@@ -231,7 +280,7 @@ export function ConfigPicker({
                 <small>
                   {option.disabled ? (
                     <span className="config-option-locked">
-                      <Icon name="lock" size={12} /> {unavailable}
+                      <Icon name="lock" size={12} /> {option.reason}
                     </span>
                   ) : (
                     option.detail
@@ -271,7 +320,7 @@ export function ConfigPicker({
               } ${option.disabled ? "disabled" : ""}`.trim()}
               disabled={option.disabled}
               onClick={() => chooseLength(option.value)}
-              title={option.disabled ? unavailable : option.label}
+              title={option.disabled ? option.reason : option.label}
             >
               <span className="config-length-value" aria-hidden="true">
                 {option.value}
@@ -279,12 +328,17 @@ export function ConfigPicker({
               <span className="config-length-label" aria-hidden="true">
                 {t("common.length").toLocaleLowerCase(locale)}
               </span>
-              <small aria-hidden="true">
-                {option.disabled ? <Icon name="lock" size={12} /> : option.detail}
-              </small>
+              {option.disabled ? (
+                <small className="config-option-locked">
+                  <Icon name="lock" size={12} /> {option.reason}
+                </small>
+              ) : null}
             </button>
           ))}
         </div>
+        {russianOnlyFive ? (
+          <p className="config-group-note">{t("home.russianOnlyFive")}</p>
+        ) : null}
       </div>
 
       <div
@@ -312,29 +366,31 @@ export function ConfigPicker({
               } ${option.disabled ? "disabled" : ""}`.trim()}
               disabled={option.disabled}
               onClick={() => chooseMode(option.value)}
-              title={option.disabled ? unavailable : option.label}
+              title={option.disabled ? option.reason : option.label}
             >
               <span className="config-mode-dot" aria-hidden="true" />
               <span className="config-option-copy">
                 <strong>{option.label}</strong>
-                <small>
-                  {option.disabled ? (
+                {option.disabled ? (
+                  <small>
                     <span className="config-option-locked">
-                      <Icon name="lock" size={12} /> {unavailable}
+                      <Icon name="lock" size={12} /> {option.reason}
                     </span>
-                  ) : (
-                    option.detail
-                  )}
-                </small>
+                  </small>
+                ) : null}
               </span>
             </button>
           ))}
         </div>
+        <p className="config-mode-desc">{t(modeDescKey)}</p>
       </div>
 
       <p className="config-summary">
         <Icon name="check" size={15} />
-        <span>{configSummary(selected, locale, t)}</span>
+        <span>
+          {configSummary(selected, locale, t)} ·{" "}
+          {t("common.words", { n: metricInt(selected.n_answers, locale) })}
+        </span>
       </p>
     </div>
   );

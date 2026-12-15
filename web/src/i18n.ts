@@ -8,6 +8,7 @@ export const en = {
   "nav.stats": "Stats",
   "nav.lab": "AI Lab",
   "nav.settings": "Settings",
+  "nav.assistant": "Assistant",
 
   "common.loading": "Loading…",
   "common.retry": "Retry",
@@ -864,6 +865,18 @@ export const ru: Record<TranslationKey, string> = {
     "Оболочка приложения доступна, но новые догадки требуют сервера. Подключитесь к сети, чтобы продолжить.",
   "pwa.updateBody": "Доступна новая версия WordleAI.",
   "pwa.updateAction": "Обновить",
+
+  "assistant.heroTitle": "Помощник по кандидатам",
+  "assistant.heroBody": "Доступ к помощнику по кандидатам для анализа догадок и получения предложений слов.",
+  "assistant.toolsTitle": "Инструменты",
+  "assistant.toolsBody": "Доступ к помощнику по кандидатам и инвентарю решателей напрямую.",
+  "assistant.tab.assistant": "Помощник",
+  "assistant.tab.solvers": "Решатели",
+  "assistant.assistantTitle": "Помощник по кандидатам",
+  "assistant.assistantBody":
+    "Введите догадку и отметьте полученную обратную связь. Ядро отфильтрует кандидатов, а обученный BC-агент предложит следующее слово.",
+  "assistant.solversTitle": "Доступные решатели",
+  "assistant.solversBody": "Список решателей доступных для анализа.",
 };
 
 const DICTIONARIES: Record<Locale, Record<TranslationKey, string>> = { en, ru };

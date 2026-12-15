@@ -6,6 +6,7 @@ import { HomeScreen } from "./screens/HomeScreen";
 import { LabScreen } from "./screens/LabScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { StatsScreen } from "./screens/StatsScreen";
+import { AssistantScreen } from "./screens/AssistantScreen";
 import { Toast } from "./components/Toast";
 import { Icon, type IconName } from "./components/Icon";
 import type { Route } from "./hooks/useHashRoute";
@@ -13,9 +14,10 @@ import type { Route } from "./hooks/useHashRoute";
 const NAV: {
   route: Route;
   icon: IconName;
-  labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.settings";
+  labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.settings" | "nav.assistant";
 }[] = [
   { route: "home", icon: "home", labelKey: "nav.home" },
+  { route: "assistant", icon: "spark", labelKey: "nav.assistant" },
   { route: "stats", icon: "chart", labelKey: "nav.stats" },
   { route: "lab", icon: "lab", labelKey: "nav.lab" },
   { route: "settings", icon: "settings", labelKey: "nav.settings" },
@@ -63,6 +65,9 @@ export default function App() {
       break;
     case "demo":
       screen = <DemoScene />;
+      break;
+    case "assistant":
+      screen = <AssistantScreen />;
       break;
     default:
       screen = <HomeScreen />;

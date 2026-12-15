@@ -10,6 +10,12 @@ import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { RecordedBoard } from "../components/RecordedBoard";
 import { labRecordedGame } from "../lib/recordedGames";
+import {
+  metricDecimal,
+  metricInt,
+  metricPercent,
+  researchMetrics,
+} from "../lib/researchMetrics";
 
 type Tab = "assistant" | "solvers";
 
@@ -25,6 +31,7 @@ function ExternalHint() {
 export function LabScreen() {
   const {
     t,
+    locale,
     catalog,
     catalogError,
     reloadCatalog,
@@ -123,13 +130,36 @@ export function LabScreen() {
     setSignals(Array.from({ length: config.word_length }, () => 0));
   };
 
+  const msUnit = t("common.ms");
+  const english = researchMetrics.englishNormal;
+  const hard = researchMetrics.hardMode;
+  const russian = researchMetrics.russian;
+  const transfer = researchMetrics.transfer;
+  const training = researchMetrics.training;
+  const paired = english.pairedBcMinusB4;
+  const sourceLengths = transfer.sourceTrainingLengths.join(locale === "ru" ? " и " : " and ");
+  const signed = (value: number, digits = 4) =>
+    `${value > 0 ? "+" : ""}${metricDecimal(value, locale, digits, digits)}`;
+  const heroBody = t("lab.heroBody", {
+    parameters: metricInt(training.parameters, locale),
+  });
+  const heroStatWinValue = `${metricInt(english.bc.wins, locale)} / ${metricInt(english.bc.n, locale)}`;
+  const heroStatLatencyValue = `${metricDecimal(english.bc.p95Ms, locale, 1)} / ${metricDecimal(
+    english.b4.p95Ms,
+    locale,
+    1,
+  )} ${msUnit}`;
+  const latencyRatioValue = `${metricDecimal(english.latencyRatio, locale, 1)}×`;
+  const bcDecisionMs = `${metricDecimal(english.bc.p95Ms, locale, 1)} ${msUnit}`;
+  const b4DecisionMs = `${metricDecimal(english.b4.p95Ms, locale, 1)} ${msUnit}`;
+
   if (!catalog) {
     return (
       <div className="screen lab-screen">
         <section className="lab-hero">
           <div className="lab-hero-copy">
             <h1>{t("lab.heroTitle")}</h1>
-            <p className="lab-hero-body">{t("lab.heroBody")}</p>
+            <p className="lab-hero-body">{heroBody}</p>
           </div>
           <div className="lab-hero-visual">
             <RecordedBoard
@@ -154,39 +184,105 @@ export function LabScreen() {
 
   const steps = [
     { title: t("lab.meetStep1Title"), body: t("lab.meetStep1Body") },
-    { title: t("lab.meetStep2Title"), body: t("lab.meetStep2Body") },
-    { title: t("lab.meetStep3Title"), body: t("lab.meetStep3Body") },
+    {
+      title: t("lab.meetStep2Title"),
+      body: t("lab.meetStep2Body", {
+        observationDim: metricInt(training.observationDim, locale),
+        relationDim: metricInt(training.relationDim, locale),
+      }),
+    },
+    {
+      title: t("lab.meetStep3Title"),
+      body: t("lab.meetStep3Body", {
+        parameters: metricInt(training.parameters, locale),
+      }),
+    },
     { title: t("lab.meetStep4Title"), body: t("lab.meetStep4Body") },
   ];
 
   const highlights = [
     {
-      metric: t("lab.highlight1Metric"),
+      metric: `${metricInt(english.bc.wins, locale)} / ${metricInt(english.bc.n, locale)}`,
       title: t("lab.highlight1Title"),
-      body: t("lab.highlight1Body"),
-      context: t("lab.highlight1Context"),
-      source: "results/analysis/stage4/metrics.json",
+      body: t("lab.highlight1Body", {
+        n: metricInt(english.n, locale),
+        bcMean: metricDecimal(english.bc.meanAttemptsPenalty, locale, 3),
+        b4Mean: metricDecimal(english.b4.meanAttemptsPenalty, locale, 3),
+        pairedDiff: signed(paired.mean),
+        ciLow: signed(paired.ci95[0]),
+        ciHigh: signed(paired.ci95[1]),
+        sameShare: metricPercent(english.sameFullTrajectoryShare, locale, 1),
+      }),
+      context: t("lab.highlight1Context", {
+        config: english.config,
+        mode: t("mode.normal"),
+        split: english.split,
+        n: metricInt(english.n, locale),
+      }),
+      source: researchMetrics.sources.stage4.path,
     },
     {
-      metric: t("lab.highlight2Metric"),
+      metric: latencyRatioValue,
       title: t("lab.highlight2Title"),
-      body: t("lab.highlight2Body"),
-      context: t("lab.highlight2Context"),
-      source: "results/analysis/stage4/metrics.json",
+      body: t("lab.highlight2Body", {
+        bcP95: bcDecisionMs,
+        b4P95: b4DecisionMs,
+        ratio: latencyRatioValue,
+      }),
+      context: t("lab.highlight2Context", {
+        config: english.config,
+        split: english.split,
+        bcDecisions: metricInt(english.bc.nDecisions, locale),
+        b4Decisions: metricInt(english.b4.nDecisions, locale),
+      }),
+      source: researchMetrics.sources.stage4.path,
     },
     {
-      metric: t("lab.highlight3Metric"),
+      metric: `${metricInt(transfer.zeroShot.wins, locale)} / ${metricInt(transfer.zeroShot.n, locale)}`,
       title: t("lab.highlight3Title"),
-      body: t("lab.highlight3Body"),
-      context: t("lab.highlight3Context"),
-      source: "results/transfer/stage6/summary.json",
+      body: t("lab.highlight3Body", {
+        sourceLengths,
+        n: metricInt(transfer.zeroShot.n, locale),
+        config: transfer.config,
+        zeroMean: metricDecimal(transfer.zeroShot.meanAttemptsPenalty, locale, 3),
+        length: metricInt(transfer.length, locale),
+        fewMean: metricDecimal(transfer.fewShot5.meanAttemptsPenalty, locale, 3),
+        directEpisodes: metricInt(transfer.direct50.trainingEpisodes, locale),
+        directWinRate: metricPercent(transfer.direct50.winRate, locale, 1),
+      }),
+      context: t("lab.highlight3Context", {
+        config: transfer.config,
+        mode: t("mode.normal"),
+        split: transfer.split,
+        n: metricInt(transfer.n, locale),
+        b4Mean: metricDecimal(transfer.b4.meanAttemptsPenalty, locale, 3),
+      }),
+      source: researchMetrics.sources.transfer.path,
     },
     {
-      metric: t("lab.highlight4Metric"),
+      metric: metricPercent(hard.bc.winRate, locale, 1),
       title: t("lab.highlight4Title"),
-      body: t("lab.highlight4Body"),
-      context: t("lab.highlight4Context"),
-      source: "results/hard_mode/stage7 + results/russian/stage8",
+      body: t("lab.highlight4Body", {
+        hardRate: metricPercent(hard.bc.winRate, locale, 1),
+        hardWins: metricInt(hard.bc.wins, locale),
+        hardN: metricInt(hard.bc.n, locale),
+        hardB4Rate: metricPercent(hard.b4.winRate, locale, 1),
+        ruRate: metricPercent(russian.bc.winRate, locale, 1),
+        ruWins: metricInt(russian.bc.wins, locale),
+        ruN: metricInt(russian.bc.n, locale),
+        ruB4Rate: metricPercent(russian.b4.winRate, locale, 1),
+        ppoWins: metricInt(english.ppo.wins, locale),
+        ppoN: metricInt(english.ppo.n, locale),
+      }),
+      context: t("lab.highlight4Context", {
+        hardConfig: hard.config,
+        hardN: metricInt(hard.bc.n, locale),
+        ruConfig: russian.config,
+        ruN: metricInt(russian.bc.n, locale),
+        enConfig: english.config,
+        ppoN: metricInt(english.ppo.n, locale),
+      }),
+      source: `${researchMetrics.sources.hardMode.path} + ${researchMetrics.sources.russian.path}`,
     },
   ];
 
@@ -195,7 +291,7 @@ export function LabScreen() {
       <section className="lab-hero">
         <div className="lab-hero-copy">
           <h1>{t("lab.heroTitle")}</h1>
-          <p className="lab-hero-body">{t("lab.heroBody")}</p>
+          <p className="lab-hero-body">{heroBody}</p>
           <div className="lab-hero-actions">
             <button
               type="button"
@@ -236,21 +332,23 @@ export function LabScreen() {
           <span className="lab-stat-icon" aria-hidden="true">
             <Icon name="layers" size={17} />
           </span>
-          <span className="lab-stat-value">{t("lab.heroStatParamsValue")}</span>
+          <span className="lab-stat-value">
+            {metricInt(training.parameters, locale)}
+          </span>
           <span className="lab-stat-label">{t("lab.heroStatParams")}</span>
         </div>
         <div className="lab-stat">
           <span className="lab-stat-icon" aria-hidden="true">
             <Icon name="trophy" size={17} />
           </span>
-          <span className="lab-stat-value">{t("lab.heroStatWinValue")}</span>
+          <span className="lab-stat-value">{heroStatWinValue}</span>
           <span className="lab-stat-label">{t("lab.heroStatWin")}</span>
         </div>
         <div className="lab-stat">
           <span className="lab-stat-icon" aria-hidden="true">
             <Icon name="clock" size={17} />
           </span>
-          <span className="lab-stat-value">{t("lab.heroStatLatencyValue")}</span>
+          <span className="lab-stat-value">{heroStatLatencyValue}</span>
           <span className="lab-stat-label">{t("lab.heroStatLatency")}</span>
         </div>
         {totalModels > 0 ? (
@@ -281,7 +379,12 @@ export function LabScreen() {
               {t("lab.primaryTitle")}
             </span>
           </div>
-          <p className="lab-prose">{t("lab.meetBody")}</p>
+          <p className="lab-prose">
+            {t("lab.meetBody", {
+              decisions: metricInt(training.decisions, locale),
+              episodes: metricInt(training.episodes, locale),
+            })}
+          </p>
 
           <ol className="lab-flow">
             {steps.map((step, index) => (
@@ -295,19 +398,25 @@ export function LabScreen() {
 
           <div className="lab-facts">
             <div>
-              <span className="lab-fact-value">{t("lab.meetFactDatasetValue")}</span>
+              <span className="lab-fact-value">{metricInt(training.decisions, locale)}</span>
               <span className="lab-fact-label">{t("lab.meetFactDataset")}</span>
             </div>
             <div>
-              <span className="lab-fact-value">{t("lab.meetFactValidationValue")}</span>
+              <span className="lab-fact-value">
+                {metricPercent(training.validationTop1, locale, 1)}
+              </span>
               <span className="lab-fact-label">{t("lab.meetFactValidation")}</span>
             </div>
             <div>
-              <span className="lab-fact-value">{t("lab.meetFactEpochValue")}</span>
+              <span className="lab-fact-value">
+                {metricInt(training.bestEpoch, locale)} / {metricInt(training.epochs, locale)}
+              </span>
               <span className="lab-fact-label">{t("lab.meetFactEpoch")}</span>
             </div>
             <div>
-              <span className="lab-fact-value">{t("lab.meetFactLatencyValue")}</span>
+              <span className="lab-fact-value">
+                {metricDecimal(english.bc.p95Ms, locale, 1)} {msUnit}
+              </span>
               <span className="lab-fact-label">{t("lab.meetFactLatency")}</span>
             </div>
           </div>

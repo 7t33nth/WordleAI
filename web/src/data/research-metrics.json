@@ -1,0 +1,486 @@
+{
+  "schema": "wordleai/research-metrics-v1",
+  "sources": {
+    "stage4": {
+      "path": "results/analysis/stage4/metrics.json",
+      "generatedAt": "2026-11-10T15:21:12.103989+00:00"
+    },
+    "hardMode": {
+      "path": "results/hard_mode/stage7/summary.json",
+      "schema": "wordle-ai/hard-mode-v1"
+    },
+    "russian": {
+      "path": "results/russian/stage8/summary.json",
+      "schema": "wordle-ai/russian-stage8-v1"
+    },
+    "transfer": {
+      "path": "results/transfer/stage6/summary.json",
+      "schema": "wordle-ai/transfer-v1"
+    }
+  },
+  "englishNormal": {
+    "config": "en_5_normal",
+    "language": "en",
+    "length": 5,
+    "mode": "normal",
+    "dataset": "classic_2022_v1",
+    "split": "test",
+    "splitSeed": 42,
+    "n": 348,
+    "bc": {
+      "n": 348,
+      "wins": 348,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 3.4971264367816093,
+      "meanAttemptsPenalty": 3.4971264367816093,
+      "medianAttemptsPenalty": 3,
+      "worstAttempts": 5,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 7,
+        "3": 175,
+        "4": 152,
+        "5": 14,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": 28.655499991145916,
+      "p95Ms": 37.533099998836406,
+      "nDecisions": 1217,
+      "solver": "bc_candidate_scorer",
+      "winRateCi95": [
+        0.9890818471661355,
+        0.9999999999999999
+      ]
+    },
+    "b4": {
+      "n": 348,
+      "wins": 348,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 3.4913793103448274,
+      "meanAttemptsPenalty": 3.4913793103448274,
+      "medianAttemptsPenalty": 3,
+      "worstAttempts": 5,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 7,
+        "3": 179,
+        "4": 146,
+        "5": 16,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": 125.45150000005378,
+      "p95Ms": 426.6139800001838,
+      "nDecisions": 1215,
+      "solver": "b4_entropy_candidate_tiebreak",
+      "winRateCi95": [
+        0.9890818471661355,
+        0.9999999999999999
+      ]
+    },
+    "ppo": {
+      "n": 348,
+      "wins": 1,
+      "losses": 347,
+      "winRate": 0.0028735632183908046,
+      "meanAttemptsOnWins": 2,
+      "meanAttemptsPenalty": 6.985632183908046,
+      "medianAttemptsPenalty": 7,
+      "worstAttempts": 6,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "failed": 347
+      },
+      "medianMs": 1.4955500009818934,
+      "p95Ms": 2.7496250033436804,
+      "nDecisions": 2084,
+      "solver": "ppo_maskable",
+      "winRateCi95": [
+        0.0005074346931628121,
+        0.016095096572690804
+      ]
+    },
+    "pairedBcMinusB4": {
+      "n": 348,
+      "mean": 0.005747126436781609,
+      "ci95": [
+        -0.014367816091954023,
+        0.02586206896551724
+      ],
+      "bcBetter": 5,
+      "tied": 336,
+      "b4Better": 7,
+      "includesZero": true
+    },
+    "pairedPpoMinusBc": {
+      "n": 348,
+      "mean": 3.4885057471264367,
+      "ci95": [
+        3.4195402298850577,
+        3.5545977011494254
+      ]
+    },
+    "sameFullTrajectoryShare": 0.9626436781609196,
+    "sameFullTrajectoryCount": 335,
+    "latencyRatio": 11.366340110819772
+  },
+  "hardMode": {
+    "config": "en_5_hard",
+    "normalConfig": "en_5_normal",
+    "language": "en",
+    "length": 5,
+    "mode": "hard",
+    "ruleSet": "hard_v1",
+    "sharedTestAnswers": 60,
+    "splitSource": "normal en_5 test split, seed 42",
+    "trainingEpisodes": {
+      "normal": 400,
+      "hard": 400
+    },
+    "trainingDecisions": {
+      "normal": 1329,
+      "hard": 1336
+    },
+    "bc": {
+      "solver": "bc_candidate_scorer",
+      "n": 60,
+      "wins": 56,
+      "losses": 4,
+      "winRate": 0.9333333333333333,
+      "meanAttemptsOnWins": 3.5535714285714284,
+      "meanAttemptsPenalty": 3.783333333333333,
+      "medianAttemptsPenalty": 4,
+      "worstAttempts": 6,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 3,
+        "3": 24,
+        "4": 24,
+        "5": 5,
+        "6": 0,
+        "failed": 4
+      },
+      "medianMs": 3.928800011635758,
+      "p95Ms": 32.64099999796599,
+      "nDecisions": null
+    },
+    "b4": {
+      "solver": "b4_entropy_candidate_tiebreak",
+      "n": 60,
+      "wins": 60,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 3.566666666666667,
+      "meanAttemptsPenalty": 3.566666666666667,
+      "medianAttemptsPenalty": 4,
+      "worstAttempts": 6,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 3,
+        "3": 25,
+        "4": 28,
+        "5": 3,
+        "6": 1,
+        "failed": 0
+      },
+      "medianMs": 3.80070000392152,
+      "p95Ms": 392.6568850009062,
+      "nDecisions": null
+    }
+  },
+  "russian": {
+    "config": "ru_5_normal",
+    "language": "ru",
+    "length": 5,
+    "mode": "normal",
+    "dataset": "ru_5_2026_v1",
+    "split": "test",
+    "splitSeed": 42,
+    "n": 75,
+    "bc": {
+      "solver": "bc_candidate_scorer",
+      "n": 75,
+      "wins": 72,
+      "losses": 3,
+      "winRate": 0.96,
+      "meanAttemptsOnWins": 3.138888888888889,
+      "meanAttemptsPenalty": 3.2933333333333334,
+      "medianAttemptsPenalty": 3,
+      "worstAttempts": 6,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 9,
+        "3": 49,
+        "4": 11,
+        "5": 1,
+        "6": 2,
+        "failed": 3
+      },
+      "medianMs": 59.482650001882575,
+      "p95Ms": 69.14759499923093,
+      "nDecisions": null
+    },
+    "b4": {
+      "solver": "b4_entropy_candidate_tiebreak",
+      "n": 75,
+      "wins": 75,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 2.973333333333333,
+      "meanAttemptsPenalty": 2.973333333333333,
+      "medianAttemptsPenalty": 3,
+      "worstAttempts": 4,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 10,
+        "3": 57,
+        "4": 8,
+        "5": 0,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": 235.4985999991186,
+      "p95Ms": 265.87193999584997,
+      "nDecisions": null
+    },
+    "trainingEpisodes": 350,
+    "trainingDecisions": 1048
+  },
+  "transfer": {
+    "config": "en_7_normal",
+    "language": "en",
+    "length": 7,
+    "mode": "normal",
+    "split": "test",
+    "n": 40,
+    "sourceTrainingLengths": [
+      4,
+      6
+    ],
+    "targetLengthSeenInTraining": false,
+    "zeroShot": {
+      "solver": "bc_candidate_scorer",
+      "n": 40,
+      "wins": 40,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 2.825,
+      "meanAttemptsPenalty": 2.825,
+      "medianAttemptsPenalty": 3,
+      "worstAttempts": 4,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 11,
+        "3": 25,
+        "4": 4,
+        "5": 0,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": null,
+      "p95Ms": 145.09639999305364,
+      "nDecisions": null
+    },
+    "fewShot5": {
+      "solver": "bc_candidate_scorer_fewshot_5",
+      "budget": 5,
+      "n": 40,
+      "wins": 40,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 2.525,
+      "meanAttemptsPenalty": 2.525,
+      "medianAttemptsPenalty": 2,
+      "worstAttempts": 4,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 22,
+        "3": 15,
+        "4": 3,
+        "5": 0,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": null,
+      "p95Ms": 139.24350000161212,
+      "nDecisions": null
+    },
+    "direct50": {
+      "solver": "bc_candidate_scorer_scratch_50",
+      "trainingEpisodes": 50,
+      "n": 40,
+      "wins": 2,
+      "losses": 38,
+      "winRate": 0.05,
+      "meanAttemptsOnWins": 5.5,
+      "meanAttemptsPenalty": 6.925,
+      "medianAttemptsPenalty": 7,
+      "worstAttempts": 6,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1,
+        "6": 1,
+        "failed": 38
+      },
+      "medianMs": null,
+      "p95Ms": 127.7564199976041,
+      "nDecisions": null
+    },
+    "b4": {
+      "solver": "b4_entropy_candidate_tiebreak",
+      "n": 40,
+      "wins": 40,
+      "losses": 0,
+      "winRate": 1,
+      "meanAttemptsOnWins": 2.4,
+      "meanAttemptsPenalty": 2.4,
+      "medianAttemptsPenalty": 2,
+      "worstAttempts": 3,
+      "attemptDistribution": {
+        "1": 0,
+        "2": 24,
+        "3": 16,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "failed": 0
+      },
+      "medianMs": 4374.930750003841,
+      "p95Ms": 4530.566849996831,
+      "nDecisions": null
+    }
+  },
+  "training": {
+    "config": "en_5_normal",
+    "expert": "b4_entropy_candidate_tiebreak",
+    "episodes": 1620,
+    "decisions": 5594,
+    "observationDim": 1345,
+    "relationDim": 35,
+    "parameters": 233443,
+    "bestEpoch": 28,
+    "epochs": 30,
+    "bestMonitorLoss": 0.0633996893874177,
+    "validationSamples": 1213,
+    "validationTop1": 0.9810387469084914
+  },
+  "ppo": {
+    "config": "en_5_normal",
+    "split": "test",
+    "n": 348,
+    "wins": 1,
+    "losses": 347,
+    "winRate": 0.0028735632183908046,
+    "meanAttemptsPenalty": 6.985632183908046,
+    "archivedCheckpoint": "models/ppo_en5/best/best_model.zip",
+    "observedSteps": 110000,
+    "candidateGuessShare": 0,
+    "meanEntropyRatio": 0.5494405500601393,
+    "lossesWithOneFinalCandidate": 225
+  },
+  "charts": {
+    "meanAttempts": [
+      {
+        "series": "en_5_normal",
+        "split": "test",
+        "solver": "bc_candidate_scorer",
+        "n": 348,
+        "meanAttempts": 3.4971264367816093,
+        "winRate": 1
+      },
+      {
+        "series": "en_5_normal",
+        "split": "test",
+        "solver": "b4_entropy_candidate_tiebreak",
+        "n": 348,
+        "meanAttempts": 3.4913793103448274,
+        "winRate": 1
+      },
+      {
+        "series": "en_5_normal",
+        "split": "test",
+        "solver": "ppo_maskable",
+        "n": 348,
+        "meanAttempts": 6.985632183908046,
+        "winRate": 0.0028735632183908046
+      }
+    ],
+    "distributions": [
+      {
+        "series": "en_5_normal",
+        "split": "test",
+        "n": 348,
+        "bc": {
+          "1": 0,
+          "2": 7,
+          "3": 175,
+          "4": 152,
+          "5": 14,
+          "6": 0,
+          "failed": 0
+        },
+        "b4": {
+          "1": 0,
+          "2": 7,
+          "3": 179,
+          "4": 146,
+          "5": 16,
+          "6": 0,
+          "failed": 0
+        }
+      }
+    ],
+    "latency": {
+      "config": "en_5_normal",
+      "split": "test",
+      "metric": "p95_ms",
+      "unit": "ms",
+      "rows": [
+        {
+          "solver": "bc_candidate_scorer",
+          "nDecisions": 1217,
+          "medianMs": 28.655499991145916,
+          "p95Ms": 37.533099998836406,
+          "winRate": 1
+        },
+        {
+          "solver": "b4_entropy_candidate_tiebreak",
+          "nDecisions": 1215,
+          "medianMs": 125.45150000005378,
+          "p95Ms": 426.6139800001838,
+          "winRate": 1
+        },
+        {
+          "solver": "ppo_maskable",
+          "nDecisions": 2084,
+          "medianMs": 1.4955500009818934,
+          "p95Ms": 2.7496250033436804,
+          "winRate": 0.0028735632183908046
+        }
+      ]
+    },
+    "pairedDifference": {
+      "config": "en_5_normal",
+      "split": "test",
+      "comparison": "bc - b4",
+      "n": 348,
+      "mean": 0.005747126436781609,
+      "ci95": [
+        -0.014367816091954023,
+        0.02586206896551724
+      ],
+      "includesZero": true
+    }
+  }
+}

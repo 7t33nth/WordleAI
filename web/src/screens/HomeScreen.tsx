@@ -4,6 +4,7 @@ import { api, findConfig } from "../lib/api";
 import { configSummary, firstConfigName } from "../lib/format";
 import { errorMessage } from "../lib/errors";
 import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
+import { metricDecimal, metricInt, researchMetrics } from "../lib/researchMetrics";
 import type { Config } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
@@ -13,13 +14,6 @@ import { homeRecordedGame } from "../lib/recordedGames";
 
 function defaultConfigName(catalogNames: string[]): string {
   return catalogNames.includes("en_5_normal") ? "en_5_normal" : (catalogNames[0] ?? "");
-}
-
-function formatParameters(value: number | null): string {
-  if (!value) return "—";
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}k`;
-  return String(value);
 }
 
 export function HomeScreen() {
@@ -108,7 +102,8 @@ export function HomeScreen() {
     }, 420);
   };
 
-  const tValue = (value: string) => value;
+  const englishMetrics = researchMetrics.englishNormal;
+  const trainingMetrics = researchMetrics.training;
 
   return (
     <div className="screen home-screen">
@@ -128,20 +123,23 @@ export function HomeScreen() {
           </div>
           <div className="hero-proof">
             <div className="hero-proof-item">
-              <strong>{tValue(t("lab.heroStatParamsValue"))}</strong>
+              <strong>{metricInt(trainingMetrics.parameters, locale)}</strong>
               <span>{t("lab.heroStatParams")}</span>
             </div>
             <div className="hero-proof-item">
-              <strong>{tValue(t("lab.heroStatLatencyValue"))}</strong>
-              <span>{t("lab.heroStatLatency")}</span>
+              <strong>{metricDecimal(englishMetrics.latencyRatio, locale, 1)}×</strong>
+              <span>{t("home.metricLatencyContext")}</span>
             </div>
             <div className="hero-proof-item">
-              <strong>{tValue(t("lab.heroStatWinValue"))}</strong>
-              <span>{t("lab.heroStatWin")}</span>
+              <strong>
+                {metricInt(englishMetrics.bc.wins, locale)} /{" "}
+                {metricInt(englishMetrics.bc.n, locale)}
+              </strong>
+              <span>{t("home.metricWinContext", { wins: metricInt(englishMetrics.bc.wins, locale), total: metricInt(englishMetrics.bc.n, locale) })}</span>
             </div>
           </div>
           <button type="button" className="hero-lab-link" onClick={() => navigate("lab")}>
-            {t("nav.lab")}
+            {t("home.metricMethodology")}
             <Icon name="arrow-up-right" size={15} />
           </button>
         </div>
@@ -282,7 +280,11 @@ export function HomeScreen() {
                 <dl className="agent-facts">
                   <div>
                     <dt>{t("home.agentParameters")}</dt>
-                    <dd>{formatParameters(bcModel?.parameters ?? null)}</dd>
+                    <dd>
+                      {bcModel?.parameters
+                        ? metricInt(bcModel.parameters, locale)
+                        : "—"}
+                    </dd>
                   </div>
                   <div>
                     <dt>{t("home.agentCoverage")}</dt>

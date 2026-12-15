@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "metrics": "node scripts/generate_research_metrics.mjs",
+    "prebuild": "node scripts/generate_research_metrics.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",

@@ -19,7 +19,7 @@ export function recordFromState(state: GameState): GameRecord | null {
     attempts: state.attempts_used,
     maxAttempts: state.config.max_attempts,
     assisted: state.assisted,
-    aiPlayed: state.ai_played,
+    aiPlayed: state.ai_played ?? false,
     answer: state.answer ?? "",
     guesses: state.guesses,
     finishedAt: state.updated_at ?? state.created_at ?? new Date().toISOString(),

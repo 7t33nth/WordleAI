@@ -30,6 +30,7 @@ export interface GameState {
   guesses: Guess[];
   answer: string | null;
   assisted: boolean;
+  ai_played: boolean;
   created_at: string | null;
   updated_at: string | null;
   session_token: string | null;

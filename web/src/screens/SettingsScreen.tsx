@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
+import { RESEARCH_SITE_URL, SOURCE_REPO_URL } from "../lib/links";
 import { buildExport, parseExport } from "../lib/records";
 import { Modal } from "../components/Modal";
 import { ErrorBox } from "../components/Feedback";
@@ -69,7 +70,6 @@ export function SettingsScreen() {
       <header className="page-header">
         <div>
           <h1>{t("settings.title")}</h1>
-          <p className="muted">{t("settings.dataBody")}</p>
         </div>
       </header>
 
@@ -77,15 +77,14 @@ export function SettingsScreen() {
         <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
       ) : null}
 
-      <div className="settings-grid">
-        <section className="card settings-card settings-card-appearance">
+      <div className="settings-stack">
+        <section className="card settings-card settings-card-appearance" aria-labelledby="settings-appearance-title">
           <div className="settings-card-head">
             <span className="settings-icon" aria-hidden="true">
               <Icon name="sliders" size={19} />
             </span>
             <div>
-              <p className="eyebrow">{t("settings.theme")}</p>
-              <h2>{t("settings.appearance")}</h2>
+              <h2 id="settings-appearance-title">{t("settings.appearance")}</h2>
             </div>
           </div>
           <div className="settings-row">
@@ -126,63 +125,49 @@ export function SettingsScreen() {
           </div>
         </section>
 
-        <section className="card settings-card settings-card-install">
-          <div className="settings-card-head">
-            <span className="settings-icon" aria-hidden="true">
-              <Icon name="install" size={19} />
-            </span>
-            <div>
-              <p className="eyebrow">PWA</p>
-              <h2>{t("settings.install")}</h2>
-            </div>
-          </div>
-          {installed ? (
-            <p className="badge badge-success">{t("settings.installed")}</p>
-          ) : canInstall ? (
-            <button type="button" className="button button-primary" onClick={() => void install()}>
-              <Icon name="install" size={15} />
-              {t("settings.install")}
-            </button>
-          ) : (
-            <p className="muted">{t("settings.installUnavailable")}</p>
-          )}
-        </section>
-
-        <section className="card settings-card settings-card-data">
+        <section className="card settings-card settings-card-data" aria-labelledby="settings-data-title">
           <div className="settings-card-head">
             <span className="settings-icon" aria-hidden="true">
               <Icon name="layers" size={19} />
             </span>
             <div>
-              <p className="eyebrow">{t("settings.dataEyebrow")}</p>
-              <h2>{t("settings.data")}</h2>
+              <h2 id="settings-data-title">{t("settings.data")}</h2>
             </div>
           </div>
           <p className="muted">{t("settings.dataBody")}</p>
-          <div className="button-row">
+
+          <div className="settings-data-actions">
             <button type="button" className="button button-secondary" onClick={exportData}>
               <Icon name="download" size={15} />
               {t("settings.exportData")}
             </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => fileInput.current?.click()}
-            >
-              <Icon name="upload" size={15} />
-              {t("settings.importData")}
-            </button>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void importData(file);
-                event.target.value = "";
-              }}
-            />
+
+            <div className="settings-import-group">
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => fileInput.current?.click()}
+              >
+                <Icon name="upload" size={15} />
+                {t("settings.importData")}
+              </button>
+              <p className="muted small">{t("settings.importHelp")}</p>
+              <input
+                ref={fileInput}
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file) void importData(file);
+                  event.target.value = "";
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="settings-danger-zone">
+            <p className="eyebrow">{t("settings.dangerTitle")}</p>
             <button
               type="button"
               className="button button-danger"
@@ -193,61 +178,67 @@ export function SettingsScreen() {
               {t("settings.clearData")}
             </button>
           </div>
-          <p className="muted small">{t("settings.importHelp")}</p>
-          <p className="muted small">{t("settings.sessionNote")}</p>
         </section>
 
-        <section className="card settings-card">
+        <section className="card settings-card settings-card-app" aria-labelledby="settings-app-title">
           <div className="settings-card-head">
             <span className="settings-icon" aria-hidden="true">
-              <Icon name="info" size={19} />
+              <Icon name="install" size={19} />
             </span>
             <div>
-              <p className="eyebrow">{t("common.offline")}</p>
-              <h2>{t("settings.offlineTitle")}</h2>
+              <h2 id="settings-app-title">{t("settings.appTitle")}</h2>
             </div>
           </div>
-          <p className="muted">{t("settings.offlineBody")}</p>
+
+          <div className="settings-app-meta">
+            <span className="muted">{t("settings.version", { version: "1.0.0" })}</span>
+            <div className="settings-links">
+              <a
+                href={SOURCE_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="settings-link"
+              >
+                {t("settings.githubLink")}
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+              <a
+                href={RESEARCH_SITE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="settings-link"
+              >
+                {t("settings.researchLink")}
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+            </div>
+          </div>
+
+          <div className="settings-pwa-block">
+            {installed ? (
+              <p className="badge badge-success">{t("settings.installed")}</p>
+            ) : canInstall ? (
+              <button type="button" className="button button-primary" onClick={() => void install()}>
+                <Icon name="install" size={15} />
+                {t("settings.install")}
+              </button>
+            ) : (
+              <p className="muted small">{t("settings.installUnavailable")}</p>
+            )}
+            <p className="muted small">{t("settings.offlineStatus")}</p>
+          </div>
         </section>
 
-        <section className="card settings-card">
-          <div className="settings-card-head">
-            <span className="settings-icon" aria-hidden="true">
-              <Icon name="lock" size={19} />
-            </span>
-            <div>
-              <p className="eyebrow">{t("settings.privacyEyebrow")}</p>
-              <h2>{t("settings.privacy")}</h2>
-            </div>
-          </div>
-          <p className="muted">{t("settings.privacyBody")}</p>
-        </section>
-
-        <section className="card settings-card">
-          <div className="settings-card-head">
-            <span className="settings-icon" aria-hidden="true">
-              <Icon name="grid" size={19} />
-            </span>
-            <div>
-              <p className="eyebrow">{t("settings.licensesEyebrow")}</p>
-              <h2>{t("settings.licenses")}</h2>
-            </div>
-          </div>
-          <p className="muted">{t("settings.licensesBody")}</p>
-        </section>
-
-        <section className="card settings-card about-card">
-          <div className="settings-card-head">
-            <span className="settings-icon" aria-hidden="true">
-              <Icon name="spark" size={19} />
-            </span>
-            <div>
-              <p className="eyebrow">WordleAI</p>
-              <h2>{t("settings.about")}</h2>
-            </div>
-          </div>
-          <p className="muted">{t("settings.version", { version: "1.0.0" })}</p>
-          <p className="muted small">{t("tagline")}</p>
+        <section className="settings-help" aria-labelledby="settings-help-title">
+          <h2 className="settings-help-heading" id="settings-help-title">
+            {t("settings.helpTitle")}
+          </h2>
+          <details className="settings-privacy">
+            <summary>
+              <strong>{t("settings.privacy")}:</strong> {t("settings.privacySummary")}
+            </summary>
+            <p className="muted small">{t("settings.privacyBody")}</p>
+          </details>
         </section>
       </div>
 
@@ -268,6 +259,7 @@ export function SettingsScreen() {
           }
         >
           <p>{t("stats.clearConfirm")}</p>
+          <p className="muted small">{t("settings.clearConfirm")}</p>
         </Modal>
       ) : null}
     </div>

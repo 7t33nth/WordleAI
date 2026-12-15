@@ -12,7 +12,7 @@ export function AIContinueButton({
   onCompleted: () => void;
   onStopped: () => void;
 }) {
-  const { t, toast, recordActivity } = useApp();
+  const { t, recordActivity } = useApp();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const stopRequested = useRef(false);

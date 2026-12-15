@@ -17,18 +17,17 @@ function signalClass(signal: number): string {
 export function AssistantScreen() {
   const {
     t,
-    locale,
     catalog,
     catalogError,
     reloadCatalog,
-    bcStatus,
     bcError,
     reloadBC,
-    navigate,
   } = useApp();
-  
+
   const [configName, setConfigName] = useState("");
-  const [solvers, setSolvers] = useState<{key: string; label: string; role: string; available: boolean; reason?: string}[]>([]);
+  const [solvers, setSolvers] = useState<
+    { key: string; label: string; role: string; available: boolean; reason?: string | null }[]
+  >([]);
   const [solverError, setSolverError] = useState<string | null>(null);
 
   const [word, setWord] = useState("");
@@ -117,9 +116,6 @@ export function AssistantScreen() {
     setWord("");
     setSignals(Array.from({ length: config.word_length }, () => 0));
   };
-
-  const msUnit = t("common.ms");
-  const agentOnline = bcStatus?.models.some((model) => model.available) ?? false;
 
   if (!catalog) {
     return (

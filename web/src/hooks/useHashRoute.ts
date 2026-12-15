@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Route = "home" | "game" | "stats" | "lab" | "settings" | "demo";
+export type Route = "home" | "game" | "stats" | "lab" | "settings" | "demo" | "assistant";
 
 const ROUTES: Route[] = ["home", "game", "stats", "lab", "settings", "demo"];
 

@@ -22,6 +22,7 @@ function game(overrides: Partial<GameRecord>): GameRecord {
     attempts: overrides.attempts ?? 3,
     maxAttempts: overrides.maxAttempts ?? 6,
     assisted: overrides.assisted ?? false,
+    aiPlayed: overrides.aiPlayed ?? false,
     answer: overrides.answer ?? "crane",
     guesses: overrides.guesses ?? [
       { word: "slate", pattern: "00100", signals: [0, 0, 1, 0, 0] },

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { useApp } from "../context/AppContext";
 import type { GameState } from "../types";
+import { Modal } from "./Modal";
 
 export function AIContinueModal({
   state,
@@ -14,25 +15,20 @@ export function AIContinueModal({
   onCompleted: () => void;
   onStopped: () => void;
 }) {
-  const { t, toast, recordActivity } = useApp();
+  const { t, recordActivity } = useApp();
   const [isPlaying, setIsPlaying] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
-  const stopRequested = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const playAsAI = useCallback(async () => {
     if (!state || state.status !== "in_progress") return;
     
     setIsPlaying(true);
-    stopRequested.current = false;
     setMessage(null);
     
     try {
       // Start the auto-play process
       let currentGameState = state;
-      
-      // Mark game as assisted since we're using AI
-      const updatedState = { ...currentGameState, assisted: true };
       
       try {
         // First, get a hint for the current move
@@ -48,7 +44,6 @@ export function AIContinueModal({
         // Play until game is over or stop is requested
         while (
           currentGameState.status === "in_progress" && 
-          !stopRequested.current &&
           currentGameState.remaining_attempts > 0
         ) {
           let guessWord = "";
@@ -82,7 +77,7 @@ export function AIContinueModal({
             await new Promise(resolve => setTimeout(resolve, 1000));
             
             // Get a new hint for next move (if game is still in progress)
-            if (currentGameState.status === "in_progress" && !stopRequested.current) {
+            if (currentGameState.status === "in_progress") {
               try {
                 const hintResponse = await api.hint(currentGameState.session_id, currentGameState.session_token ?? "");
                 hint = hintResponse.hint;
@@ -92,8 +87,8 @@ export function AIContinueModal({
                 // Continue with the game even if we can't get a new hint
               }
             }
-          } catch (error) {
-            if (error instanceof ApiError && error.code === "stale_state") {
+          } catch (error: unknown) {
+            if (error && typeof error === 'object' && 'code' in error && (error as any).code === "stale_state") {
               // Handle stale state by getting fresh game state
               try {
                 const freshState = await api.getSession(currentGameState.session_id, currentGameState.session_token ?? "");
@@ -111,18 +106,14 @@ export function AIContinueModal({
         
         // Game is complete or stopped
         setIsPlaying(false);
-        if (stopRequested.current) {
-          onStopped();
-        } else {
-          onCompleted();
-        }
-      } catch (error) {
+        onCompleted();
+      } catch (error: unknown) {
         console.error("Error during AI continue:", error);
         setMessage(t("error.generic"));
         setIsPlaying(false);
         onStopped();
       }
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error during AI continue:", error);
       setMessage(t("error.generic"));
       setIsPlaying(false);
@@ -134,7 +125,6 @@ export function AIContinueModal({
     if (!isPlaying) return;
     
     setIsStopping(true);
-    stopRequested.current = true;
     
     // Give a short delay to process the stop request
     setTimeout(() => {
@@ -147,7 +137,7 @@ export function AIContinueModal({
   useEffect(() => {
     return () => {
       if (isPlaying) {
-        stopRequested.current = true;
+        // stopRequested.current = true; // Removed since stopRequested is no longer used
       }
     };
   }, [isPlaying]);

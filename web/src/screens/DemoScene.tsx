@@ -122,7 +122,9 @@ export function DemoScene() {
         setShowPicker(false);
         // Return focus to the button that opened the drawer
         const openButton = document.querySelector('.demo-setup-button');
-        if (openButton) openButton.focus();
+        if (openButton instanceof HTMLElement) {
+          openButton.focus();
+        }
       }
       
       // Handle tab key for focus trapping

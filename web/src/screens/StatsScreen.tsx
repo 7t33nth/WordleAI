@@ -1,6 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useApp } from "../context/AppContext";
-import { buildExport, parseExport } from "../lib/records";
 import {
   availableLanguages,
   availableLengths,
@@ -14,23 +13,10 @@ import {
 } from "../lib/stats";
 import { languageName, modeLabel } from "../lib/format";
 import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
-import { Modal } from "../components/Modal";
 import { EmptyState, ErrorBox } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { copyText } from "../lib/clipboard";
 import type { GameRecord } from "../types";
-
-function downloadJson(filename: string, data: unknown) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
 
 function recordLabel(
   record: GameRecord,
@@ -46,19 +32,15 @@ export function StatsScreen() {
   const {
     t,
     locale,
+    navigate,
     games,
     gamesError,
     reloadGames,
-    importRecords,
-    clearAllGames,
     activityDays,
     streak,
-    toast,
   } = useApp();
   const [filter, setFilter] = useState<StatsFilter>(EMPTY_FILTER);
-  const [clearOpen, setClearOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement | null>(null);
 
   const filtered = useMemo(() => filterGames(games, filter), [games, filter]);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
@@ -88,32 +70,6 @@ export function StatsScreen() {
     }).filter((day): day is NonNullable<typeof day> => day !== null);
   }, [activity, locale, todayKey]);
 
-  const exportData = () => {
-    const date = new Date().toISOString().slice(0, 10);
-    downloadJson(`wordleai-stats-${date}.json`, buildExport(games, activityDays));
-  };
-
-  const importData = async (file: File) => {
-    try {
-      const text = await file.text();
-      const parsed = parseExport(JSON.parse(text));
-      const count = await importRecords(parsed.games, parsed.activityDays);
-      toast(t("toast.imported", { n: count }));
-    } catch {
-      toast(t("stats.importError"), "error");
-    }
-  };
-
-  const clear = async () => {
-    try {
-      await clearAllGames();
-      setClearOpen(false);
-      toast(t("stats.clearDone"));
-    } catch {
-      toast(t("error.generic"), "error");
-    }
-  };
-
   const copy = async (record: GameRecord) => {
     const ok = await copyText(shareText(record, locale));
     if (ok) {
@@ -130,29 +86,14 @@ export function StatsScreen() {
           <p className="muted">{t("stats.subtitle")}</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="button button-secondary button-small" onClick={exportData}>
-            <Icon name="download" size={15} />
-            {t("stats.export")}
-          </button>
           <button
             type="button"
             className="button button-secondary button-small"
-            onClick={() => fileInput.current?.click()}
+            onClick={() => navigate("settings")}
           >
-            <Icon name="upload" size={15} />
-            {t("stats.import")}
+            <Icon name="sliders" size={15} />
+            {t("stats.manageData")}
           </button>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) void importData(file);
-              event.target.value = "";
-            }}
-          />
         </div>
       </header>
 
@@ -376,38 +317,6 @@ export function StatsScreen() {
           </section>
         </div>
       )}
-
-      <div className="danger-zone">
-        <button
-          type="button"
-          className="button button-danger"
-          onClick={() => setClearOpen(true)}
-          disabled={games.length === 0 && activityDays.length === 0}
-        >
-          <Icon name="trash" size={15} />
-          {t("stats.clear")}
-        </button>
-      </div>
-
-      {clearOpen ? (
-        <Modal
-          title={t("stats.clear")}
-          onClose={() => setClearOpen(false)}
-          closeLabel={t("common.close")}
-          footer={
-            <>
-              <button type="button" className="button button-ghost" onClick={() => setClearOpen(false)}>
-                {t("common.cancel")}
-              </button>
-              <button type="button" className="button button-danger" onClick={() => void clear()}>
-                {t("common.delete")}
-              </button>
-            </>
-          }
-        >
-          <p>{t("stats.clearConfirm")}</p>
-        </Modal>
-      ) : null}
     </div>
   );
 }

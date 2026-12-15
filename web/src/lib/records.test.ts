@@ -32,6 +32,7 @@ function state(overrides: Partial<GameState> = {}): GameState {
     guesses: [{ word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2] }],
     answer: "crane",
     assisted: false,
+    ai_played: false,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
     session_token: "token-1",

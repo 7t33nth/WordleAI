@@ -38,6 +38,7 @@ export function GameScreen() {
   const [modal, setModal] = useState<"hint" | "ai" | null>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
+  const [hintKey, setHintKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const saved = useRef<Set<string>>(new Set());
 
@@ -125,6 +126,13 @@ export function GameScreen() {
         // toward the game streak regardless of the final result.
         await recordActivity();
         if (next.status !== "in_progress") toast(t("toast.gameSaved"));
+        
+        // Clear hint for this specific move after a successful guess submission
+        if (hintKey) {
+          sessionStorage.removeItem(`hint_${hintKey}`);
+          setHint(null);
+          setHintKey(null);
+        }
       } catch (caught) {
         if (caught instanceof ApiError && caught.code === "stale_state" && active) {
           try {
@@ -192,13 +200,72 @@ export function GameScreen() {
     return () => window.removeEventListener("keydown", handler);
   }, [state, modal, onKey]);
 
+  // Load hint from sessionStorage when component mounts or state changes
+  useEffect(() => {
+    if (!state || !hintKey) return;
+    
+    // Check if we have a stored hint for this exact session and move
+    const storedHint = sessionStorage.getItem(`hint_${hintKey}`);
+    if (storedHint) {
+      setHint(JSON.parse(storedHint));
+    } else {
+      // If no stored hint, clear the current hint to avoid stale data
+      setHint(null);
+    }
+  }, [state, hintKey]);
+
+  // Clear hint when game changes or state is reset
+  useEffect(() => {
+    if (!state) {
+      setHint(null);
+      setHintKey(null);
+      return;
+    }
+    
+    // If we have a stored hint for this session and move number, use it
+    if (hintKey) {
+      const storedHint = sessionStorage.getItem(`hint_${hintKey}`);
+      if (storedHint) {
+        setHint(JSON.parse(storedHint));
+      } else {
+        setHint(null);
+      }
+    }
+  }, [state?.session_id, state?.attempts_used]);
+
   const confirmHint = async () => {
     if (!state) return;
     setHintLoading(true);
     try {
       const response = await api.hint(state.session_id, active?.sessionToken ?? "");
+      
+      // Validate that this hint is still for the current game state
+      // If the server has a different state (e.g., another move was made), 
+      // we shouldn't apply this hint
+      if (response.state.attempts_used !== state.attempts_used) {
+        // Hint is stale, don't set it
+        setMessage(t("error.stale_hint"));
+        setModal(null);
+        setHintLoading(false);
+        return;
+      }
+      
+      // Create a key to identify this hint (session ID + current move number)
+      const newHintKey = `${state.session_id}:${response.state.attempts_used}`;
+      
+      // Check if we already have a hint for this exact state
+      const existingHint = sessionStorage.getItem(`hint_${newHintKey}`);
+      if (existingHint) {
+        // If the same hint is already stored, use it directly
+        setHint(JSON.parse(existingHint));
+      } else {
+        // Store the new hint in session storage
+        sessionStorage.setItem(`hint_${newHintKey}`, JSON.stringify(response.hint));
+        setHint(response.hint);
+      }
+      
       setState(response.state);
-      setHint(response.hint);
+      setHintKey(newHintKey);
       setModal(null);
       toast(t("toast.hintUsed"));
     } catch (caught) {
@@ -223,6 +290,7 @@ export function GameScreen() {
       setState(next);
       setCurrent("");
       setHint(null);
+      setHintKey(null);
       setAnimateIndex(null);
       setMessage(null);
       saved.current.delete(next.session_id);
@@ -462,7 +530,10 @@ export function GameScreen() {
                 <button
                   type="button"
                   className="button button-secondary button-small"
-                  onClick={() => setCurrent(hint.word)}
+                  onClick={() => {
+                    setCurrent(hint.word);
+                    setHint(null);
+                  }}
                   disabled={over}
                 >
                   {t("game.hintUse")}

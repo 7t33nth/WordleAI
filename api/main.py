@@ -405,6 +405,30 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             },
         )
 
+    @router.get("/ready")
+    def ready(request: Request) -> JSONResponse:
+        settings_ = _settings(request)
+        web_built = (settings_.web_dist / "index.html").exists()
+        try:
+            _store(request).count()
+            database_ok = True
+        except sqlite3.Error:
+            database_ok = False
+        ready_now = web_built and database_ok
+        try:
+            bc = bc_ready_summary(settings_.project_root)
+        except Exception:
+            bc = {"torch": False, "registered": 0, "available": 0}
+        return JSONResponse(
+            status_code=200 if ready_now else 503,
+            content={
+                "status": "ready" if ready_now else "not_ready",
+                "web_built": web_built,
+                "database": database_ok,
+                "bc": bc,
+            },
+        )
+
     @router.get("/catalog", response_model=CatalogOut)
     def catalog(request: Request) -> CatalogOut:
         return game_service.catalog_out(load_catalog(_settings(request).project_root))

@@ -12,7 +12,8 @@ import type {
 } from "../types";
 import { getClientId } from "./storage";
 
-const BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/+$/, "");
+// The base URL for API calls
+const BASE = (import.meta.env.VITE_API_BASE ?? import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   readonly code: string;
@@ -34,6 +35,7 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+// Helper to make API requests with error handling
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -84,8 +86,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await response.json()) as T;
 }
 
+// API client that allows background checking without blocking initial load
 export const api = {
   health: () => request<Health>("/api/health"),
+  
+  // Catalog is required for main UI to function - this is a critical endpoint
   catalog: () => request<Catalog>("/api/catalog"),
 
   createGame: (config: string) =>
@@ -110,6 +115,7 @@ export const api = {
   solvers: (config: string) =>
     request<SolverInfo[]>(`/api/ai/solvers?config=${encodeURIComponent(config)}`),
 
+  // BC status is for displaying AI agent availability - this can be checked in background
   bcStatus: () => request<BCStatus>("/api/ai/bc"),
 
   solve: (config: string, solver = "bc", seed?: number, signal?: AbortSignal) =>
@@ -131,6 +137,19 @@ export const api = {
       body: { config, guesses, include_hint: includeHint },
     }),
 };
+
+// Background health check function that can be called after initial load
+export async function backgroundHealthCheck() {
+  try {
+    // Perform a lightweight health check in the background
+    const health = await api.health();
+    return health;
+  } catch (error) {
+    // If health check fails, we don't want to block UI but should log for debugging
+    console.warn("Background API health check failed:", error);
+    return null;
+  }
+}
 
 export function findConfig(catalog: Catalog, name: string): Config | null {
   for (const language of catalog.languages) {

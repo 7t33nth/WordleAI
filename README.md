@@ -407,3 +407,22 @@ UI или решателях; новые словари добавлять то�
 * [Технический отчёт](docs/final_report.md) — методология, RQ, все этапы,
   таблицы, отрицательные результаты и выводы.
 * [Release notes v1.0.0](CHANGELOG.md).
+
+## Разделенное развертывание (Static Hosting + API Service)
+
+Для возможности разделенного развертывания на Render Static Site и Render Web Service:
+
+1. **Frontend (Static Site)**: 
+   - Соберите клиентскую часть: `cd web && npm run build`
+   - Разместите содержимое директории `web/dist` на CDN или Render Static Site
+
+2. **API (Web Service)**:
+   - Разместите сервер FastAPI на Render Web Service
+   - Настройте переменную окружения `VITE_API_BASE` при сборке frontend'а, чтобы указать URL API сервиса
+
+3. **Конфигурация**:
+   - Убедитесь, что переменная `VITE_API_BASE` указывает на ваш API сервер
+   - Для разработки используйте `VITE_API_BASE=http://localhost:8000`
+   - Для продакшена используйте URL вашего Render Web Service
+
+Клиент будет отображать интерфейс немедленно, а проверка доступности API будет происходить в фоне после загрузки.

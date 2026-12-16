@@ -45,7 +45,7 @@ export function StatsScreen() {
     activityDays,
     streak,
   } = useApp();
-  const [filter, setFilter] = useState<StatsFilter>(EMPTY_FILTER);
+  const [filter, setFilter] = useState<StatsFilter>({ ...EMPTY_FILTER, assistanceType: "all" });
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => filterGames(games, filter), [games, filter]);
@@ -252,6 +252,21 @@ export function StatsScreen() {
               ))}
             </select>
           </label>
+          <label className="field">
+            <span>{t("stats.filterAssistance")}</span>
+            <select
+              value={filter.assistanceType}
+              onChange={(event) =>
+                setFilter((current) => ({ ...current, assistanceType: event.target.value }))
+              }
+            >
+              <option value="all">{t("common.all")}</option>
+              <option value="self">{t("stats.filterSelf")}</option>
+              <option value="hint">{t("stats.filterHint")}</option>
+              <option value="ai">{t("stats.filterAI")}</option>
+              <option value="unknown">{t("stats.filterUnknown")}</option>
+            </select>
+          </label>
         </div>
       </section>
 
@@ -326,8 +341,14 @@ export function StatsScreen() {
                                 )
                               : t("common.lost")}
                           </span>
-                          {record.assisted ? (
+                          {record.assisted && !record.aiPlayed ? (
                             <span className="badge badge-assisted">{t("common.assisted")}</span>
+                          ) : null}
+                          {record.aiPlayed ? (
+                            <span className="badge badge-ai">{t("stats.filterAI")}</span>
+                          ) : null}
+                          {!record.assisted && !record.aiPlayed ? (
+                            <span className="badge badge-self">{t("stats.filterSelf")}</span>
                           ) : null}
                         </span>
                         <span className="history-chevron" aria-hidden="true">

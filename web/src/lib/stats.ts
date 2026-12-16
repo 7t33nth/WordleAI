@@ -4,12 +4,14 @@ export interface StatsFilter {
   language: string;
   length: string;
   mode: string;
+  assistanceType: string;
 }
 
 export const EMPTY_FILTER: StatsFilter = {
   language: "all",
   length: "all",
   mode: "all",
+  assistanceType: "all",
 };
 
 export function filterGames(games: GameRecord[], filter: StatsFilter): GameRecord[] {
@@ -17,8 +19,32 @@ export function filterGames(games: GameRecord[], filter: StatsFilter): GameRecor
     if (filter.language !== "all" && game.language !== filter.language) return false;
     if (filter.length !== "all" && String(game.length) !== filter.length) return false;
     if (filter.mode !== "all" && game.mode !== filter.mode) return false;
+    if (filter.assistanceType !== "all") {
+      const assistanceType = getAssistanceType(game);
+      if (assistanceType !== filter.assistanceType) return false;
+    }
     return true;
   });
+}
+
+export function getAssistanceType(game: GameRecord): "self" | "hint" | "ai" | "unknown" {
+  // If aiPlayed field is not present, treat as unknown
+  if (game.aiPlayed === undefined) {
+    return "unknown";
+  }
+  
+  // If aiPlayed is true, it's AI played
+  if (game.aiPlayed) {
+    return "ai";
+  }
+  
+  // If assisted is true and aiPlayed is false, it's with hint
+  if (game.assisted) {
+    return "hint";
+  }
+  
+  // Otherwise, it's self-played
+  return "self";
 }
 
 export interface Stats {
@@ -28,6 +54,10 @@ export interface Stats {
   avgAttempts: number;
   distribution: number[];
   assisted: number;
+  self: number;
+  withHint: number;
+  aiPlayed: number;
+  unknown: number;
 }
 
 function chronological(games: GameRecord[]): GameRecord[] {
@@ -46,6 +76,12 @@ export function computeStats(games: GameRecord[]): Stats {
     if (index >= 0) distribution[index] += 1;
   }
 
+  // Count by assistance type
+  const self = ordered.filter((game) => getAssistanceType(game) === "self").length;
+  const withHint = ordered.filter((game) => getAssistanceType(game) === "hint").length;
+  const aiPlayed = ordered.filter((game) => getAssistanceType(game) === "ai").length;
+  const unknown = ordered.filter((game) => getAssistanceType(game) === "unknown").length;
+
   return {
     total,
     wins,
@@ -56,6 +92,10 @@ export function computeStats(games: GameRecord[]): Stats {
         : wonGames.reduce((sum, game) => sum + game.attempts, 0) / wonGames.length,
     distribution,
     assisted: ordered.filter((game) => game.assisted).length,
+    self,
+    withHint,
+    aiPlayed,
+    unknown,
   };
 }
 

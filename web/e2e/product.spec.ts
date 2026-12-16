@@ -32,7 +32,9 @@ async function finishWithHints(page: Page) {
 }
 
 async function nav(page: Page, label: string) {
-  await page.locator(".bottom-nav").getByRole("button", { name: label }).click();
+  const bottom = page.locator(".bottom-nav");
+  const bar = (await bottom.isVisible()) ? bottom : page.locator(".top-nav");
+  await bar.getByRole("button", { name: label }).click();
 }
 
 test.describe("infinite game", () => {
@@ -152,9 +154,9 @@ test.describe("configuration cards", () => {
 test.describe("BC live demo", () => {
   test("streams a real BC trajectory and stops cleanly", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Watch BC live" }).first().click();
+    await page.getByRole("button", { name: "Watch AI live" }).first().click();
     await expect(page).toHaveURL(/#\/demo/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/BC Live Demo/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Live AI Demo/i);
     await expect(page.locator(".bottom-nav")).toHaveCount(0);
 
     const start = page.getByRole("button", { name: "Start" });
@@ -162,17 +164,17 @@ test.describe("BC live demo", () => {
     await start.click();
 
     await expect(page.locator(".trace-list li.shown").first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator(".demo-agent-card")).toContainText(/BC online/i);
+    await expect(page.locator(".demo-agent-card")).toContainText(/AI online/i);
 
     await page.getByRole("button", { name: "Stop" }).click();
-    await expect(page.getByText(/Ready to run a real BC inference episode/i)).toBeVisible();
+    await expect(page.getByText(/Ready to run a real AI episode/i)).toBeVisible();
   });
 });
 
 test.describe("AI Lab", () => {
   test("leads with the BC story and the external research publication", async ({ page }) => {
     await page.goto("/");
-    await nav(page, "AI Lab");
+    await nav(page, "Research");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       /Meet the agent behind the hints/i,
@@ -185,7 +187,7 @@ test.describe("AI Lab", () => {
     await expect(research).toHaveAttribute("target", "_blank");
     await expect(research).toHaveAttribute("rel", "noopener noreferrer");
 
-    await page.getByRole("button", { name: /Watch the BC live demo/i }).click();
+    await page.getByRole("button", { name: /Watch the live demo/i }).click();
     await expect(page).toHaveURL(/#\/demo/);
   });
 });

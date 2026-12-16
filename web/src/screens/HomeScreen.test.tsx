@@ -19,6 +19,23 @@ function makeConfig(
   };
 }
 
+function makeRecord(overrides: Partial<GameRecord> & Pick<GameRecord, "id" | "finishedAt">): GameRecord {
+  return {
+    config: "en_5_normal",
+    language: "en",
+    length: 5,
+    mode: "normal",
+    won: true,
+    attempts: 3,
+    maxAttempts: 6,
+    assisted: false,
+    aiPlayed: false,
+    answer: "crane",
+    guesses: [],
+    ...overrides,
+  };
+}
+
 const sampleCatalog: Catalog = {
   errors: [],
   languages: [
@@ -102,6 +119,7 @@ describe("HomeScreen", () => {
     expect(screen.queryByText(/100%/)).not.toBeInTheDocument();
     expect(screen.queryByText("Parameters")).not.toBeInTheDocument();
     expect(screen.queryByText("Trained BC agent")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Recent games" })).not.toBeInTheDocument();
   });
 
   it("expands Configure on first visit, starts with EN 5 normal, and preserves config across locale switch", async () => {
@@ -135,22 +153,55 @@ describe("HomeScreen", () => {
     );
   });
 
-  it("shows returning view without hero, restores last config, and explains idle today", async () => {
+  it("shows returning view with a recorded AI game, restores last config and explains idle today", async () => {
     localStorage.setItem("wordleai.lastConfig.v1", "en_5_hard");
     mockApp.catalog = sampleCatalog;
     mockApp.catalogError = null;
     mockApp.streak = { current: 3, max: 5 };
+    mockApp.bcError = null;
+    mockApp.bcStatus = {
+      primary: "bc",
+      torch_available: true,
+      models: [{ config: "en_5_hard", available: true, reason: null }],
+    };
 
     render(<HomeScreen />);
 
-    expect(screen.queryByText("Recorded AI game")).not.toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
         "English · 5 letters · Hard mode",
       );
     });
-    expect(screen.getByRole("button", { name: "New game" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "A game by the AI agent" })).toBeInTheDocument();
     expect(screen.getByText("No game played today yet")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Recent games" })).not.toBeInTheDocument();
+
+    // The status is stated exactly once, in plain words, with no BC/checkpoint jargon.
+    expect(screen.getAllByText("AI agent available")).toHaveLength(1);
+    expect(screen.queryByText(/checkpoint|BC/i)).not.toBeInTheDocument();
+  });
+
+  it("lists at most three recent games and links to full statistics", () => {
+    mockApp.catalog = sampleCatalog;
+    mockApp.catalogError = null;
+    mockApp.games = [
+      makeRecord({ id: "g1", finishedAt: "2026-12-01T10:00:00.000Z" }),
+      makeRecord({ id: "g2", finishedAt: "2026-12-02T10:00:00.000Z", won: false, attempts: 6 }),
+      makeRecord({ id: "g3", finishedAt: "2026-12-03T10:00:00.000Z", attempts: 4 }),
+      makeRecord({ id: "g4", finishedAt: "2026-12-04T10:00:00.000Z", assisted: true }),
+    ];
+
+    render(<HomeScreen />);
+
+    expect(screen.getByRole("heading", { name: "Recent games" })).toBeInTheDocument();
+    const items = document.querySelectorAll(".home-recent-item");
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent("04 Dec 2026");
+    expect(items[2]).toHaveTextContent("02 Dec 2026");
+    expect(screen.queryByText("crane")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "All statistics" }));
+    expect(mockApp.navigate).toHaveBeenCalledWith("stats");
   });
 
   it("shows Continue game on returning visit when an active session exists", () => {
@@ -166,7 +217,6 @@ describe("HomeScreen", () => {
 
     render(<HomeScreen />);
 
-    expect(screen.queryByText("Recorded AI game")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue game" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue game" }));
     expect(mockApp.navigate).toHaveBeenCalledWith("game");

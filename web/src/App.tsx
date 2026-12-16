@@ -9,18 +9,18 @@ import { StatsScreen } from "./screens/StatsScreen";
 import { AssistantScreen } from "./screens/AssistantScreen";
 import { Toast } from "./components/Toast";
 import { Icon, type IconName } from "./components/Icon";
+import { StreakChip } from "./components/StreakChip";
 import type { Route } from "./hooks/useHashRoute";
 
 const NAV: {
   route: Route;
   icon: IconName;
-  labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.settings" | "nav.assistant";
+  labelKey: "nav.home" | "nav.stats" | "nav.lab" | "nav.assistant";
 }[] = [
   { route: "home", icon: "home", labelKey: "nav.home" },
   { route: "assistant", icon: "spark", labelKey: "nav.assistant" },
-  { route: "stats", icon: "chart", labelKey: "nav.stats" },
   { route: "lab", icon: "lab", labelKey: "nav.lab" },
-  { route: "settings", icon: "settings", labelKey: "nav.settings" },
+  { route: "stats", icon: "chart", labelKey: "nav.stats" },
 ];
 
 export default function App() {
@@ -36,7 +36,6 @@ export default function App() {
     updateReady,
     applyUpdate,
     active,
-    streak,
     activityReady,
   } = useApp();
 
@@ -104,21 +103,17 @@ export default function App() {
             </nav>
 
             <div className="topbar-actions">
-              {activityReady ? (
-                <button
-                  type="button"
-                  className={`streak-chip ${streak.current > 0 ? "is-active" : ""}`}
-                  onClick={() => navigate("stats")}
-                  aria-label={t("home.streakChip", { n: streak.current })}
-                  title={t("home.streakChipTitle", { current: streak.current, max: streak.max })}
-                >
-                  <span className="streak-chip-icon" aria-hidden="true">
-                    <Icon name="flame" size={17} />
-                  </span>
-                  <span className="streak-chip-value">{streak.current}</span>
-                  <span className="streak-chip-label">{t("home.streakShort")}</span>
-                </button>
-              ) : null}
+              {activityReady ? <StreakChip /> : null}
+              <button
+                type="button"
+                className={`icon-button topbar-settings ${route === "settings" ? "active" : ""}`.trim()}
+                onClick={() => navigate("settings")}
+                aria-label={t("nav.settings")}
+                title={t("nav.settings")}
+                aria-current={route === "settings" ? "page" : undefined}
+              >
+                <Icon name="settings" size={19} />
+              </button>
               {canInstall ? (
                 <button
                   type="button"

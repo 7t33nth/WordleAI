@@ -13,6 +13,7 @@ import {
 } from "../lib/stats";
 import { languageName, modeLabel } from "../lib/format";
 import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
+import { formatDecimal, pluralKey } from "../lib/plural";
 import { EmptyState, ErrorBox } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { copyText } from "../lib/clipboard";
@@ -23,9 +24,14 @@ function recordLabel(
   locale: "en" | "ru",
   t: ReturnType<typeof useApp>["t"],
 ): string {
-  return `${languageName(record.language, locale)} · ${t("common.letters", {
-    n: record.length,
-  })} · ${modeLabel(record.mode, t)}`;
+  return `${languageName(record.language, locale)} · ${t(
+    pluralKey(locale, record.length, {
+      one: "common.lettersOne",
+      few: "common.lettersFew",
+      many: "common.lettersMany",
+    }),
+    { n: record.length },
+  )} · ${modeLabel(record.mode, t)}`;
 }
 
 export function StatsScreen() {
@@ -169,7 +175,7 @@ export function StatsScreen() {
               <Icon name="bolt" size={18} />
             </span>
             <span className="stat-value">
-              {stats.avgAttempts === 0 ? "—" : stats.avgAttempts.toFixed(2)}
+              {stats.avgAttempts === 0 ? "—" : formatDecimal(stats.avgAttempts, locale)}
             </span>
             <span className="stat-label">{t("stats.avgAttempts")}</span>
           </div>
@@ -179,7 +185,16 @@ export function StatsScreen() {
       <section className="filters-card card" aria-label={t("stats.filters")}>
         <div className="filters-head">
           <p className="eyebrow">{t("stats.filters")}</p>
-          <span className="muted small">{t("stats.showing", { n: filtered.length })}</span>
+          <span className="muted small">
+            {t(
+              pluralKey(locale, filtered.length, {
+                one: "stats.showingOne",
+                few: "stats.showingFew",
+                many: "stats.showingMany",
+              }),
+              { n: filtered.length },
+            )}
+          </span>
         </div>
         <div className="field-row">
           <label className="field">
@@ -209,7 +224,14 @@ export function StatsScreen() {
               <option value="all">{t("common.all")}</option>
               {lengths.map((length) => (
                 <option key={length} value={String(length)}>
-                  {t("common.letters", { n: length })}
+                  {t(
+                    pluralKey(locale, length, {
+                      one: "common.lettersOne",
+                      few: "common.lettersFew",
+                      many: "common.lettersMany",
+                    }),
+                    { n: length },
+                  )}
                 </option>
               ))}
             </select>
@@ -268,7 +290,16 @@ export function StatsScreen() {
               <div>
                 <h2>{t("stats.history")}</h2>
               </div>
-              <span className="muted small">{t("stats.showing", { n: filtered.length })}</span>
+              <span className="muted small">
+            {t(
+              pluralKey(locale, filtered.length, {
+                one: "stats.showingOne",
+                few: "stats.showingFew",
+                many: "stats.showingMany",
+              }),
+              { n: filtered.length },
+            )}
+          </span>
             </div>
             {filtered.length === 0 ? (
               <EmptyState title={t("stats.noHistory")} />
@@ -285,7 +316,14 @@ export function StatsScreen() {
                             className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
                           >
                             {record.won
-                              ? t("common.attemptsShort", { n: record.attempts })
+                              ? t(
+                                  pluralKey(locale, record.attempts, {
+                                    one: "common.tryOne",
+                                    few: "common.tryFew",
+                                    many: "common.tryMany",
+                                  }),
+                                  { n: record.attempts },
+                                )
                               : t("common.lost")}
                           </span>
                           {record.assisted ? (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "../i18n";
@@ -92,11 +92,11 @@ describe("LabScreen", () => {
     expect(screen.getByText("5,594")).toBeInTheDocument();
     expect(screen.getByText(/96\.3% of full trajectories are identical/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /watch the bc live demo/i }));
+    await user.click(screen.getByRole("button", { name: /watch the live demo/i }));
     expect(mockApp.navigate).toHaveBeenCalledWith("demo");
   });
 
-  it("links to the research site and source safely", async () => {
+  it("links to the research site and source safely", () => {
     render(<LabScreen />);
 
     const researchLinks = screen.getAllByRole("link", { name: /explore the research/i });
@@ -110,24 +110,22 @@ describe("LabScreen", () => {
     const source = screen.getByRole("link", { name: /source on github/i });
     expect(source).toHaveAttribute("href", SOURCE_REPO_URL);
     expect(source).toHaveAttribute("target", "_blank");
-    await waitFor(() => expect(solversMock).toHaveBeenCalled());
   });
 
-  it("keeps benchmark out of the product UI", async () => {
+  it("keeps the benchmark, assistant and solver inventory out of the product UI", () => {
     render(<LabScreen />);
 
-    expect(screen.queryByRole("tab", { name: /benchmark/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /run benchmark/i })).not.toBeInTheDocument();
-    await waitFor(() => expect(solversMock).toHaveBeenCalledWith("en_5_normal"));
+    expect(screen.queryByRole("heading", { name: /candidate assistant/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /solver inventory/i })).not.toBeInTheDocument();
+    expect(screen.queryByText("Try the agent yourself")).not.toBeInTheDocument();
+    expect(solversMock).not.toHaveBeenCalled();
   });
 
-  it("keeps the assistant available as a secondary tool", async () => {
-    const user = userEvent.setup();
+  it("does not fetch solvers or analysis when the research page opens", () => {
     render(<LabScreen />);
-
-    expect(screen.getByRole("heading", { name: "Candidate assistant" })).toBeInTheDocument();
-    await user.click(screen.getByRole("tab", { name: "Solvers" }));
-    expect(screen.getByRole("heading", { name: "Solver inventory" })).toBeInTheDocument();
+    expect(solversMock).not.toHaveBeenCalled();
   });
 
   it("shows the recorded trajectory replay without API data", () => {

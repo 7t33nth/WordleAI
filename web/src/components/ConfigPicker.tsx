@@ -2,6 +2,7 @@ import { useEffect, type KeyboardEvent } from "react";
 import { findConfig } from "../lib/api";
 import { configSummary, firstConfigName, languageName, modeLabel } from "../lib/format";
 import { metricInt } from "../lib/researchMetrics";
+import { pluralKey } from "../lib/plural";
 import { useApp } from "../context/AppContext";
 import type { Catalog, Config } from "../types";
 import { Icon } from "./Icon";
@@ -181,7 +182,7 @@ export function ConfigPicker({
       value: group.id,
       code: group.id.slice(0, 2).toUpperCase(),
       label: languageName(group.id, locale),
-      detail: t("home.optionGames", { n: configs.length }),
+      detail: undefined,
       disabled: configs.length === 0,
       reason,
     };
@@ -210,7 +211,14 @@ export function ConfigPicker({
         : undefined;
     return {
       value: length,
-      label: t("common.letters", { n: length }),
+      label: t(
+        pluralKey(locale, length, {
+          one: "common.lettersOne",
+          few: "common.lettersFew",
+          many: "common.lettersMany",
+        }),
+        { n: length },
+      ),
       disabled: configs.length === 0,
       reason,
     };
@@ -277,15 +285,17 @@ export function ConfigPicker({
               </span>
               <span className="config-option-copy">
                 <strong>{option.label}</strong>
-                <small>
-                  {option.disabled ? (
-                    <span className="config-option-locked">
-                      <Icon name="lock" size={12} /> {option.reason}
-                    </span>
-                  ) : (
-                    option.detail
-                  )}
-                </small>
+                {option.disabled || option.detail ? (
+                  <small>
+                    {option.disabled ? (
+                      <span className="config-option-locked">
+                        <Icon name="lock" size={12} /> {option.reason}
+                      </span>
+                    ) : (
+                      option.detail
+                    )}
+                  </small>
+                ) : null}
               </span>
               <span className="config-option-mark" aria-hidden="true">
                 {selected.language === option.value ? <Icon name="check" size={15} /> : null}

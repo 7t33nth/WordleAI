@@ -6,6 +6,15 @@ WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+
+# The research metrics generator refuses to build without the frozen
+# evaluation artifacts.  Copy exactly the four files it reads; .dockerignore
+# re-includes only these paths under results/.
+COPY results/analysis/stage4/metrics.json /app/results/analysis/stage4/metrics.json
+COPY results/hard_mode/stage7/summary.json /app/results/hard_mode/stage7/summary.json
+COPY results/russian/stage8/summary.json /app/results/russian/stage8/summary.json
+COPY results/transfer/stage6/summary.json /app/results/transfer/stage6/summary.json
+
 RUN npm run build
 
 FROM python:3.12-slim AS runtime

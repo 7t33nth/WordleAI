@@ -706,6 +706,16 @@ li {
   color: var(--text);
 }
 
+.topbar-settings {
+  flex: none;
+}
+
+.topbar-settings.active {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -1551,6 +1561,42 @@ li {
   display: grid;
   align-content: start;
   gap: 20px;
+}
+
+.home-recent .section-heading {
+  margin-bottom: 10px;
+}
+
+.home-recent-list {
+  display: grid;
+  border-top: 1px solid var(--border);
+}
+
+.home-recent-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.home-recent-item .history-badges {
+  grid-column: 2;
+}
+
+.home-recorded .section-heading {
+  margin-bottom: 12px;
+}
+
+.home-recorded .recorded-board {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.home-recorded .recorded-board-head {
+  padding-bottom: 8px;
 }
 
 /* ---------- Config picker ---------- */
@@ -2789,6 +2835,17 @@ li {
 .settings-stack {
   display: grid;
   gap: 20px;
+  width: 100%;
+  max-width: 720px;
+}
+
+/* The settings colophon is a single centred column, heading included. */
+.settings-screen {
+  justify-items: center;
+}
+
+.settings-screen > * {
+  width: 100%;
   max-width: 720px;
 }
 

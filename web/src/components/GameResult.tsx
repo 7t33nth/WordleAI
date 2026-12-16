@@ -1,5 +1,6 @@
 import { useApp } from "../context/AppContext";
 import { recordFromState } from "../lib/records";
+import { pluralKey } from "../lib/plural";
 import { emojiGrid, shareText } from "../lib/stats";
 import type { GameState } from "../types";
 import { Icon } from "./Icon";
@@ -38,7 +39,14 @@ export function GameResult({
       </div>
       <p className="result-body">
         {won
-          ? t("game.wonBody", { n: state.attempts_used })
+          ? t(
+              pluralKey(locale, state.attempts_used, {
+                one: "game.wonBodyOne",
+                few: "game.wonBodyFew",
+                many: "game.wonBodyMany",
+              }),
+              { n: state.attempts_used },
+            )
           : t("game.lostBody", { answer: state.answer ?? "—" })}
       </p>
       {state.assisted ? <span className="badge badge-assisted">{t("game.assistedBadge")}</span> : null}

@@ -37,7 +37,9 @@ async function finishWithHints(page: Page) {
 }
 
 async function nav(page: Page, label: string) {
-  await page.locator(".bottom-nav").getByRole("button", { name: label }).click();
+  const bottom = page.locator(".bottom-nav");
+  const bar = (await bottom.isVisible()) ? bottom : page.locator(".top-nav");
+  await bar.getByRole("button", { name: label }).click();
 }
 
 async function clearStatistics(page: Page) {

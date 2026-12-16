@@ -132,7 +132,7 @@ describe("DemoScene", () => {
     await waitFor(() => expect(start).toBeEnabled());
     await user.click(start);
 
-    expect(await screen.findByText("BC is typing its guess")).toBeInTheDocument();
+    expect(await screen.findByText("The AI agent is typing its guess")).toBeInTheDocument();
     expect(solveMock).toHaveBeenCalledWith(
       "en_5_normal",
       "bc",
@@ -142,9 +142,9 @@ describe("DemoScene", () => {
 
     await user.click(screen.getByRole("button", { name: "Stop" }));
     expect(
-      await screen.findByText("Ready to run a real BC inference episode"),
+      await screen.findByText("Ready to run a real AI episode"),
     ).toBeInTheDocument();
-    expect(screen.queryByText("BC is typing its guess")).not.toBeInTheDocument();
+    expect(screen.queryByText("The AI agent is typing its guess")).not.toBeInTheDocument();
   });
 
   it("aborts the running request when the configuration changes", async () => {
@@ -166,13 +166,13 @@ describe("DemoScene", () => {
     await waitFor(() => expect(start).toBeEnabled());
     await user.click(start);
 
-    expect(await screen.findByText("Running BC inference on the server…")).toBeInTheDocument();
+    expect(await screen.findByText("The AI agent is playing on the server…")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Game setup" }));
     await user.click(await screen.findByRole("option", { name: /Russian/ }));
 
     await waitFor(() => expect(captured?.aborted).toBe(true));
     expect(
-      await screen.findByText("Ready to run a real BC inference episode"),
+      await screen.findByText("Ready to run a real AI episode"),
     ).toBeInTheDocument();
     expect(solveMock).toHaveBeenCalledTimes(1);
   });
@@ -187,6 +187,6 @@ describe("DemoScene", () => {
     render(<DemoScene />);
     const start = await screen.findByRole("button", { name: "Start" });
     expect(start).toBeDisabled();
-    expect(screen.getByText("The trained BC agent is not available")).toBeInTheDocument();
+    expect(screen.getByText("The trained AI agent is not available")).toBeInTheDocument();
   });
 });

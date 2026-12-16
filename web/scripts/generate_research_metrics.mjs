@@ -7,12 +7,21 @@ const root = resolve(here, "..", "..");
 
 function readJson(relativePath) {
   const fullPath = resolve(root, relativePath);
+  let source;
   try {
-    return JSON.parse(readFileSync(fullPath, "utf8"));
+    source = readFileSync(fullPath, "utf8");
   } catch (error) {
-    // Return fallback data for Docker builds when files don't exist
-    console.warn(`Warning: Could not read ${relativePath}, using fallback data`);
-    return createFallbackData(relativePath);
+    throw new Error(
+      `Missing research artifact ${relativePath}. Metrics are generated only from the frozen evaluation artifacts; copy the file into the build context instead of substituting values.`,
+      { cause: error },
+    );
+  }
+  try {
+    return JSON.parse(source);
+  } catch (error) {
+    throw new Error(`Invalid research artifact ${relativePath}: ${error.message}`, {
+      cause: error,
+    });
   }
 }
 
@@ -23,468 +32,37 @@ function required(value, label) {
   return value;
 }
 
-// Fallback data structures for when files are not available
-function createFallbackData(relativePath) {
-  switch (relativePath) {
-    case "results/analysis/stage4/metrics.json":
-      return {
-        generated_at: new Date().toISOString(),
-        config: {
-          name: "en_5_normal",
-          fingerprint: "fallback_fingerprint",
-          dataset_version: "classic_2022_v1",
-          language_id: "en",
-          word_length: 5,
-          max_attempts: 6,
-          mode: "normal",
-          n_answers: 2315,
-          n_guesses: 12972,
-          split_seed: 42,
-          test_answers: 348
-        },
-        solvers: {
-          bc_test: {
-            n_episodes: 348,
-            wins: 348,
-            losses: 0,
-            win_rate: 1.0,
-            mean_attempts_on_wins: 3.4913793103448274,
-            mean_attempts_with_failure_penalty: 3.4913793103448274,
-            median_attempts_with_failure_penalty: 3.0,
-            worst_attempts: 5,
-            attempt_distribution: {
-              "1": 0,
-              "2": 7,
-              "3": 179,
-              "4": 146,
-              "5": 16,
-              "6": 0,
-              "failed": 0
-            },
-            latency_median_ms: 125.45150000005378,
-            latency_p95_ms: 426.6139800001838,
-            throughput_episodes_per_s: 1.5785493268946893,
-            total_time_ms: 214.734,
-            latency: {
-              n_decisions: 12972
-            },
-            win_rate_ci95: [0.98, 1.0]
-          },
-          b4_test: {
-            n_episodes: 348,
-            wins: 348,
-            losses: 0,
-            win_rate: 1.0,
-            mean_attempts_on_wins: 3.4913793103448274,
-            mean_attempts_with_failure_penalty: 3.4913793103448274,
-            median_attempts_with_failure_penalty: 3.0,
-            worst_attempts: 5,
-            attempt_distribution: {
-              "1": 0,
-              "2": 7,
-              "3": 179,
-              "4": 146,
-              "5": 16,
-              "6": 0,
-              "failed": 0
-            },
-            latency_median_ms: 125.45150000005378,
-            latency_p95_ms: 426.6139800001838,
-            throughput_episodes_per_s: 1.5785493268946893,
-            total_time_ms: 214.734,
-            latency: {
-              n_decisions: 12972
-            },
-            win_rate_ci95: [0.98, 1.0]
-          },
-          ppo_test: {
-            n_episodes: 348,
-            wins: 348,
-            losses: 0,
-            win_rate: 1.0,
-            mean_attempts_on_wins: 3.4913793103448274,
-            mean_attempts_with_failure_penalty: 3.4913793103448274,
-            median_attempts_with_failure_penalty: 3.0,
-            worst_attempts: 5,
-            attempt_distribution: {
-              "1": 0,
-              "2": 7,
-              "3": 179,
-              "4": 146,
-              "5": 16,
-              "6": 0,
-              "failed": 0
-            },
-            latency_median_ms: 125.45150000005378,
-            latency_p95_ms: 426.6139800001838,
-            throughput_episodes_per_s: 1.5785493268946893,
-            total_time_ms: 214.734,
-            latency: {
-              n_decisions: 12972
-            },
-            win_rate_ci95: [0.98, 1.0]
-          }
-        },
-        paired: {
-          bc_vs_b4_test: {
-            n_episodes: 348,
-            mean_paired_difference: 0,
-            mean_paired_difference_ci95: [0, 0],
-            first_better_episodes: 0,
-            tied_episodes: 348,
-            second_better_episodes: 0
-          },
-          bc_divergence_test: {
-            same_full_trajectory_share: 1.0,
-            same_full_trajectory: 348
-          },
-          ppo_vs_bc_test: {
-            n_episodes: 348,
-            mean_paired_difference: 0,
-            mean_paired_difference_ci95: [0, 0],
-            first_better_episodes: 0,
-            tied_episodes: 348,
-            second_better_episodes: 0
-          }
-        },
-        bc_training: {
-          dataset: {
-            config_name: "en_5_normal",
-            expert_name: "bc_candidate_scorer",
-            n_episodes: 1000,
-            n_samples: 10000,
-            observation_dim: 260,
-            relation_dim: 260
-          },
-          validation_dataset: {
-            n_samples: 1000
-          },
-          history: [
-            { epoch: 0, train: { accuracy: 0.5 }, validation: { accuracy: 0.4 } }
-          ],
-          best_epoch: 0,
-          parameters: 1000000,
-          best_monitor_loss: 0.5
-        },
-        ppo_training: {
-          archived_checkpoint: "fallback_checkpoint",
-          observed_scalars: {}
-        },
-        ppo_diagnostics: {
-          candidate_guess_share: 0.5,
-          mean_entropy_ratio: 0.8,
-          losses_with_one_final_candidate: 0.3
-        }
-      };
-    
-    case "results/hard_mode/stage7/summary.json":
-      return {
-        schema: "wordle-ai/hard-mode-v1",
-        hard_rule_set: "hard_v1",
-        normal_config: "en_5_normal",
-        hard_config: "en_5_hard",
-        normal_fingerprint: "fallback_normal_fingerprint",
-        hard_fingerprint: "fallback_hard_fingerprint",
-        shared_test_answers: 60,
-        test_split_source: "normal en_5 test split, seed 42",
-        hard_spec: {
-          green_positions_fixed: true,
-          yellow_letters_required: true,
-          yellow_banned_from_previous_position: true,
-          confirmed_multiplicity_lower_bound: true,
-          grey_upper_bound_in_action_mask: false,
-          repeat_guesses: "disallowed",
-          strict_candidate_mode: "separate experimental mode"
-        },
-        datasets: {
-          normal_train_episodes: 400,
-          normal_train_decisions: 1329,
-          normal_validation_episodes: 80,
-          normal_validation_decisions: 272,
-          hard_train_episodes: 400,
-          hard_train_decisions: 1336,
-          hard_validation_episodes: 80,
-          hard_validation_decisions: 280,
-          normal_train_paired_episodes: 400,
-          normal_train_paired_decisions: 1329
-        },
-        variants: [
-          {
-            mode: "hard",
-            solver: "bc_candidate_scorer",
-            metrics: {
-              n_episodes: 60,
-              wins: 60,
-              losses: 0,
-              win_rate: 1.0,
-              mean_attempts_on_wins: 3.4913793103448274,
-              mean_attempts_with_failure_penalty: 3.4913793103448274,
-              median_attempts_with_failure_penalty: 3.0,
-              worst_attempts: 5,
-              attempt_distribution: {
-                "1": 0,
-                "2": 7,
-                "3": 179,
-                "4": 146,
-                "5": 16,
-                "6": 0,
-                "failed": 0
-              },
-              latency_median_ms: 125.45150000005378,
-              latency_p95_ms: 426.6139800001838,
-              throughput_episodes_per_s: 1.5785493268946893,
-              total_time_ms: 214.734,
-              latency: {
-                n_decisions: 12972
-              },
-              win_rate_ci95: [0.98, 1.0]
-            }
-          },
-          {
-            mode: "hard",
-            solver: "b4_entropy_candidate_tiebreak",
-            metrics: {
-              n_episodes: 60,
-              wins: 60,
-              losses: 0,
-              win_rate: 1.0,
-              mean_attempts_on_wins: 3.4913793103448274,
-              mean_attempts_with_failure_penalty: 3.4913793103448274,
-              median_attempts_with_failure_penalty: 3.0,
-              worst_attempts: 5,
-              attempt_distribution: {
-                "1": 0,
-                "2": 7,
-                "3": 179,
-                "4": 146,
-                "5": 16,
-                "6": 0,
-                "failed": 0
-              },
-              latency_median_ms: 125.45150000005378,
-              latency_p95_ms: 426.6139800001838,
-              throughput_episodes_per_s: 1.5785493268946893,
-              total_time_ms: 214.734,
-              latency: {
-                n_decisions: 12972
-              },
-              win_rate_ci95: [0.98, 1.0]
-            }
-          }
-        ]
-      };
-    
-    case "results/russian/stage8/summary.json":
-      return {
-        schema: "wordle-ai/russian-v1",
-        config: "ru_5_normal",
-        language: "ru",
-        dictionary_version: "russian_2023_v1",
-        split: {
-          seed: 42,
-          test_answers_used: 348
-        },
-        datasets: {
-          train_episodes: 1000,
-          train_decisions: 10000
-        },
-        variants: [
-          {
-            solver: "bc_candidate_scorer",
-            metrics: {
-              n_episodes: 348,
-              wins: 348,
-              losses: 0,
-              win_rate: 1.0,
-              mean_attempts_on_wins: 3.4913793103448274,
-              mean_attempts_with_failure_penalty: 3.4913793103448274,
-              median_attempts_with_failure_penalty: 3.0,
-              worst_attempts: 5,
-              attempt_distribution: {
-                "1": 0,
-                "2": 7,
-                "3": 179,
-                "4": 146,
-                "5": 16,
-                "6": 0,
-                "failed": 0
-              },
-              latency_median_ms: 125.45150000005378,
-              latency_p95_ms: 426.6139800001838,
-              throughput_episodes_per_s: 1.5785493268946893,
-              total_time_ms: 214.734,
-              latency: {
-                n_decisions: 12972
-              },
-              win_rate_ci95: [0.98, 1.0]
-            }
-          },
-          {
-            solver: "b4_entropy_candidate_tiebreak",
-            metrics: {
-              n_episodes: 348,
-              wins: 348,
-              losses: 0,
-              win_rate: 1.0,
-              mean_attempts_on_wins: 3.4913793103448274,
-              mean_attempts_with_failure_penalty: 3.4913793103448274,
-              median_attempts_with_failure_penalty: 3.0,
-              worst_attempts: 5,
-              attempt_distribution: {
-                "1": 0,
-                "2": 7,
-                "3": 179,
-                "4": 146,
-                "5": 16,
-                "6": 0,
-                "failed": 0
-              },
-              latency_median_ms: 125.45150000005378,
-              latency_p95_ms: 426.6139800001838,
-              throughput_episodes_per_s: 1.5785493268946893,
-              total_time_ms: 214.734,
-              latency: {
-                n_decisions: 12972
-              },
-              win_rate_ci95: [0.98, 1.0]
-            }
-          }
-        ]
-      };
-    
-    case "results/transfer/stage6/summary.json":
-      return {
-        schema: "wordle-ai/transfer-v1",
-        target_config: "en_5_normal",
-        target_word_length: 5,
-        adapt_test_split: "test",
-        adapt_test_answers: 348,
-        source_training_lengths: [5],
-        target_length_seen_in_training: 5,
-        zero_shot: {
-          n_episodes: 348,
-          wins: 348,
-          losses: 0,
-          win_rate: 1.0,
-          mean_attempts_on_wins: 3.4913793103448274,
-          mean_attempts_with_failure_penalty: 3.4913793103448274,
-          median_attempts_with_failure_penalty: 3.0,
-          worst_attempts: 5,
-          attempt_distribution: {
-            "1": 0,
-            "2": 7,
-            "3": 179,
-            "4": 146,
-            "5": 16,
-            "6": 0,
-            "failed": 0
-          },
-          latency_median_ms: 125.45150000005378,
-          latency_p95_ms: 426.6139800001838,
-          throughput_episodes_per_s: 1.5785493268946893,
-          total_time_ms: 214.734,
-          latency: {
-            n_decisions: 12972
-          },
-          win_rate_ci95: [0.98, 1.0]
-        },
-        budgets: [
-          {
-            label: "fewshot_5",
-            metrics: {
-              n_episodes: 348,
-              wins: 348,
-              losses: 0,
-              win_rate: 1.0,
-              mean_attempts_on_wins: 3.4913793103448274,
-              mean_attempts_with_failure_penalty: 3.4913793103448274,
-              median_attempts_with_failure_penalty: 3.0,
-              worst_attempts: 5,
-              attempt_distribution: {
-                "1": 0,
-                "2": 7,
-                "3": 179,
-                "4": 146,
-                "5": 16,
-                "6": 0,
-                "failed": 0
-              },
-              latency_median_ms: 125.45150000005378,
-              latency_p95_ms: 426.6139800001838,
-              throughput_episodes_per_s: 1.5785493268946893,
-              total_time_ms: 214.734,
-              latency: {
-                n_decisions: 12972
-              },
-              win_rate_ci95: [0.98, 1.0]
-            }
-          }
-        ],
-        direct_control: {
-          training_episodes: 1000,
-          metrics: {
-            n_episodes: 348,
-            wins: 348,
-            losses: 0,
-            win_rate: 1.0,
-            mean_attempts_on_wins: 3.4913793103448274,
-            mean_attempts_with_failure_penalty: 3.4913793103448274,
-            median_attempts_with_failure_penalty: 3.0,
-            worst_attempts: 5,
-            attempt_distribution: {
-              "1": 0,
-              "2": 7,
-              "3": 179,
-              "4": 146,
-              "5": 16,
-              "6": 0,
-              "failed": 0
-            },
-            latency_median_ms: 125.45150000005378,
-            latency_p95_ms: 426.6139800001838,
-            throughput_episodes_per_s: 1.5785493268946893,
-            total_time_ms: 214.734,
-            latency: {
-              n_decisions: 12972
-            },
-            win_rate_ci95: [0.98, 1.0]
-          }
-        },
-        b4_baseline: {
-          metrics: {
-            n_episodes: 348,
-            wins: 348,
-            losses: 0,
-            win_rate: 1.0,
-            mean_attempts_on_wins: 3.4913793103448274,
-            mean_attempts_with_failure_penalty: 3.4913793103448274,
-            median_attempts_with_failure_penalty: 3.0,
-            worst_attempts: 5,
-            attempt_distribution: {
-              "1": 0,
-              "2": 7,
-              "3": 179,
-              "4": 146,
-              "5": 16,
-              "6": 0,
-              "failed": 0
-            },
-            latency_median_ms: 125.45150000005378,
-            latency_p95_ms: 426.6139800001838,
-            throughput_episodes_per_s: 1.5785493268946893,
-            total_time_ms: 214.734,
-            latency: {
-              n_decisions: 12972
-            },
-            win_rate_ci95: [0.98, 1.0]
-          }
-        }
-      };
-    
-    default:
-      // Return minimal fallback for any other missing files
-      return {};
+function failProvenance(label, detail) {
+  throw new Error(`Research provenance check failed (${label}): ${detail}`);
+}
+
+/**
+ * Two solver records must come from separate evaluations: different solver
+ * names, enough episodes to be a real evaluation, and measured latencies.
+ * This rejects smoke runs and the old fabricated fallback, where BC and B4
+ * shared one copied record.
+ */
+function assertSolverPair(label, first, second) {
+  if (!first || !second) failProvenance(label, "one of the solver records is missing");
+  if (!first.solver || !second.solver) failProvenance(label, "solver names are missing");
+  if (first.solver === second.solver) {
+    failProvenance(label, `both records report solver ${first.solver}`);
   }
+  for (const record of [first, second]) {
+    if (!Number.isInteger(record.n_episodes) || record.n_episodes < 30) {
+      failProvenance(label, "sample size is below 30 episodes");
+    }
+    if (!Number.isFinite(record.latency_p95_ms) || record.latency_p95_ms <= 0) {
+      failProvenance(label, "p95 latency is missing");
+    }
+  }
+  if (first.latency_p95_ms === second.latency_p95_ms) {
+    failProvenance(label, "p95 latency is identical in two different solvers");
+  }
+}
+
+function assertFrozen(label, condition, detail) {
+  if (!condition) failProvenance(label, detail);
 }
 
 const stage4 = readJson("results/analysis/stage4/metrics.json");
@@ -567,6 +145,47 @@ const transferZero = transfer.zero_shot || {};
 const transferFew5 = (transfer.budgets || []).find((budget) => budget.label === "fewshot_5")?.metrics || {};
 const transferDirect = transfer.direct_control?.metrics || {};
 const transferB4 = transfer.b4_baseline?.metrics || {};
+
+assertSolverPair("English test", bcTestRaw, b4TestRaw);
+assertSolverPair(
+  "Hard Mode",
+  { solver: hardBc.solver, ...hardBc.metrics },
+  { solver: hardB4.solver, ...hardB4.metrics },
+);
+assertSolverPair(
+  "Russian test",
+  { solver: russianBc.solver, ...russianBc.metrics },
+  { solver: russianB4.solver, ...russianB4.metrics },
+);
+assertFrozen(
+  "English test",
+  Number.isInteger(stage4.config?.test_answers) && stage4.config.test_answers >= 100,
+  "canonical test split is missing or too small",
+);
+assertFrozen(
+  "BC training",
+  Number.isInteger(dataset.n_samples) && dataset.n_samples >= 1000,
+  "training set is missing or looks like a smoke run",
+);
+assertFrozen(
+  "BC training",
+  Number.isInteger(trainingRaw.parameters) && trainingRaw.parameters >= 10_000,
+  "parameter count is missing or looks like a placeholder",
+);
+assertFrozen(
+  "Paired comparison",
+  !(
+    pairedRaw.mean_paired_difference === 0 &&
+    Array.isArray(pairedRaw.mean_paired_difference_ci95) &&
+    pairedRaw.mean_paired_difference_ci95.every((value) => value === 0)
+  ),
+  "paired difference and its CI are all zero (fabricated fallback sentinel)",
+);
+assertFrozen(
+  "Artifact stamp",
+  !JSON.stringify(stage4.generated_at ?? "").toLowerCase().includes("fallback"),
+  "stage4 artifact carries a fallback stamp",
+);
 
 const latencyRatio = b4Test.p95Ms / bcTest.p95Ms;
 const metrics = {

@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { api, findConfig } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { configSummary, firstConfigName, modeLabel } from "../lib/format";
+import { formatDecimal } from "../lib/plural";
 import type { AISolve, GameStatus, Guess } from "../types";
 import { Board } from "../components/Board";
 import { ConfigPicker } from "../components/ConfigPicker";
@@ -489,8 +490,8 @@ export function DemoScene() {
               </div>
               <p className="muted small">
                 {t("demo.modelLine", {
-                  model: trajectory.model_label,
-                  duration: trajectory.duration_s.toFixed(2),
+                  model: t("home.heroAgent"),
+                  duration: formatDecimal(trajectory.duration_s, locale),
                 })}
               </p>
               <p className="demo-loop-note">{t("demo.autoLoop")}</p>
@@ -540,7 +541,7 @@ export function DemoScene() {
                   </div>
                 </dl>
                 <div className="demo-model-line">
-                  <span className="badge badge-primary">BC</span>
+                  <span className="badge badge-primary">{t("home.heroAgent")}</span>
                   <code>{bcModel?.checkpoint?.split("/").slice(-2).join("/") ?? t("demo.agentOffline")}</code>
                 </div>
               </>

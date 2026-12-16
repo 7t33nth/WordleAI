@@ -15,7 +15,20 @@ web/playwright-report
 web/test-results
 data/cache
 data/bc
-results
+# Only the frozen metrics consumed by the web build are shipped.
+results/**
+!results/analysis
+!results/analysis/stage4
+!results/analysis/stage4/metrics.json
+!results/hard_mode
+!results/hard_mode/stage7
+!results/hard_mode/stage7/summary.json
+!results/russian
+!results/russian/stage8
+!results/russian/stage8/summary.json
+!results/transfer
+!results/transfer/stage6
+!results/transfer/stage6/summary.json
 notebooks
 docs
 # Ship only the trained BC checkpoints used by the product.

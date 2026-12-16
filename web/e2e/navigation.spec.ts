@@ -1,0 +1,131 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function visibleMenu(page: Page) {
+  const bottom = page.locator(".bottom-nav");
+  return (await bottom.isVisible()) ? bottom : page.locator(".top-nav");
+}
+
+async function startGame(page: Page) {
+  await page.goto("/");
+  await page
+    .locator(".hero-actions")
+    .getByRole("button", { name: "Play", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#\/game/);
+  await expect(page.locator(".board")).toBeVisible();
+}
+
+test.describe("menu navigation", () => {
+  test("every menu item opens its own screen on desktop and mobile", async ({ page }) => {
+    await page.goto("/");
+
+    const bar = await visibleMenu(page);
+    await expect(bar).toBeVisible();
+    await expect(bar.getByRole("button")).toHaveCount(4);
+
+    await bar.getByRole("button", { name: "Assistant" }).click();
+    await expect(page).toHaveURL(/#\/assistant/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Assistant");
+
+    await bar.getByRole("button", { name: "Research" }).click();
+    await expect(page).toHaveURL(/#\/lab/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Meet the agent behind the hints/i,
+    );
+
+    await bar.getByRole("button", { name: "Stats" }).click();
+    await expect(page).toHaveURL(/#\/stats/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Statistics/i);
+
+    await bar.getByRole("button", { name: "Play" }).click();
+    await expect(page).toHaveURL(/#\/home$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+  });
+
+  test("the settings icon in the header opens settings", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".topbar-settings").click();
+    await expect(page).toHaveURL(/#\/settings/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Settings/i);
+    await expect(page.locator(".topbar-settings")).toHaveAttribute("aria-current", "page");
+  });
+
+  test("assistant gives advice without touching the current game", async ({ page }) => {
+    await startGame(page);
+    await expect(page.locator(".tile.filled")).toHaveCount(0);
+
+    const bar = await visibleMenu(page);
+    await bar.getByRole("button", { name: "Assistant" }).click();
+    await expect(page).toHaveURL(/#\/assistant/);
+
+    const input = page.getByLabel("Guess", { exact: true });
+    await input.fill("slate");
+    await page.getByRole("button", { name: "Add guess" }).click();
+
+    await expect(page.locator(".analysis")).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator(".hint-word")).toBeVisible();
+
+    // The game still holds the empty board the player left behind.
+    await bar.getByRole("button", { name: "Play" }).click();
+    await expect(page.locator(".floating-continue")).toBeVisible();
+    await page.locator(".floating-continue").click();
+    await expect(page.locator(".board")).toBeVisible();
+    await expect(page.locator(".tile.filled")).toHaveCount(0);
+  });
+});
+
+test.describe("desktop layout", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test("topbar and screen share equal side margins at 1920 and 1366", async ({ page }) => {
+    test.skip(
+      test.info().project.name !== "desktop-chromium",
+      "desktop-only layout assertion",
+    );
+
+    for (const width of [1920, 1366]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const margins = await page.evaluate(() => {
+        const top = document.querySelector(".topbar-inner")!.getBoundingClientRect();
+        const screen = document.querySelector(".screen")!.getBoundingClientRect();
+        return {
+          topLeft: top.left,
+          topRight: window.innerWidth - top.right,
+          screenLeft: screen.left,
+          screenRight: window.innerWidth - screen.right,
+          horizontalScroll:
+            document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        };
+      });
+      expect(Math.abs(margins.topLeft - margins.topRight)).toBeLessThan(1);
+      expect(Math.abs(margins.screenLeft - margins.screenRight)).toBeLessThan(1);
+      expect(Math.abs(margins.topLeft - margins.screenLeft)).toBeLessThan(1);
+      expect(margins.horizontalScroll).toBe(false);
+    }
+  });
+
+  test("settings column and its heading share the centred width", async ({ page }) => {
+    test.skip(
+      test.info().project.name !== "desktop-chromium",
+      "desktop-only layout assertion",
+    );
+
+    await page.goto("/#/settings");
+    const boxes = await page.evaluate(() => {
+      const stack = document.querySelector(".settings-stack")!.getBoundingClientRect();
+      const heading = document
+        .querySelector(".settings-screen h1")!
+        .getBoundingClientRect();
+      return {
+        stackLeft: stack.left,
+        stackRight: window.innerWidth - stack.right,
+        headingLeft: heading.left,
+        width: stack.width,
+      };
+    });
+    expect(Math.abs(boxes.stackLeft - boxes.stackRight)).toBeLessThan(1);
+    expect(Math.abs(boxes.stackLeft - boxes.headingLeft)).toBeLessThan(1);
+    expect(boxes.width).toBeLessThanOrEqual(720);
+  });
+});

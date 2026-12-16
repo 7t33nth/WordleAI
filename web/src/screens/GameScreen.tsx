@@ -11,6 +11,7 @@ import { copyText } from "../lib/clipboard";
 import { errorMessage } from "../lib/errors";
 import { configSummary, languageName, modeLabel, normalizeInput } from "../lib/format";
 import { recordFromState } from "../lib/records";
+import { formatDecimal, pluralKey } from "../lib/plural";
 import type { GameState, Hint } from "../types";
 
 export function GameScreen() {
@@ -586,7 +587,16 @@ export function GameScreen() {
               </div>
               <div>
                 <dt>{t("common.length")}</dt>
-                <dd>{t("common.letters", { n: state.config.word_length })}</dd>
+                <dd>
+                  {t(
+                    pluralKey(locale, state.config.word_length, {
+                      one: "common.lettersOne",
+                      few: "common.lettersFew",
+                      many: "common.lettersMany",
+                    }),
+                    { n: state.config.word_length },
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>{t("common.mode")}</dt>
@@ -604,11 +614,11 @@ export function GameScreen() {
           {hint ? (
             <section className="hint-card">
               <div>
-                <p className="eyebrow">{hint.model_label || t("game.hintSuggestion")}</p>
+                <p className="eyebrow">{t("game.hintSuggestion")}</p>
                 <p className="hint-word">{hint.word}</p>
                 <p className="muted small">
                   {hint.entropy !== null
-                    ? `${t("game.hintEntropy", { value: hint.entropy.toFixed(2) })} · `
+                    ? `${t("game.hintEntropy", { value: formatDecimal(hint.entropy, locale) })} · `
                     : null}
                   {t("game.hintCandidates", { n: hint.candidates })}
                   {" · "}

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api, findConfig } from "../lib/api";
-import { configSummary, firstConfigName } from "../lib/format";
+import { configSummary, firstConfigName, languageName, modeLabel } from "../lib/format";
 import { errorMessage } from "../lib/errors";
 import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
+import { pluralKey } from "../lib/plural";
 import { metricDecimal, metricInt, researchMetrics } from "../lib/researchMetrics";
+import { formatDate } from "../lib/stats";
 import { loadLastConfig, saveLastConfig } from "../lib/storage";
-import type { Config } from "../types";
+import type { Config, GameRecord } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
@@ -15,6 +17,21 @@ import { homeRecordedGame } from "../lib/recordedGames";
 
 function defaultConfigName(catalogNames: string[]): string {
   return catalogNames.includes("en_5_normal") ? "en_5_normal" : (catalogNames[0] ?? "");
+}
+
+function recordLabel(
+  record: GameRecord,
+  locale: "en" | "ru",
+  t: ReturnType<typeof useApp>["t"],
+): string {
+  return `${languageName(record.language, locale)} · ${t(
+    pluralKey(locale, record.length, {
+      one: "common.lettersOne",
+      few: "common.lettersFew",
+      many: "common.lettersMany",
+    }),
+    { n: record.length },
+  )} · ${modeLabel(record.mode, t)}`;
 }
 
 export function HomeScreen() {
@@ -96,6 +113,10 @@ export function HomeScreen() {
 
   const todayKey = localDateKey();
   const activity = useMemo(() => new Set(activityDays), [activityDays]);
+  const recentGames = useMemo(
+    () => [...games].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt)).slice(0, 3),
+    [games],
+  );
   const week = useMemo(() => {
     const labels = new Intl.DateTimeFormat(locale === "ru" ? "ru" : "en", {
       weekday: "short",
@@ -168,12 +189,6 @@ export function HomeScreen() {
                       : t("home.returningTitle")}
                 </h1>
               </div>
-              {bcModel?.available ? (
-                <span className="badge badge-success">
-                  <Icon name="check" size={13} />
-                  {t("home.agentReady")}
-                </span>
-              ) : null}
             </div>
 
             <div className="returning-actions">
@@ -282,6 +297,59 @@ export function HomeScreen() {
                     : null}
                 </div>
               </div>
+            </section>
+
+            {recentGames.length > 0 ? (
+              <section className="card home-recent" aria-labelledby="home-recent-title">
+                <div className="section-heading">
+                  <div>
+                    <p className="eyebrow">{t("home.recentEyebrow")}</p>
+                    <h2 id="home-recent-title">{t("home.recentTitle")}</h2>
+                  </div>
+                  <button type="button" className="settings-link" onClick={() => navigate("stats")}>
+                    {t("home.recentAll")}
+                    <Icon name="arrow-right" size={14} />
+                  </button>
+                </div>
+                <ul className="home-recent-list">
+                  {recentGames.map((record) => (
+                    <li key={record.id} className="home-recent-item">
+                      <span className="history-date">{formatDate(record.finishedAt, locale)}</span>
+                      <span className="history-config">{recordLabel(record, locale, t)}</span>
+                      <span className="history-badges">
+                        <span className={`badge ${record.won ? "badge-success" : "badge-danger"}`}>
+                          {record.won
+                            ? t(
+                                pluralKey(locale, record.attempts, {
+                                  one: "common.tryOne",
+                                  few: "common.tryFew",
+                                  many: "common.tryMany",
+                                }),
+                                { n: record.attempts },
+                              )
+                            : t("common.lost")}
+                        </span>
+                        {record.assisted ? (
+                          <span className="badge badge-assisted">{t("common.assisted")}</span>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <section className="card home-recorded" aria-labelledby="home-recorded-title">
+              <div className="section-heading">
+                <div>
+                  <h2 id="home-recorded-title">{t("home.recordedTitle")}</h2>
+                </div>
+                <button type="button" className="settings-link" onClick={() => navigate("demo")}>
+                  {t("home.recordedAction")}
+                  <Icon name="play" size={14} />
+                </button>
+              </div>
+              <RecordedBoard game={homeRecordedGame} label={t("home.recordedLabel")} />
             </section>
           </aside>
         </div>

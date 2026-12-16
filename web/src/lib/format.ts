@@ -1,4 +1,5 @@
 import type { TranslationKey } from "../i18n";
+import { pluralKey } from "./plural";
 import type { Catalog, Config, Locale } from "../types";
 
 export function languageName(language: string, locale: Locale): string {
@@ -25,17 +26,19 @@ export function configSummary(
   locale: Locale,
   t: (key: TranslationKey, params?: Record<string, string | number>) => string,
 ): string {
-  return `${languageName(config.language, locale)} · ${t("common.letters", {
-    n: config.word_length,
-  })} · ${modeLabel(config.mode, t)}`;
+  const letters = t(
+    pluralKey(locale, config.word_length, {
+      one: "common.lettersOne",
+      few: "common.lettersFew",
+      many: "common.lettersMany",
+    }),
+    { n: config.word_length },
+  );
+  return `${languageName(config.language, locale)} · ${letters} · ${modeLabel(config.mode, t)}`;
 }
 
 export function formatPercent(value: number): string {
   return `${Math.round(value)}%`;
-}
-
-export function formatAverage(value: number): string {
-  return value === 0 ? "—" : value.toFixed(2);
 }
 
 function preferredConfig(configs: Config[]): Config | undefined {

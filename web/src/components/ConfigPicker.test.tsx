@@ -119,7 +119,7 @@ describe("ConfigPicker", () => {
       "aria-disabled",
       "true",
     );
-    expect(screen.getAllByText(/No trained BC checkpoint/).length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText(/No trained AI model/).length).toBeGreaterThanOrEqual(3);
   });
 
   it("hides locked lengths for Russian when only 5 letters are available and shows single word count", () => {
@@ -130,5 +130,14 @@ describe("ConfigPicker", () => {
     expect(screen.getByText("Russian currently supports 5-letter words only.")).toBeInTheDocument();
     expect(screen.getAllByText(/100 words/)).toHaveLength(1);
     expect(screen.getByText("Any word from the dictionary is allowed.")).toBeInTheDocument();
+  });
+
+  it("does not label a language with a misleading game count", () => {
+    render(<Harness initial="en_5_normal" />);
+
+    const english = screen.getByRole("option", { name: /^English/ });
+    expect(english.querySelector("small")).toBeNull();
+    expect(screen.queryByText(/Игр:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+ games\b/)).not.toBeInTheDocument();
   });
 });

@@ -120,6 +120,9 @@ export const en = {
   "mode.strict_candidateDesc": "Every guess must remain a possible answer.",
 
   "game.title": "Game",
+  "game.turnsEyebrow": "Candidate filtering",
+  "game.turnsTitle": "Game turns",
+  "game.turnsEmpty": "Accepted guesses and candidate counts will appear here.",
   "game.details": "Game details",
   "game.attemptsLeft": "{n} attempts left",
   "game.attemptsOf": "Attempt {used} of {max}",
@@ -639,6 +642,9 @@ export const ru: Record<TranslationKey, string> = {
   "mode.strict_candidateDesc": "Каждая догадка должна оставаться возможным ответом.",
 
   "game.title": "Игра",
+  "game.turnsEyebrow": "Фильтрация кандидатов",
+  "game.turnsTitle": "Ход партии",
+  "game.turnsEmpty": "После первой принятой догадки здесь появится число возможных ответов.",
   "game.details": "Детали партии",
   "game.attemptsLeft": "Осталось попыток: {n}",
   "game.attemptsOf": "Попытка {used} из {max}",
@@ -800,7 +806,7 @@ export const ru: Record<TranslationKey, string> = {
   "lab.highlight1Context": "{config} · {mode} · {split} · n = {n} · компаратор B4",
   "lab.highlight2Title": "Быстрее при той же точности",
   "lab.highlight2Body":
-    "p95 времени решения у ИИ-агента — {bcP95} против {b4P95} у B4 на том же тесте, снижение в {ratio} раза. Каждый ход — один проход ранжирования по легальным действиям, а не перебор энтропии.",
+    "p95 времени решения у ИИ-агента — {bcP95} против {b4P95} у B4 на том же тесте, в {ratio} раза быстрее. Каждый ход — один проход ранжирования по легальным действиям, а не перебор энтропии.",
   "lab.highlight2Context": "{config} · {split} · {bcDecisions} решений ИИ-агента против {b4Decisions} у B4",
   "lab.highlight3Title": "Zero-shot на новой длине слова",
   "lab.highlight3Body":

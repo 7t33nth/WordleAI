@@ -388,9 +388,6 @@ export function GameScreen() {
             {state.assisted ? (
               <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
             ) : null}
-            <span className="badge badge-neutral">
-              {t("game.attemptsLeft", { n: remaining })}
-            </span>
           </div>
         </div>
         <div className="game-actions">
@@ -411,14 +408,6 @@ export function GameScreen() {
           >
             <Icon name="brain" size={15} />
             <span>{isAutoPlaying ? t("game.stop") : t("game.continueAsAI")}</span>
-          </button>
-          <button
-            type="button"
-            className="button button-secondary button-small"
-            onClick={() => navigate("demo")}
-          >
-            <Icon name="play" size={14} />
-            <span>{t("demo.short")}</span>
           </button>
         </div>
       </header>
@@ -450,13 +439,7 @@ export function GameScreen() {
                 {t("game.attemptsLeft", { n: remaining })}
               </span>
             </div>
-            <span className={`badge ${over ? (state.status === "won" ? "badge-success" : "badge-danger") : "badge-primary"}`}>
-              {over
-                ? state.status === "won"
-                  ? t("common.won")
-                  : t("common.lost")
-                : t("common.inProgress")}
-            </span>
+            {!over ? <span className="badge badge-primary">{t("common.inProgress")}</span> : null}
           </div>
 
           <div className="game-board-wrap">
@@ -505,49 +488,34 @@ export function GameScreen() {
         </section>
 
         <aside className="game-rail">
-          <section className="card game-info">
+          <section className="card game-turns" aria-live="polite">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">{t("game.details")}</p>
-                <h2>{t("game.attemptsLeft", { n: remaining })}</h2>
+                <p className="eyebrow">{t("game.turnsEyebrow")}</p>
+                <h2>{t("game.turnsTitle")}</h2>
               </div>
               <span className="game-info-icon" aria-hidden="true">
-                <Icon name="target" size={20} />
+                <Icon name="list-ordered" size={20} />
               </span>
             </div>
-            <dl className="game-facts">
-              <div>
-                <dt>{t("common.language")}</dt>
-                <dd>{languageName(state.config.language, locale)}</dd>
-              </div>
-              <div>
-                <dt>{t("common.length")}</dt>
-                <dd>
-                  {t(
-                    pluralKey(locale, state.config.word_length, {
-                      one: "common.lettersOne",
-                      few: "common.lettersFew",
-                      many: "common.lettersMany",
-                    }),
-                    { n: state.config.word_length },
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>{t("common.mode")}</dt>
-                <dd>{modeLabel(state.config.mode, t)}</dd>
-              </div>
-              <div>
-                <dt>{t("common.attempts")}</dt>
-                <dd>
-                  {state.attempts_used} / {state.max_attempts}
-                </dd>
-              </div>
-            </dl>
+            {state.guesses.length ? (
+              <ol className="game-turn-list">
+                {state.guesses.map((guess, index) => (
+                  <li className="game-turn-row" key={`${guess.word}-${index}`}>
+                    <span className="game-turn-index">{index + 1}</span>
+                    <strong className="game-turn-word">{guess.word}</strong>
+                    <span className="game-turn-counts">
+                      {guess.candidates_before.toLocaleString(locale)}
+                      <span aria-hidden="true">→</span>
+                      {guess.candidates_after.toLocaleString(locale)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted small game-turn-empty">{t("game.turnsEmpty")}</p>
+            )}
           </section>
-
-
-
           {over ? (
             <GameResult
               state={state}
@@ -556,17 +524,7 @@ export function GameScreen() {
               onCopy={(text) => void copy(text)}
               copied={copied}
             />
-          ) : (
-            <section className="card game-tip">
-              <span className="feature-icon" aria-hidden="true">
-                <Icon name="info" size={18} />
-              </span>
-              <div>
-                <strong>{t("game.tip")}</strong>
-                <p className="muted small">{t("game.revealNote")}</p>
-              </div>
-            </section>
-          )}
+          ) : null}
 
           {starting ? <Loading label={t("common.loading")} /> : null}
         </aside>

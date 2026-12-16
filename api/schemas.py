@@ -27,6 +27,8 @@ class GuessOut(BaseModel):
     word: str
     pattern: str
     signals: list[int]
+    candidates_before: int
+    candidates_after: int
 
 
 class GameStateOut(BaseModel):

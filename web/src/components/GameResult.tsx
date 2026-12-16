@@ -33,9 +33,6 @@ export function GameResult({
           <p className="eyebrow">{won ? t("common.won") : t("common.lost")}</p>
           <h2>{won ? t("game.wonTitle") : t("game.lostTitle")}</h2>
         </div>
-        <span className={`badge ${won ? "badge-success" : "badge-danger"}`}>
-          {won ? t("common.won") : t("common.lost")}
-        </span>
       </div>
       <p className="result-body">
         {won
@@ -49,6 +46,11 @@ export function GameResult({
             )
           : t("game.lostBody", { answer: state.answer ?? "—" })}
       </p>
+      {won ? (
+        <p className="result-answer">
+          {t("game.answerWas", { answer: state.answer ?? "—" })}
+        </p>
+      ) : null}
       {state.assisted ? <span className="badge badge-assisted">{t("game.assistedBadge")}</span> : null}
       {record ? (
         <pre className="emoji-result" aria-label="Result grid">

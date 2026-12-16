@@ -141,6 +141,8 @@ def state_out(live: LiveGame) -> GameStateOut:
                 word=record.word,
                 pattern=record.pattern_str,
                 signals=[int(signal) for signal in record.pattern_str],
+                candidates_before=record.candidates_before,
+                candidates_after=record.candidates_after,
             )
             for record in state.records
         ],

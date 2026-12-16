@@ -113,9 +113,39 @@ def test_duplicate_letter_pattern_is_computed_by_the_core(app: TestClient) -> No
     session_id = _session(app, "en_5_normal", "crane")
     response = _guess(app, session_id, "eerie")
     assert response.status_code == 200
-    pattern = response.json()["guesses"][0]["pattern"]
+    body = response.json()
+    pattern = body["guesses"][0]["pattern"]
     # The first "e" is grey because the only remaining "e" is green at the end.
     assert pattern == "00102"
+    turn = body["guesses"][0]
+    assert turn["candidates_before"] > 0
+    assert 0 < turn["candidates_after"] <= turn["candidates_before"]
+    assert "candidates" not in turn
+    assert "answer" not in turn
+
+
+def test_candidate_counts_are_replayed_and_finish_at_the_answer(app: TestClient) -> None:
+    session_id = _session(app, "en_5_normal", "crane")
+    first = _guess(app, session_id, "slate")
+    assert first.status_code == 200
+    first_body = first.json()
+    first_turn = first_body["guesses"][0]
+    assert first_turn["candidates_before"] > 0
+    assert 0 < first_turn["candidates_after"] <= first_turn["candidates_before"]
+    assert first_body["assisted"] is False
+
+    restored = app.get(
+        f"/api/sessions/{session_id}", headers=_auth(app.app.state.settings, session_id)
+    ).json()
+    assert restored["guesses"] == first.json()["guesses"]
+
+    won = _guess(app, session_id, "crane").json()
+    winning_turn = won["guesses"][-1]
+    assert won["status"] == "won"
+    assert winning_turn["candidates_before"] >= 1
+    assert winning_turn["candidates_after"] == 1
+    assert won["answer"] == "crane"
+    assert all("candidates" not in guess for guess in won["guesses"])
 
 
 def test_game_over_rejects_further_guesses(app: TestClient) -> None:

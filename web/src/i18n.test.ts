@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, ru, translate } from "./i18n";
-import { normalizeInput } from "./lib/format";
+import { languageName, normalizeInput } from "./lib/format";
 
 describe("translations", () => {
   it("keeps both dictionaries in sync", () => {
@@ -19,5 +19,14 @@ describe("normalizeInput", () => {
   it("lowercases, filters and applies letter variants", () => {
     expect(normalizeInput("CrAne!", alphabet, {})).toBe("crane");
     expect(normalizeInput("ЁЖ", ["е", "ж"], { ё: "е" })).toBe("еж");
+  });
+});
+
+describe("languageName", () => {
+  it("capitalizes language names in both interface locales", () => {
+    expect(languageName("en", "ru")).toBe("Английский");
+    expect(languageName("ru", "ru")).toBe("Русский");
+    expect(languageName("en", "en")).toBe("English");
+    expect(languageName("ru", "en")).toBe("Russian");
   });
 });

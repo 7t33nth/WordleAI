@@ -147,7 +147,7 @@ describe("HomeScreen", () => {
     mockApp.t = (key, params) => translate("ru", key as never, params);
     rerender(<HomeScreen />);
 
-    expect(screen.getByRole("option", { name: "русский" })).toHaveAttribute(
+    expect(screen.getByRole("option", { name: "Русский" })).toHaveAttribute(
       "aria-selected",
       "true",
     );

@@ -5,7 +5,11 @@ import type { Catalog, Config, Locale } from "../types";
 export function languageName(language: string, locale: Locale): string {
   try {
     const display = new Intl.DisplayNames([locale === "ru" ? "ru" : "en"], { type: "language" });
-    return display.of(language) ?? language.toUpperCase();
+    const name = display.of(language) ?? language.toUpperCase();
+    const languageLocale = locale === "ru" ? "ru" : "en";
+    return name.length
+      ? name[0].toLocaleUpperCase(languageLocale) + name.slice(1)
+      : name;
   } catch {
     return language === "ru" ? "Русский" : language === "en" ? "English" : language.toUpperCase();
   }

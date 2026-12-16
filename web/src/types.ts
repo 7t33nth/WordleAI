@@ -18,6 +18,8 @@ export interface Guess {
   word: string;
   pattern: string;
   signals: number[];
+  candidates_before: number;
+  candidates_after: number;
 }
 
 export interface GameState {

@@ -8,9 +8,8 @@ import { useApp } from "../context/AppContext";
 import { api, ApiError } from "../lib/api";
 import { copyText } from "../lib/clipboard";
 import { errorMessage } from "../lib/errors";
-import { configSummary, languageName, modeLabel, normalizeInput } from "../lib/format";
+import { configSummary, normalizeInput } from "../lib/format";
 import { recordFromState } from "../lib/records";
-import { formatDecimal, pluralKey } from "../lib/plural";
 import type { GameState } from "../types";
 
 export function GameScreen() {
@@ -495,7 +494,7 @@ export function GameScreen() {
                 <h2>{t("game.turnsTitle")}</h2>
               </div>
               <span className="game-info-icon" aria-hidden="true">
-                <Icon name="list-ordered" size={20} />
+                <Icon name="chart" size={20} />
               </span>
             </div>
             {state.guesses.length ? (

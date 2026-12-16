@@ -18,6 +18,8 @@ export function RecordedBoard({
     word: step.guess,
     pattern: step.pattern,
     signals: step.signals,
+    candidates_before: step.candidates_before,
+    candidates_after: step.candidates_after,
   }));
 
   return (

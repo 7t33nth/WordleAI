@@ -24,8 +24,8 @@ function game(overrides: Partial<GameRecord>): GameRecord {
     aiPlayed: overrides.aiPlayed ?? false,
     answer: overrides.answer ?? "crane",
     guesses: overrides.guesses ?? [
-      { word: "slate", pattern: "00100", signals: [0, 0, 1, 0, 0] },
-      { word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2] },
+      { word: "slate", pattern: "00100", signals: [0, 0, 1, 0, 0], candidates_before: 2315, candidates_after: 120 },
+      { word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2], candidates_before: 120, candidates_after: 1 },
     ],
     finishedAt: overrides.finishedAt ?? "2026-01-01T00:00:00Z",
   };

@@ -21,7 +21,7 @@ const config: Config = {
 
 describe("Board", () => {
   it("renders every row and marks revealed tiles", () => {
-    const guesses: Guess[] = [{ word: "slate", pattern: "21010", signals: [2, 1, 0, 1, 0] }];
+    const guesses: Guess[] = [{ word: "slate", pattern: "21010", signals: [2, 1, 0, 1, 0], candidates_before: 2315, candidates_after: 120 }];
     render(
       <Board
         config={config}
@@ -48,7 +48,7 @@ describe("Keyboard", () => {
   it("reports key state and forwards presses", async () => {
     const user = userEvent.setup();
     const onKey = vi.fn();
-    const guesses: Guess[] = [{ word: "abc", pattern: "210", signals: [2, 1, 0] }];
+    const guesses: Guess[] = [{ word: "abc", pattern: "210", signals: [2, 1, 0], candidates_before: 26, candidates_after: 5 }];
     render(
       <Keyboard config={{ ...config, alphabet: ["a", "b", "c"] }} guesses={guesses} onKey={onKey} disabled={false} />,
     );

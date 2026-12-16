@@ -280,7 +280,7 @@ export function DemoScene() {
     catalog && configName ? findConfig(catalog, configName) : null;
   const revealedGuesses: Guess[] = (trajectory?.steps ?? [])
     .slice(0, revealed)
-    .map((step) => ({ word: step.guess, pattern: step.pattern, signals: step.signals }));
+    .map((step) => ({ word: step.guess, pattern: step.pattern, signals: step.signals, candidates_before: step.candidates_before, candidates_after: step.candidates_after }));
   const boardStatus: GameStatus =
     phase === "done" && trajectory ? (trajectory.solved ? "won" : "lost") : "in_progress";
   const currentStep = trajectory?.steps[stepIndex] ?? null;

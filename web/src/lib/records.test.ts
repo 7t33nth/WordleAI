@@ -29,7 +29,7 @@ function state(overrides: Partial<GameState> = {}): GameState {
     attempts_used: 1,
     remaining_attempts: 5,
     max_attempts: 6,
-    guesses: [{ word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2] }],
+    guesses: [{ word: "crane", pattern: "22222", signals: [2, 2, 2, 2, 2], candidates_before: 2315, candidates_after: 1 }],
     answer: "crane",
     assisted: false,
     ai_played: false,

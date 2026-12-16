@@ -99,17 +99,19 @@ export const api = {
   getSession: (sessionId: string, sessionToken: string) =>
     request<GameState>(`/api/sessions/${encodeURIComponent(sessionId)}`, { sessionToken }),
 
-  submitGuess: (sessionId: string, guess: string, sessionToken: string) =>
+  submitGuess: (sessionId: string, guess: string, sessionToken: string, signal?: AbortSignal) =>
     request<GameState>(`/api/sessions/${encodeURIComponent(sessionId)}/guesses`, {
       method: "POST",
       body: { guess },
       sessionToken,
+      signal,
     }),
 
-  hint: (sessionId: string, sessionToken: string) =>
+  hint: (sessionId: string, sessionToken: string, signal?: AbortSignal) =>
     request<HintResponse>(`/api/sessions/${encodeURIComponent(sessionId)}/hint`, {
       method: "POST",
       sessionToken,
+      signal,
     }),
 
   solvers: (config: string) =>

@@ -6,10 +6,12 @@ export function RecordedBoard({
   game,
   label,
   className = "",
+  hideLabel = false,
 }: {
   game: AISolve;
   label: string;
   className?: string;
+  hideLabel?: boolean;
 }) {
   const { t } = useApp();
   const guesses: Guess[] = game.steps.map((step) => ({
@@ -20,9 +22,11 @@ export function RecordedBoard({
 
   return (
     <div className={`recorded-board ${className}`.trim()}>
-      <div className="recorded-board-head">
-        <span className="recorded-board-label">{label}</span>
-      </div>
+      {!hideLabel ? (
+        <div className="recorded-board-head">
+          <span className="recorded-board-label">{label}</span>
+        </div>
+      ) : null}
       <div className="recorded-board-board">
         <Board
           config={game.config}

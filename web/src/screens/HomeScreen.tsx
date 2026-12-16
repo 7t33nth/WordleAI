@@ -114,7 +114,7 @@ export function HomeScreen() {
   const todayKey = localDateKey();
   const activity = useMemo(() => new Set(activityDays), [activityDays]);
   const recentGames = useMemo(
-    () => [...games].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt)).slice(0, 3),
+    () => [...games].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt)).slice(0, 5),
     [games],
   );
   const week = useMemo(() => {
@@ -299,8 +299,7 @@ export function HomeScreen() {
               </div>
             </section>
 
-            {recentGames.length > 0 ? (
-              <section className="card home-recent" aria-labelledby="home-recent-title">
+            <section className="card home-recent" aria-labelledby="home-recent-title">
                 <div className="section-heading">
                   <div>
                     <p className="eyebrow">{t("home.recentEyebrow")}</p>
@@ -336,8 +335,8 @@ export function HomeScreen() {
                     </li>
                   ))}
                 </ul>
+                {recentGames.length === 0 ? <p className="muted small">{t("stats.noGames")}</p> : null}
               </section>
-            ) : null}
 
             <section className="card home-recorded" aria-labelledby="home-recorded-title">
               <div className="section-heading">
@@ -349,7 +348,7 @@ export function HomeScreen() {
                   <Icon name="play" size={14} />
                 </button>
               </div>
-              <RecordedBoard game={homeRecordedGame} label={t("home.recordedLabel")} />
+              <RecordedBoard game={homeRecordedGame} label={t("home.recordedLabel")} hideLabel />
             </section>
           </aside>
         </div>

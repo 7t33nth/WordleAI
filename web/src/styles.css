@@ -4386,3 +4386,80 @@ li {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* WordleAI 13D: balanced home dashboard and focused assistant editor */
+.home-layout {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+  width: min(100%, 1180px);
+  margin-inline: auto;
+}
+.home-layout > .setup-card,
+.home-layout > .home-rail > .streak-panel,
+.home-layout > .home-rail > .home-recent,
+.home-layout > .home-rail > .home-recorded {
+  min-width: 0;
+  height: 100%;
+}
+.home-rail { display: contents; }
+.home-recent-list { align-content: start; }
+.home-recent-item { grid-template-columns: minmax(100px, auto) minmax(0, 1fr); }
+.home-recent-item .history-config { min-width: 0; }
+.home-recorded .recorded-board { max-width: 100%; }
+.assistant-workspace { display: grid; gap: 24px; }
+.assistant-workspace > .config-picker {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+.assistant-workspace .config-options { flex-wrap: wrap; overflow: visible; }
+.assistant-editor { display: grid; justify-items: center; gap: 18px; padding: 10px 0 4px; }
+.assistant-tiles {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 1vw, 12px);
+  width: 100%;
+  cursor: text;
+}
+.assistant-tile {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5vw, 64px);
+  height: clamp(48px, 5vw, 64px);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.assistant-tile.tile-grey { background: var(--tile-grey, #777); color: white; }
+.assistant-tile.tile-yellow { background: var(--tile-yellow, #c7a83c); color: var(--tile-yellow-ink, #17150f); }
+.assistant-tile.tile-green { background: var(--tile-green, #568b62); color: white; }
+.assistant-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0.01; left: 50%; bottom: 0; border: 0; padding: 0; }
+.assistant-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.assistant-keyboard-note { text-align: center; margin: 0; }
+.assistant-feedback { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.assistant-feedback li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.assistant-feedback-tiles { display: flex; gap: 4px; }
+.assistant-feedback-tiles .mini-tile { display: grid; place-items: center; width: 28px; height: 28px; font-style: normal; }
+.assistant-analysis { border-top: 1px solid var(--border); padding-top: 18px; }
+@media (max-width: 1080px) {
+  .home-layout { grid-template-columns: minmax(0, 1fr); }
+  .home-rail { display: contents; }
+  .assistant-workspace > .config-picker { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .assistant-tile { width: min(17vw, 58px); height: min(17vw, 58px); font-size: 1.35rem; }
+  .assistant-tiles { gap: 5px; }
+  .home-recent-item { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .home-recent-item .history-badges { grid-column: 1; }
+}
+.game-ai-note { margin: -12px 0 -8px; text-align: right; }
+@media (max-width: 860px) { .game-ai-note { margin: -8px 0 -8px; text-align: left; } }
+.assistant-tile.active { outline: 2px solid var(--primary); outline-offset: 3px; }

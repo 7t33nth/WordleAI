@@ -3485,6 +3485,36 @@ li {
   max-width: 34ch;
 }
 
+.lab-demo-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+}
+
+.lab-demo-cta-copy {
+  display: grid;
+  gap: 10px;
+}
+
+.lab-demo-cta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.lab-charts-container {
+  padding: 24px;
+  border-style: dashed;
+}
+
+.lab-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
 .lab-tools {
   display: grid;
   gap: 18px;
@@ -4288,6 +4318,19 @@ li {
 
   .lab-highlights {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-limits-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-demo-cta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .lab-demo-cta-actions {
+    justify-content: flex-start;
   }
 
   .lab-research-cta {

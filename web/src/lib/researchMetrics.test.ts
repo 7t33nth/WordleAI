@@ -13,6 +13,8 @@ interface SolverMetric {
   losses: number;
   win_rate: number;
   mean_attempts_with_failure_penalty: number;
+  attempt_distribution?: Record<string, number>;
+  latency_median_ms?: number;
   latency_p95_ms: number;
   latency?: { n_decisions?: number };
   solver?: string;
@@ -201,6 +203,93 @@ describe("researchMetrics provenance", () => {
     expect(stage6.target_length_seen_in_training).toBe(false);
     expect(String(stage4.generated_at).toLowerCase()).not.toContain("fallback");
     expect(researchMetrics.sources.stage4.generatedAt).not.toContain("fallback");
+  });
+
+  it("builds every chart row from the same primary artifact fields", () => {
+    const charts = researchMetrics.charts;
+    const bc = stage4.solvers.bc_test;
+    const b4 = stage4.solvers.b4_test;
+    const ppo = stage4.solvers.ppo_test;
+
+    expect(charts.meanAttempts).toEqual([
+      {
+        series: stage4.config.name,
+        split: "test",
+        solver: "bc_candidate_scorer",
+        n: bc.n_episodes,
+        meanAttempts: bc.mean_attempts_with_failure_penalty,
+        winRate: bc.win_rate,
+      },
+      {
+        series: stage4.config.name,
+        split: "test",
+        solver: "b4_entropy_candidate_tiebreak",
+        n: b4.n_episodes,
+        meanAttempts: b4.mean_attempts_with_failure_penalty,
+        winRate: b4.win_rate,
+      },
+      {
+        series: stage4.config.name,
+        split: "test",
+        solver: "ppo_maskable",
+        n: ppo.n_episodes,
+        meanAttempts: ppo.mean_attempts_with_failure_penalty,
+        winRate: ppo.win_rate,
+      },
+    ]);
+
+    expect(charts.distributions).toEqual([
+      {
+        series: stage4.config.name,
+        split: "test",
+        n: bc.n_episodes,
+        bc: bc.attempt_distribution,
+        b4: b4.attempt_distribution,
+      },
+    ]);
+
+    expect(charts.latency).toEqual({
+      config: stage4.config.name,
+      split: "test",
+      metric: "p95_ms",
+      unit: "ms",
+      rows: [
+        {
+          solver: "bc_candidate_scorer",
+          nDecisions: bc.latency?.n_decisions,
+          medianMs: bc.latency_median_ms,
+          p95Ms: bc.latency_p95_ms,
+          winRate: bc.win_rate,
+        },
+        {
+          solver: "b4_entropy_candidate_tiebreak",
+          nDecisions: b4.latency?.n_decisions,
+          medianMs: b4.latency_median_ms,
+          p95Ms: b4.latency_p95_ms,
+          winRate: b4.win_rate,
+        },
+        {
+          solver: "ppo_maskable",
+          nDecisions: ppo.latency?.n_decisions,
+          medianMs: ppo.latency_median_ms,
+          p95Ms: ppo.latency_p95_ms,
+          winRate: ppo.win_rate,
+        },
+      ],
+    });
+
+    expect(charts.pairedDifference).toEqual({
+      config: stage4.config.name,
+      split: "test",
+      comparison: "bc - b4",
+      n: stage4.paired.bc_vs_b4_test.n_episodes,
+      mean: stage4.paired.bc_vs_b4_test.mean_paired_difference,
+      ci95: stage4.paired.bc_vs_b4_test.mean_paired_difference_ci95,
+      includesZero:
+        stage4.paired.bc_vs_b4_test.mean_paired_difference_ci95[0] <= 0 &&
+        stage4.paired.bc_vs_b4_test.mean_paired_difference_ci95[1] >= 0,
+    });
+    expect(charts.pairedDifference.includesZero).toBe(true);
   });
 
   it("exposes the audited figures with their actual context", () => {

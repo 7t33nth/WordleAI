@@ -144,4 +144,34 @@ describe("SettingsScreen", () => {
     rerender(<SettingsScreen />);
     expect(screen.getByText("Приложение установлено.")).toBeInTheDocument();
   });
+
+  it("keeps pressed state and selected styling in sync for theme and language pills", () => {
+    mockApp.theme = "dark";
+    mockApp.locale = "ru";
+    mockApp.t = (key, params) => translate("ru", key as never, params);
+
+    const { rerender } = render(<SettingsScreen />);
+    const dark = screen.getByRole("button", { name: "Тёмная" });
+    const light = screen.getByRole("button", { name: "Светлая" });
+    expect(dark).toHaveAttribute("aria-pressed", "true");
+    expect(dark).toHaveClass("selected");
+    expect(light).toHaveAttribute("aria-pressed", "false");
+    expect(light).not.toHaveClass("selected");
+
+    fireEvent.click(light);
+    expect(mockApp.setTheme).toHaveBeenCalledWith("light");
+
+    const russian = screen.getByRole("button", { name: "Русский" });
+    expect(russian).toHaveAttribute("aria-pressed", "true");
+    expect(russian).toHaveClass("selected");
+    fireEvent.click(screen.getByRole("button", { name: "English" }));
+    expect(mockApp.setLocale).toHaveBeenCalledWith("en");
+
+    mockApp.theme = "system";
+    mockApp.locale = "en";
+    mockApp.t = (key, params) => translate("en", key as never, params);
+    rerender(<SettingsScreen />);
+    expect(screen.getByRole("button", { name: "System" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "System" })).toHaveClass("selected");
+  });
 });

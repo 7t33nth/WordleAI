@@ -9,7 +9,10 @@ export function useTheme(theme: ThemeMode): void {
       document.documentElement.dataset.theme = resolved;
       document.documentElement.style.colorScheme = resolved;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", resolved === "dark" ? "#0b1220" : "#0f766e");
+      if (meta) {
+        const token = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+        meta.setAttribute("content", token || (resolved === "dark" ? "#14140f" : "#f6f2e9"));
+      }
     };
     apply();
     if (theme !== "system") return;

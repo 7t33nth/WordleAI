@@ -3,6 +3,7 @@ import { RESEARCH_SITE_URL, SOURCE_REPO_URL } from "../lib/links";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 import { RecordedBoard } from "../components/RecordedBoard";
+import { ResearchCharts } from "../components/ResearchCharts";
 import { labRecordedGame } from "../lib/recordedGames";
 import {
   metricDecimal,
@@ -447,9 +448,7 @@ export function LabScreen() {
           </div>
         </div>
         <p className="lab-prose">{t("lab.chartsBody")}</p>
-        <div className="card lab-charts-container" data-testid="experiment-charts-container">
-          <p className="muted small">{t("lab.chartsPlaceholder")}</p>
-        </div>
+        <ResearchCharts />
       </section>
 
       {/* 6. Limitations and negative experiments */}

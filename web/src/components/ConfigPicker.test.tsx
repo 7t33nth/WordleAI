@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { translate } from "../i18n";
@@ -139,5 +139,26 @@ describe("ConfigPicker", () => {
     expect(english.querySelector("small")).toBeNull();
     expect(screen.queryByText(/Игр:/)).not.toBeInTheDocument();
     expect(screen.queryByText(/\d+ games\b/)).not.toBeInTheDocument();
+  });
+
+  it("moves the selected ARIA state and selected styling when the choice changes", async () => {
+    render(<Harness initial="en_5_normal" />);
+
+    const english = screen.getByRole("option", { name: /^English/ });
+    const russian = screen.getByRole("option", { name: /^Russian/ });
+    expect(english).toHaveAttribute("aria-selected", "true");
+    expect(english).toHaveClass("selected");
+    expect(russian).toHaveAttribute("aria-selected", "false");
+    expect(russian).not.toHaveClass("selected");
+
+    fireEvent.click(russian);
+
+    await waitFor(() => expect(screen.getByTestId("value")).toHaveTextContent("ru_5_normal"));
+    expect(screen.getByRole("option", { name: /^Russian/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("option", { name: /^Russian/ })).toHaveClass("selected");
+    expect(screen.getByRole("option", { name: /^English/ })).not.toHaveClass("selected");
   });
 });

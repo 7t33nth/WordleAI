@@ -129,10 +129,11 @@ describe("HomeScreen", () => {
     const { rerender } = render(<HomeScreen />);
 
     fireEvent.click(screen.getByRole("button", { name: "Configure" }));
-    expect(screen.getByRole("button", { name: "Hide setup" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Configure" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
+    expect(screen.getByRole("dialog", { name: "Game setup" })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByRole("option", { name: "English" })).toHaveAttribute(
         "aria-selected",
@@ -150,6 +151,13 @@ describe("HomeScreen", () => {
     expect(screen.getByRole("option", { name: "Русский" })).toHaveAttribute(
       "aria-selected",
       "true",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Готово" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Настроить" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
     );
   });
 

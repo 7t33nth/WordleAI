@@ -12,6 +12,7 @@ import type { Config, GameRecord } from "../types";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
+import { Modal } from "../components/Modal";
 import { RecordedBoard } from "../components/RecordedBoard";
 import { homeRecordedGame } from "../lib/recordedGames";
 
@@ -154,21 +155,36 @@ export function HomeScreen() {
     </p>
   );
 
-  const configPanel = configOpen ? (
-    <div className="setup-disclosure" id="home-config-panel">
-      {catalog ? (
-        <ConfigPicker
-          catalog={catalog}
-          value={configName}
-          onChange={handleConfigChange}
-          idPrefix="home"
-        />
-      ) : catalogError ? (
-        <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
-      ) : (
-        <Loading label={t("common.loading")} />
-      )}
-    </div>
+  const configDialog = configOpen ? (
+    <Modal
+      title={t("home.configureTitle")}
+      onClose={() => setConfigOpen(false)}
+      closeLabel={t("common.close")}
+      footer={
+        <button
+          type="button"
+          className="button button-primary"
+          onClick={() => setConfigOpen(false)}
+        >
+          {t("common.done")}
+        </button>
+      }
+    >
+      <div id="home-config-panel">
+        {catalog ? (
+          <ConfigPicker
+            catalog={catalog}
+            value={configName}
+            onChange={handleConfigChange}
+            idPrefix="home"
+          />
+        ) : catalogError ? (
+          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+        ) : (
+          <Loading label={t("common.loading")} />
+        )}
+      </div>
+    </Modal>
   ) : null;
 
   if (isReturning) {
@@ -227,11 +243,12 @@ export function HomeScreen() {
                 type="button"
                 className="button button-secondary"
                 aria-expanded={configOpen}
+                aria-haspopup="dialog"
                 aria-controls="home-config-panel"
-                onClick={() => setConfigOpen((open) => !open)}
+                onClick={() => setConfigOpen(true)}
               >
                 <Icon name="sliders" size={15} />
-                {configOpen ? t("home.hideConfigure") : t("home.configure")}
+                {t("home.configure")}
               </button>
 
               <button
@@ -249,7 +266,7 @@ export function HomeScreen() {
             ) : null}
             {error ? <ErrorBox message={error} /> : null}
 
-            {configPanel}
+            {configDialog}
 
             <div className="home-start-meta">
               {agentStatusLine}
@@ -384,11 +401,12 @@ export function HomeScreen() {
               type="button"
               className="button button-ghost"
               aria-expanded={configOpen}
+              aria-haspopup="dialog"
               aria-controls="home-config-panel"
-              onClick={() => setConfigOpen((open) => !open)}
+              onClick={() => setConfigOpen(true)}
             >
               <Icon name="sliders" size={15} />
-              {configOpen ? t("home.hideConfigure") : t("home.configure")}
+              {t("home.configure")}
             </button>
           </div>
 
@@ -402,7 +420,7 @@ export function HomeScreen() {
           ) : null}
           {error ? <ErrorBox message={error} /> : null}
 
-          {configPanel}
+          {configDialog}
 
           <div className="hero-proof">
             <div className="hero-proof-item">

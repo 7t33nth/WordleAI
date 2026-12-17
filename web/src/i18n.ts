@@ -78,7 +78,7 @@ export const en = {
   "home.play": "Play",
   "home.howAiPlays": "How the AI plays",
   "home.configure": "Configure",
-  "home.hideConfigure": "Hide setup",
+  "home.configureTitle": "Game setup",
   "home.returningTitle": "Ready to play",
   "home.continueTitle": "Continue your game",
   "home.continue": "Continue",
@@ -311,9 +311,64 @@ export const en = {
   "lab.chartsEyebrow": "Experiment charts",
   "lab.chartsTitle": "Experiment results",
   "lab.chartsBody":
-    "Container reserved for interactive charts of attempt distributions, p95 decision latency, and paired differences across English Normal, length transfer, Hard Mode, and Russian configurations.",
-  "lab.chartsPlaceholder":
-    "Charts for attempt distributions, latency, and paired comparisons will be rendered in this section.",
+    "Four compact charts read directly from the frozen stage-4 test artifacts. Full tables and methodology remain on the external research site.",
+  "lab.chart.metaMetric": "Metric",
+  "lab.chart.metaUnits": "Units",
+  "lab.chart.metaConfig": "Configuration",
+  "lab.chart.metaSample": "Sample",
+  "lab.chart.metaConditions": "Comparator / conditions",
+  "lab.chart.metaSource": "Source",
+  "lab.chart.configValue": "{config} · {mode} · {split} · seed {seed}",
+  "lab.chart.sampleValue": "n = {n} test answers per solver",
+  "lab.chart.testSplit": "test split",
+  "lab.chart.mean.title": "Mean attempts: BC and baselines",
+  "lab.chart.mean.subtitle":
+    "English 5-letter normal mode on the same held-out test split; lower is better.",
+  "lab.chart.mean.metric": "Mean attempts including failure penalty",
+  "lab.chart.mean.units": "attempts",
+  "lab.chart.mean.conditions":
+    "BC (bc_candidate_scorer), B4 (b4_entropy_candidate_tiebreak), PPO (ppo_maskable) on the same config, split and n; failure penalty = 7",
+  "lab.chart.mean.axis": "Attempts (scale 0 to {max})",
+  "lab.chart.mean.aria":
+    "Bar chart of mean attempts: BC {bc}, B4 {b4}, PPO {ppo}. Lower is better.",
+  "lab.chart.dist.title": "Attempt distribution: BC vs B4",
+  "lab.chart.dist.subtitle":
+    "Games resolved at each attempt count on the English 5-letter test split.",
+  "lab.chart.dist.metric": "Number of games by attempt count (including failures)",
+  "lab.chart.dist.units": "games",
+  "lab.chart.dist.conditions":
+    "BC vs B4 on the same {n} test answers; series differ by pattern and label, not colour alone",
+  "lab.chart.dist.attempt": "Attempt {n}",
+  "lab.chart.dist.failed": "Not solved",
+  "lab.chart.dist.aria":
+    "Grouped bar chart of games by attempt count for BC and B4 on n = {n} test answers.",
+  "lab.chart.latency.title": "Inference latency (p95): BC, B4, PPO",
+  "lab.chart.latency.subtitle":
+    "p95 decision time on a logarithmic scale; lower is faster.",
+  "lab.chart.latency.metric": "p95 decision time per move",
+  "lab.chart.latency.units": "milliseconds (ms)",
+  "lab.chart.latency.sample":
+    "Decisions measured: BC {bc} · B4 {b4} · PPO {ppo}",
+  "lab.chart.latency.conditions":
+    "Same config and test split; BC {bc} decisions, B4 {b4}, PPO {ppo}; log axis 1–1,000 ms",
+  "lab.chart.latency.logNote": "Logarithmic scale, ms · 1 to 1,000",
+  "lab.chart.latency.aria":
+    "Horizontal log-scale bar chart of p95 decision time in milliseconds: BC {bc} ms, B4 {b4} ms, PPO {ppo} ms.",
+  "lab.chart.paired.title": "Paired attempt difference (BC − B4)",
+  "lab.chart.paired.subtitle":
+    "Mean paired difference with a 95% confidence interval and a marked zero line.",
+  "lab.chart.paired.metric": "Mean paired difference in attempts (BC − B4)",
+  "lab.chart.paired.units": "attempts (difference)",
+  "lab.chart.paired.conditions":
+    "Paired by answer on the same {n} test games; 95% confidence interval",
+  "lab.chart.paired.summary": "Mean {mean} attempts · 95% CI [{low}, {high}]",
+  "lab.chart.paired.ci": "95% CI",
+  "lab.chart.paired.includesZero":
+    "The 95% CI includes 0 ({low} to {high}): no proven superiority.",
+  "lab.chart.paired.excludesZero":
+    "The 95% CI excludes 0 ({low} to {high}).",
+  "lab.chart.paired.aria":
+    "Paired difference chart. Mean BC minus B4 is {mean} attempts, 95% confidence interval from {low} to {high}; the zero line is visible.",
   "lab.limitsEyebrow": "Boundaries & failures",
   "lab.limitsTitle": "Limitations and negative experiments",
   "lab.limitsBody":
@@ -634,7 +689,7 @@ export const ru: Record<TranslationKey, string> = {
   "home.play": "Играть",
   "home.howAiPlays": "Как играет ИИ",
   "home.configure": "Настроить",
-  "home.hideConfigure": "Скрыть настройки",
+  "home.configureTitle": "Настройки игры",
   "home.returningTitle": "Готово к игре",
   "home.continueTitle": "Продолжить игру",
   "home.continue": "Продолжить",
@@ -868,9 +923,64 @@ export const ru: Record<TranslationKey, string> = {
   "lab.chartsEyebrow": "Графики экспериментов",
   "lab.chartsTitle": "Результаты экспериментов",
   "lab.chartsBody":
-    "Секция подготовлена для графиков распределения попыток, времени решения (p95) и парного сравнения по конфигурациям English Normal, переноса длины, Hard Mode и русского языка.",
-  "lab.chartsPlaceholder":
-    "В этой секции будут отображаться графики распределения попыток, задержки и парного сравнения.",
+    "Четыре компактных графика построены напрямую по зафиксированным артефактам теста stage 4. Полные таблицы и методика остаются на внешнем исследовательском сайте.",
+  "lab.chart.metaMetric": "Метрика",
+  "lab.chart.metaUnits": "Единицы",
+  "lab.chart.metaConfig": "Конфигурация",
+  "lab.chart.metaSample": "Выборка",
+  "lab.chart.metaConditions": "Компаратор / условия",
+  "lab.chart.metaSource": "Источник",
+  "lab.chart.configValue": "{config} · {mode} · {split} · seed {seed}",
+  "lab.chart.sampleValue": "n = {n} тестовых ответов на алгоритм",
+  "lab.chart.testSplit": "тестовый сплит",
+  "lab.chart.mean.title": "Среднее число попыток: BC и базовые алгоритмы",
+  "lab.chart.mean.subtitle":
+    "Английский язык, 5 букв, обычный режим, один и тот же отложенный тест; меньше — лучше.",
+  "lab.chart.mean.metric": "Среднее число попыток с учётом неудач",
+  "lab.chart.mean.units": "попытки",
+  "lab.chart.mean.conditions":
+    "BC (bc_candidate_scorer), B4 (b4_entropy_candidate_tiebreak), PPO (ppo_maskable) при одной конфигурации, выборке и n; штраф за неудачу = 7",
+  "lab.chart.mean.axis": "Попытки (шкала от 0 до {max})",
+  "lab.chart.mean.aria":
+    "Столбчатая диаграмма среднего числа попыток: BC {bc}, B4 {b4}, PPO {ppo}. Меньше — лучше.",
+  "lab.chart.dist.title": "Распределение попыток: BC и B4",
+  "lab.chart.dist.subtitle":
+    "Число партий, завершённых за указанное число попыток, на английском тесте из 5 букв.",
+  "lab.chart.dist.metric": "Число партий по количеству попыток (включая неудачи)",
+  "lab.chart.dist.units": "партии",
+  "lab.chart.dist.conditions":
+    "BC и B4 на одних и тех же {n} тестовых ответах; серии различаются узором и подписью, а не только цветом",
+  "lab.chart.dist.attempt": "Попытка {n}",
+  "lab.chart.dist.failed": "Не решено",
+  "lab.chart.dist.aria":
+    "Сгруппированная столбчатая диаграмма распределения партий по числу попыток для BC и B4 на n = {n} тестовых ответах.",
+  "lab.chart.latency.title": "Задержка инференса (p95): BC, B4, PPO",
+  "lab.chart.latency.subtitle":
+    "p95 времени решения хода по логарифмической шкале; меньше — быстрее.",
+  "lab.chart.latency.metric": "p95 времени решения хода",
+  "lab.chart.latency.units": "миллисекунды (мс)",
+  "lab.chart.latency.sample":
+    "Измерено решений: BC {bc} · B4 {b4} · PPO {ppo}",
+  "lab.chart.latency.conditions":
+    "Одна конфигурация и тестовый сплит; BC — {bc} решений, B4 — {b4}, PPO — {ppo}; логарифмическая ось 1–1 000 мс",
+  "lab.chart.latency.logNote": "Логарифмическая шкала, мс · от 1 до 1 000",
+  "lab.chart.latency.aria":
+    "Горизонтальная диаграмма p95 времени решения в миллисекундах на логарифмической шкале: BC {bc} мс, B4 {b4} мс, PPO {ppo} мс.",
+  "lab.chart.paired.title": "Парная разница числа попыток (BC − B4)",
+  "lab.chart.paired.subtitle":
+    "Средняя парная разница с 95% доверительным интервалом и отмеченной нулевой линией.",
+  "lab.chart.paired.metric": "Средняя парная разница числа попыток (BC − B4)",
+  "lab.chart.paired.units": "попытки (разница)",
+  "lab.chart.paired.conditions":
+    "Парное сравнение по ответам на одних и тех же {n} тестовых партиях; 95% доверительный интервал",
+  "lab.chart.paired.summary": "Среднее {mean} попытки · 95% ДИ [{low}, {high}]",
+  "lab.chart.paired.ci": "95% ДИ",
+  "lab.chart.paired.includesZero":
+    "95% ДИ включает 0 (от {low} до {high}): превосходство не доказано.",
+  "lab.chart.paired.excludesZero":
+    "95% ДИ не включает 0 (от {low} до {high}).",
+  "lab.chart.paired.aria":
+    "Диаграмма парной разницы. Среднее BC минус B4 равно {mean} попытки, 95% доверительный интервал от {low} до {high}; нулевая линия видна.",
   "lab.limitsEyebrow": "Границы и провалы",
   "lab.limitsTitle": "Ограничения и отрицательные эксперименты",
   "lab.limitsBody":

@@ -36,4 +36,16 @@ describe("StatsScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Manage data" }));
     expect(mockApp.navigate).toHaveBeenCalledWith("settings");
   });
+
+  it("keeps all four filters as labelled native selects", () => {
+    render(<StatsScreen />);
+
+    const selects = screen.getAllByRole("combobox");
+    expect(selects).toHaveLength(4);
+    expect(selects.every((select) => select.tagName === "SELECT")).toBe(true);
+    for (const name of ["Language", "Length", "Rules", "Assistance type"]) {
+      const select = screen.getByRole("combobox", { name });
+      expect(select).toHaveValue("all");
+    }
+  });
 });

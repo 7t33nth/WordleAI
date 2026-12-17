@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Board } from "../components/Board";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { GameLegend } from "../components/GameLegend";
 import { GameResult } from "../components/GameResult";
 import { Keyboard } from "../components/Keyboard";
 import { Icon } from "../components/Icon";
@@ -466,22 +467,12 @@ export function GameScreen() {
                 onKey={onKey}
                 disabled={submitting || !online || isAutoPlaying || hintLoading}
               />
-              {state.attempts_used === 0 && (
-                <div className="keyboard-meta">
+              <div className="keyboard-meta">
+                {state.attempts_used === 0 ? (
                   <p className="muted small">{t("game.keyboardHint")}</p>
-                  <div className="legend" aria-label={t("game.usedLetters")}>
-                    <span className="legend-item">
-                      <i className="legend-swatch tile-green" /> {t("lab.meaningCorrect")}
-                    </span>
-                    <span className="legend-item">
-                      <i className="legend-swatch tile-yellow" /> {t("lab.meaningPresent")}
-                    </span>
-                    <span className="legend-item">
-                      <i className="legend-swatch tile-grey" /> {t("lab.meaningAbsent")}
-                    </span>
-                  </div>
-                </div>
-              )}
+                ) : null}
+                <GameLegend />
+              </div>
             </div>
           ) : null}
         </section>

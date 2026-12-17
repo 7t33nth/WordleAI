@@ -33,7 +33,8 @@ export type IconName =
   | "brain"
   | "refresh"
   | "layers"
-  | "clock";
+  | "clock"
+  | "backspace";
 
 const PATHS: Record<IconName, ReactNode> = {
   home: (
@@ -232,6 +233,13 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="8.5" />
       <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  backspace: (
+    <>
+      <path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5-7 5-7Z" />
+      <path d="m12 9 6 6" />
+      <path d="m18 9-6 6" />
     </>
   ),
 };

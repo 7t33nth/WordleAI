@@ -106,7 +106,7 @@ describe("HomeScreen", () => {
     expect(screen.getByText("Recorded AI game")).toBeInTheDocument();
     expect(screen.getByText(homeRecordedGame.answer)).toBeInTheDocument();
     expect(screen.queryByText("LIVE")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("cell")).toHaveLength(
+    expect(screen.getAllByRole("gridcell")).toHaveLength(
       homeRecordedGame.config.max_attempts * homeRecordedGame.config.word_length,
     );
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();

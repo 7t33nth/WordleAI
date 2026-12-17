@@ -1276,7 +1276,8 @@ small {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
 
 .legend-item {
@@ -1293,10 +1294,17 @@ small {
 .legend-swatch {
   display: inline-block;
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-xs);
   border: 1px solid transparent;
+}
+
+.legend-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  color: var(--text-muted);
 }
 
 /* ---------- Tiles ---------- */
@@ -1321,19 +1329,31 @@ small {
 }
 
 .tile-green {
-  background: var(--tile-green);
+  background-color: var(--tile-green);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0 2px,
+    transparent 2px 7px
+  );
   border-color: var(--tile-green);
   color: #fff;
 }
 
 .tile-yellow {
-  background: var(--tile-yellow);
+  background-color: var(--tile-yellow);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(36, 29, 9, 0.16) 0 2px,
+    transparent 2px 7px
+  );
   border-color: var(--tile-yellow);
   color: var(--tile-yellow-ink);
 }
 
 .tile-grey {
-  background: var(--tile-grey);
+  background-color: var(--tile-grey);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1.2px);
+  background-size: 6px 6px;
   border-color: var(--tile-grey);
   color: #fff;
 }
@@ -2439,6 +2459,7 @@ small {
 
 .keyboard-row {
   display: flex;
+  align-items: stretch;
   justify-content: center;
   gap: var(--space-0-5);
 }
@@ -2450,6 +2471,8 @@ small {
   min-width: 0;
   max-width: 44px;
   height: 48px;
+  min-height: var(--touch-target);
+  padding: 0;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   background: var(--surface-2);
@@ -2477,40 +2500,49 @@ small {
 }
 
 .key[data-state="green"] {
-  background: var(--tile-green);
+  background-color: var(--tile-green);
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0 2px,
+    transparent 2px 7px
+  );
   border-color: var(--tile-green);
   color: #fff;
 }
 
 .key[data-state="yellow"] {
-  background: var(--tile-yellow);
+  background-color: var(--tile-yellow);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(36, 29, 9, 0.16) 0 2px,
+    transparent 2px 7px
+  );
   border-color: var(--tile-yellow);
   color: var(--tile-yellow-ink);
 }
 
 .key[data-state="grey"] {
-  background: var(--tile-grey);
+  background-color: var(--tile-grey);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1.2px);
+  background-size: 6px 6px;
   border-color: var(--tile-grey);
   color: #fff;
 }
 
 .key-action {
   flex: 1.5 1 0;
-  max-width: 88px;
+  max-width: 66px;
+  padding: 0 calc(var(--space-0-5) / 2);
   font-family: var(--font-sans);
   font-size: var(--fs-xs);
+  font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+  white-space: nowrap;
 }
 
-.keyboard-actions {
-  margin-top: var(--space-0-5);
-}
-
-.keyboard-actions .key-action {
-  flex: 1 1 0;
-  max-width: none;
-  height: var(--control-height);
+.key-action svg {
+  flex: none;
 }
 
 .keyboard-meta {
@@ -5192,6 +5224,36 @@ small {
 
   .modal-footer .button {
     flex: 1 1 auto;
+  }
+
+  .game-screen {
+    gap: var(--space-2);
+  }
+
+  .game-header {
+    padding-bottom: var(--space-1);
+  }
+
+  .game-stage {
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .game-board-wrap {
+    padding: 0 0 var(--space-1);
+  }
+
+  .board {
+    width: min(100%, 290px, calc(var(--cols, 5) * 58px));
+  }
+
+  .game-input {
+    gap: var(--space-1);
+    padding-top: var(--space-1);
+  }
+
+  .keyboard-row {
+    gap: calc(var(--space-0-5) / 2);
   }
 
   .key {

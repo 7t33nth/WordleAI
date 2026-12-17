@@ -180,16 +180,17 @@ describe("HomeScreen", () => {
         "English · 5 letters · Hard mode",
       );
     });
-    expect(screen.getByRole("heading", { name: "A game by the AI agent" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recorded AI game" })).toBeInTheDocument();
     expect(screen.getByText("No game played today yet")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Recent games" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Recent games" })).toBeInTheDocument();
+    expect(screen.getByText("No games yet. Play your first word!")).toBeInTheDocument();
 
     // The status is stated exactly once, in plain words, with no BC/checkpoint jargon.
     expect(screen.getAllByText("AI agent available")).toHaveLength(1);
     expect(screen.queryByText(/checkpoint|BC/i)).not.toBeInTheDocument();
   });
 
-  it("lists at most three recent games and links to full statistics", () => {
+  it("lists at most five recent games and links to full statistics", () => {
     mockApp.catalog = sampleCatalog;
     mockApp.catalogError = null;
     mockApp.games = [
@@ -197,15 +198,18 @@ describe("HomeScreen", () => {
       makeRecord({ id: "g2", finishedAt: "2026-12-02T10:00:00.000Z", won: false, attempts: 6 }),
       makeRecord({ id: "g3", finishedAt: "2026-12-03T10:00:00.000Z", attempts: 4 }),
       makeRecord({ id: "g4", finishedAt: "2026-12-04T10:00:00.000Z", assisted: true }),
+      makeRecord({ id: "g5", finishedAt: "2026-12-05T10:00:00.000Z", attempts: 2 }),
+      makeRecord({ id: "g6", finishedAt: "2026-11-30T10:00:00.000Z", won: false, attempts: 6 }),
     ];
 
     render(<HomeScreen />);
 
     expect(screen.getByRole("heading", { name: "Recent games" })).toBeInTheDocument();
     const items = document.querySelectorAll(".home-recent-item");
-    expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent("04 Dec 2026");
-    expect(items[2]).toHaveTextContent("02 Dec 2026");
+    expect(items).toHaveLength(5);
+    expect(items[0]).toHaveTextContent("05 Dec 2026");
+    expect(items[4]).toHaveTextContent("01 Dec 2026");
+    expect(screen.queryByText("30 Nov 2026")).not.toBeInTheDocument();
     expect(screen.queryByText("crane")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "All statistics" }));

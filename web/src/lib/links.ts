@@ -8,3 +8,5 @@
 export const RESEARCH_SITE_URL = "https://7t33nth.github.io/WordleAI/";
 
 export const SOURCE_REPO_URL = "https://github.com/7t33nth/WordleAI";
+
+export const LICENSE_URL = `${SOURCE_REPO_URL}/blob/main/LICENSE`;

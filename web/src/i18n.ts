@@ -4,6 +4,17 @@ export const en = {
   appName: "WordleAI",
   tagline: "A word game powered by research-grade AI",
 
+  "meta.title": "WordleAI — word game with AI hints and research",
+  "meta.description":
+    "Play word puzzles in English and Russian, use trained AI hints, and explore reproducible behavioral cloning research.",
+  "meta.ogImageAlt": "WordleAI — word game with AI hints and research",
+
+  "footer.label": "Site footer",
+  "footer.linksLabel": "Project links",
+  "footer.licenseNote": "Code under MIT; dictionaries are licensed separately.",
+  "footer.research": "Research site",
+  "footer.licenses": "Licenses",
+
   "nav.home": "Play",
   "nav.stats": "Stats",
   "nav.lab": "Research",
@@ -628,6 +639,17 @@ export type TranslationKey = keyof typeof en;
 export const ru: Record<TranslationKey, string> = {
   appName: "WordleAI",
   tagline: "Игра в слова с ИИ исследовательского уровня",
+
+  "meta.title": "WordleAI — игра в слова, ИИ-подсказки и исследования",
+  "meta.description":
+    "Играйте в слова на русском и английском, получайте подсказки обученного ИИ и изучайте воспроизводимое исследование behavioral cloning.",
+  "meta.ogImageAlt": "WordleAI — игра в слова, ИИ-подсказки и исследования",
+
+  "footer.label": "Подвал сайта",
+  "footer.linksLabel": "Ссылки проекта",
+  "footer.licenseNote": "Код распространяется по MIT; словари лицензируются отдельно.",
+  "footer.research": "Сайт исследования",
+  "footer.licenses": "Лицензии",
 
   "nav.home": "Играть",
   "nav.stats": "Статистика",

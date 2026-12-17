@@ -8,8 +8,10 @@ import { SettingsScreen } from "./screens/SettingsScreen";
 import { StatsScreen } from "./screens/StatsScreen";
 import { AssistantScreen } from "./screens/AssistantScreen";
 import { Toast } from "./components/Toast";
+import { SiteFooter } from "./components/SiteFooter";
 import { Icon, type IconName } from "./components/Icon";
 import { StreakChip } from "./components/StreakChip";
+import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import type { Route } from "./hooks/useHashRoute";
 
 const NAV: {
@@ -26,6 +28,7 @@ const NAV: {
 export default function App() {
   const {
     t,
+    locale,
     route,
     navigate,
     online,
@@ -38,6 +41,8 @@ export default function App() {
     active,
     activityReady,
   } = useApp();
+
+  useDocumentMeta(locale);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -73,7 +78,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app ${immersive ? "app-immersive" : ""}`.trim()}>
+    <div className={`app ${immersive ? "app-immersive" : ""} ${showContinue ? "has-continue" : ""}`.trim()}>
       {!immersive ? (
         <header className="topbar">
           <div className="topbar-inner">
@@ -149,6 +154,8 @@ export default function App() {
       <main id="main" className={`app-main ${immersive ? "demo-main" : ""}`.trim()}>
         {screen}
       </main>
+
+      {!immersive ? <SiteFooter /> : null}
 
       {!immersive ? (
         <nav className="bottom-nav" aria-label="Main navigation">

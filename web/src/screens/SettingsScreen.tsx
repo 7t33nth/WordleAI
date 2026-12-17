@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useApp } from "../context/AppContext";
+import { APP_VERSION } from "../lib/appMeta";
 import { RESEARCH_SITE_URL, SOURCE_REPO_URL } from "../lib/links";
 import { buildExport, parseExport } from "../lib/records";
 import { Modal } from "../components/Modal";
@@ -191,7 +192,7 @@ export function SettingsScreen() {
           </div>
 
           <div className="settings-app-meta">
-            <span className="muted">{t("settings.version", { version: "1.0.0" })}</span>
+            <span className="muted">{t("settings.version", { version: APP_VERSION })}</span>
             <div className="settings-links">
               <a
                 href={SOURCE_REPO_URL}

@@ -15,13 +15,12 @@ from pathlib import Path
 from ui.services import (
     SOLVER_LABELS,
     AssistantSession,
-    BCUnavailableError,
     available_solvers,
-    bc_hint,
     bc_registry,
     checkpoint_status,
     get_config,
     get_matrix,
+    hint_with_fallback,
     run_ai_game,
     torch_available,
 )
@@ -105,9 +104,7 @@ def catalog_out(catalog) -> CatalogOut:
     )
 
 
-def live_from_record(
-    record: StoredSession, root: str | Path | None = None
-) -> LiveGame:
+def live_from_record(record: StoredSession, root: str | Path | None = None) -> LiveGame:
     config = get_config(record.config_name, root)
     matrix = get_matrix(config)
     game = WordleGame(config, matrix)
@@ -117,9 +114,7 @@ def live_from_record(
     return LiveGame(record=record, config=config, matrix=matrix, game=game)
 
 
-def open_game(
-    store: SessionStore, session_id: str, root: str | Path | None = None
-) -> LiveGame:
+def open_game(store: SessionStore, session_id: str, root: str | Path | None = None) -> LiveGame:
     record = store.get(session_id)
     if record is None:
         raise KeyError(session_id)
@@ -175,27 +170,46 @@ def make_hint(
     live: LiveGame,
     root: str | Path | None = None,
 ) -> tuple[HintOut, GameStateOut]:
-    # Marking the game as assisted must not write guesses or bump the version:
-    # a concurrent guess is allowed to win without being overwritten by a hint.
-    updated = store.mark_assisted(live.record.id)
-    if updated is None:
-        raise KeyError(live.record.id)
-    current = live_from_record(updated, root)
-    if current.state.status is not GameStatus.IN_PROGRESS:
+    if live.state.status is not GameStatus.IN_PROGRESS:
         raise GameOverError("This game is already finished.")
 
-    # The product hint is the trained BC agent.  If it is unavailable we raise
-    # BCUnavailableError; the route turns that into an explicit reason and never
-    # substitutes a B* baseline.
-    computed = bc_hint(current.config, current.state, root)
+    # The product hint is the trained BC agent.  While it is unavailable the
+    # hint comes from the B4 entropy baseline and says so (``fallback_reason``),
+    # so the player is told.  A failed or rejected request must not mark the
+    # game as assisted, so the mark is written only once a hint exists.
+    result = hint_with_fallback(live.config, live.state, root)
+    computed = result.hint
+
+    # Marking the game as assisted must not write guesses or bump the version:
+    # a concurrent guess is allowed to win without being overwritten by a hint.
+    # The hint describes the board at ``live.record.version``.  If another tab
+    # moved the game on meanwhile, the hint is stale: do not mark the game as
+    # assisted for a hint the player will never see, and report the conflict.
+    updated = store.mark_assisted(live.record.id, expected_version=live.record.version)
+    if updated is None:
+        latest = store.get(live.record.id)
+        if latest is None:
+            raise KeyError(live.record.id)
+        raise StaleStateError(latest)
+    current = live_from_record(updated, root)
     hint = HintOut(
         word=computed.word,
         entropy=computed.entropy,
         candidates=computed.n_candidates,
         legal_guesses=computed.n_legal,
-        solver="bc",
+        **_hint_source(result),
     )
     return hint, state_out(current)
+
+
+def _hint_source(result) -> dict[str, object]:
+    if result.solver == "bc":
+        return {"solver": "bc"}
+    return {
+        "solver": result.solver,
+        "model_label": "B4 — entropy baseline (backup while the trained agent is unavailable)",
+        "fallback_reason": result.fallback_reason,
+    }
 
 
 def _bc_reason(config: GameConfig, root: Path) -> str | None:
@@ -373,18 +387,15 @@ def analyze(
     hint: HintOut | None = None
     hint_unavailable_reason: str | None = None
     if include_hint:
-        try:
-            computed = bc_hint(config, state, root)
-        except BCUnavailableError as exc:
-            hint_unavailable_reason = exc.reason
-        else:
-            hint = HintOut(
-                word=computed.word,
-                entropy=computed.entropy,
-                candidates=computed.n_candidates,
-                legal_guesses=computed.n_legal,
-                solver="bc",
-            )
+        result = hint_with_fallback(config, state, root)
+        computed = result.hint
+        hint = HintOut(
+            word=computed.word,
+            entropy=computed.entropy,
+            candidates=computed.n_candidates,
+            legal_guesses=computed.n_legal,
+            **_hint_source(result),
+        )
     candidates = session.candidate_words
     return AnalyzeOut(
         config=config_out(config),

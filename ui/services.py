@@ -15,7 +15,7 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -191,6 +191,7 @@ def clear_runtime_cache() -> None:
         _BC_STATUS.clear()
         _BC_INFO.clear()
         _BC_SOLVERS.clear()
+        _BC_KEY_LOCKS.clear()
 
 
 @dataclass(frozen=True)
@@ -200,6 +201,8 @@ class Hint:
     n_legal: int
     entropy: float | None
     explanation: str
+    # Set when the hint came from the B4 backup because BC was unavailable.
+    fallback_reason: str | None = None
 
 
 def _make_hint(solver: Solver, state: GameStateView) -> Hint:
@@ -262,7 +265,7 @@ class PlaySession:
         return self.game.step(guess)
 
     def hint(self) -> Hint:
-        return bc_hint(self.config, self.game.state, self.root)
+        return hint_with_fallback(self.config, self.game.state, self.root).hint
 
     def reveal_answer(self) -> str:
         """Answer is shown only after the game is over."""
@@ -398,7 +401,7 @@ class AssistantSession:
         self._candidates = candidates
 
     def hint(self) -> Hint:
-        return bc_hint(self.config, self.state, self.root)
+        return hint_with_fallback(self.config, self.state, self.root).hint
 
 
 class BCUnavailableError(RuntimeError):
@@ -442,6 +445,19 @@ _BC_STATUS: dict[tuple[str, int, int, str], CheckpointStatus] = {}
 _BC_INFO: dict[tuple[str, int, int, str], BCModelInfo] = {}
 _BC_SOLVERS: dict[tuple[str, int, int, str], tuple[object, threading.Lock]] = {}
 _BC_STATUS_LOCK = threading.RLock()
+# One lock per checkpoint key: building or verifying a model takes seconds, so
+# it must not run under the global lock that every other BC call needs.
+_BC_KEY_LOCKS: dict[tuple[str, int, int, str], threading.Lock] = {}
+_BC_UNVERIFIED_REASON = "The behavioral-cloning checkpoint has not been verified yet."
+
+
+def _bc_key_lock(key: tuple[str, int, int, str]) -> threading.Lock:
+    with _BC_STATUS_LOCK:
+        lock = _BC_KEY_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _BC_KEY_LOCKS[key] = lock
+        return lock
 
 
 def _torch_available() -> bool:
@@ -525,8 +541,7 @@ def _smoke_test(solver, config: GameConfig) -> str:
         raise ValueError(f"The model returned {word!r}, which is not a legal guess.")
     if len(word) != config.word_length:
         raise ValueError(
-            f"The model returned {word!r} with length {len(word)}, "
-            f"expected {config.word_length}."
+            f"The model returned {word!r} with length {len(word)}, expected {config.word_length}."
         )
     return word
 
@@ -555,7 +570,9 @@ def _validate_checkpoint(
         )
         return (
             CheckpointStatus(False, reason, relative),
-            BCModelInfo(config_name=config.name, available=False, reason=reason, checkpoint=relative),
+            BCModelInfo(
+                config_name=config.name, available=False, reason=reason, checkpoint=relative
+            ),
             None,
         )
     try:
@@ -569,7 +586,9 @@ def _validate_checkpoint(
         )
         return (
             CheckpointStatus(False, reason, relative),
-            BCModelInfo(config_name=config.name, available=False, reason=reason, checkpoint=relative),
+            BCModelInfo(
+                config_name=config.name, available=False, reason=reason, checkpoint=relative
+            ),
             None,
         )
 
@@ -577,19 +596,22 @@ def _validate_checkpoint(
     entry = _metadata_entry(metadata, config)
     if entry is None:
         reason = (
-            "The deployed behavioral-cloning checkpoint was not trained for this "
-            "configuration."
+            "The deployed behavioral-cloning checkpoint was not trained for this configuration."
         )
         return (
             CheckpointStatus(False, reason, relative),
-            BCModelInfo(config_name=config.name, available=False, reason=reason, checkpoint=relative),
+            BCModelInfo(
+                config_name=config.name, available=False, reason=reason, checkpoint=relative
+            ),
             None,
         )
     mismatch = _metadata_mismatch(entry, config)
     if mismatch is not None:
         return (
             CheckpointStatus(False, mismatch, relative),
-            BCModelInfo(config_name=config.name, available=False, reason=mismatch, checkpoint=relative),
+            BCModelInfo(
+                config_name=config.name, available=False, reason=mismatch, checkpoint=relative
+            ),
             None,
         )
 
@@ -603,7 +625,9 @@ def _validate_checkpoint(
         )
         return (
             CheckpointStatus(False, reason, relative),
-            BCModelInfo(config_name=config.name, available=False, reason=reason, checkpoint=relative),
+            BCModelInfo(
+                config_name=config.name, available=False, reason=reason, checkpoint=relative
+            ),
             None,
         )
 
@@ -625,8 +649,7 @@ def _validate_checkpoint(
         training=training,
         best_epoch=metadata.get("best_epoch"),
         best_monitor_loss=metadata.get("best_monitor_loss"),
-        observation_version=metadata.get("observation_version")
-        or entry.get("observation_version"),
+        observation_version=metadata.get("observation_version") or entry.get("observation_version"),
     )
     return CheckpointStatus(True, None, relative, parameters), info, solver
 
@@ -639,9 +662,9 @@ def checkpoint_status(
 ) -> CheckpointStatus:
     """Check whether a usable BC checkpoint is deployed for ``config``.
 
-    ``verify=False`` only checks that the file is present and PyTorch is
-    installed.  It never reports an unverified checkpoint as available unless a
-    full load/inference check has already succeeded in this process.
+    ``verify=False`` never loads the model.  It reports a checkpoint as
+    available only when a full load/inference check has already succeeded in
+    this process; otherwise it says the checkpoint is not verified yet.
     """
     relative, path = _resolve_checkpoint(config, root)
     if relative is None or path is None:
@@ -677,17 +700,20 @@ def checkpoint_status(
                 "PyTorch is not installed on this server, so behavioral cloning is unavailable.",
                 relative,
             )
-        return CheckpointStatus(True, None, relative)
+        return CheckpointStatus(False, _BC_UNVERIFIED_REASON, relative)
 
-    with _BC_STATUS_LOCK:
-        cached = _BC_STATUS.get(key)
-        if cached is not None:
-            return cached
+    with _bc_key_lock(key):
+        with _BC_STATUS_LOCK:
+            cached = _BC_STATUS.get(key)
+            if cached is not None:
+                return cached
+        # Heavy work runs without the global lock; only this checkpoint waits.
         status, info, solver = _validate_checkpoint(config, path, relative)
-        _BC_STATUS[key] = status
-        _BC_INFO[key] = info
-        if solver is not None:
-            _BC_SOLVERS[key] = (solver, threading.Lock())
+        with _BC_STATUS_LOCK:
+            _BC_STATUS[key] = status
+            _BC_INFO[key] = info
+            if solver is not None:
+                _BC_SOLVERS[key] = (solver, threading.Lock())
         return status
 
 
@@ -727,9 +753,7 @@ def bc_model_info(
     )
 
 
-def bc_registry(
-    root: str | Path | None = None, *, verify: bool = False
-) -> tuple[BCModelInfo, ...]:
+def bc_registry(root: str | Path | None = None, *, verify: bool = False) -> tuple[BCModelInfo, ...]:
     """Describe every registered BC configuration, in catalog order."""
     catalog = load_catalog(root)
     return tuple(
@@ -740,12 +764,17 @@ def bc_registry(
 
 
 def bc_ready_summary(root: str | Path | None = None) -> dict[str, object]:
-    """Cheap BC health summary for ``/api/ready`` (presence, not full load)."""
+    """Cheap BC health summary for ``/api/ready``; it never loads a model.
+
+    ``available`` counts only checkpoints already verified in this process;
+    ``unverified`` counts those that have not been checked yet.
+    """
     infos = bc_registry(root, verify=False)
     return {
         "torch": _torch_available(),
         "registered": len(infos),
         "available": sum(1 for info in infos if info.available),
+        "unverified": sum(1 for info in infos if info.reason == _BC_UNVERIFIED_REASON),
     }
 
 
@@ -767,15 +796,27 @@ def bc_solver(config: GameConfig, root: str | Path | None = None):
             config.name,
             status.reason or "The behavioral-cloning agent is unavailable.",
         )
-    stat = path.stat()
+    try:
+        stat = path.stat()
+    except OSError as exc:
+        raise BCUnavailableError(
+            config.name,
+            "The behavioral-cloning checkpoint is not deployed on this server.",
+        ) from exc
     key = _cache_key(path, stat, config)
     with _BC_STATUS_LOCK:
         entry = _BC_SOLVERS.get(key)
+    if entry is not None:
+        return entry
+    with _bc_key_lock(key):
+        with _BC_STATUS_LOCK:
+            entry = _BC_SOLVERS.get(key)
         if entry is None:
             solver = _build_bc_solver(config, path)
             _smoke_test(solver, config)
             entry = (solver, threading.Lock())
-            _BC_SOLVERS[key] = entry
+            with _BC_STATUS_LOCK:
+                _BC_SOLVERS[key] = entry
         return entry
 
 
@@ -788,6 +829,34 @@ def bc_select_guess(
     solver, lock = bc_solver(config, root)
     with lock:
         return solver.select_guess(state)  # type: ignore[attr-defined]
+
+
+@dataclass(frozen=True)
+class HintResult:
+    """A hint plus which solver produced it.
+
+    ``solver`` is ``"bc"`` normally.  When the trained agent is unavailable the
+    hint comes from the B4 entropy baseline and ``fallback_reason`` says why, so
+    the player can be told.
+    """
+
+    hint: Hint
+    solver: str
+    fallback_reason: str | None = None
+
+
+def hint_with_fallback(
+    config: GameConfig,
+    state: GameStateView,
+    root: str | Path | None = None,
+) -> HintResult:
+    """BC hint; while BC is unavailable, a clearly labelled B4 hint instead."""
+    try:
+        return HintResult(bc_hint(config, state, root), "bc")
+    except BCUnavailableError as exc:
+        solver = CandidateTieBreakEntropySolver(get_matrix(config), seed=42)
+        hint = replace(_make_hint(solver, state), fallback_reason=exc.reason)
+        return HintResult(hint, "b4", exc.reason)
 
 
 def bc_hint(
@@ -818,6 +887,21 @@ def available_solvers(
     return tuple((key, label) for key, label in SOLVER_LABELS if key != "bc" or has_bc)
 
 
+class _LockedSolver:
+    """Serialises ``select_guess`` calls on a model shared between requests."""
+
+    def __init__(self, solver: object, lock: threading.Lock) -> None:
+        self._solver = solver
+        self._lock = lock
+
+    def select_guess(self, state: GameStateView) -> str:
+        with self._lock:
+            return self._solver.select_guess(state)  # type: ignore[attr-defined]
+
+    def __getattr__(self, name: str):
+        return getattr(self._solver, name)
+
+
 def create_solver(
     config: GameConfig,
     matrix: PatternMatrix,
@@ -837,8 +921,8 @@ def create_solver(
     if key == "b0":
         return RandomGuessSolver(seed=seed)
     if key == "bc":
-        solver, _lock = bc_solver(config, root)
-        return solver  # type: ignore[return-value]
+        solver, lock = bc_solver(config, root)
+        return _LockedSolver(solver, lock)  # type: ignore[return-value]
     raise ValueError(f"Unknown solver key: {key!r}")
 
 

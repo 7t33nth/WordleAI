@@ -112,6 +112,11 @@ export function HomeScreen() {
     catalog && active ? findConfig(catalog, active.config) : null;
   const bcModel = bcStatus?.models.find((model) => model.config === configName) ?? null;
 
+  const retryAll = () => {
+    reloadCatalog();
+    reloadBC();
+  };
+
   const todayKey = localDateKey();
   const activity = useMemo(() => new Set(activityDays), [activityDays]);
   const recentGames = useMemo(
@@ -141,7 +146,7 @@ export function HomeScreen() {
 
   const agentStatusLine = bcError ? (
     <div className="home-agent-status">
-      <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+      <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={retryAll} />
     </div>
   ) : !bcStatus ? (
     <p className="home-agent-status muted small">{t("home.agentChecking")}</p>
@@ -179,7 +184,7 @@ export function HomeScreen() {
             idPrefix="home"
           />
         ) : catalogError ? (
-          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={retryAll} />
         ) : (
           <Loading label={t("common.loading")} />
         )}
@@ -262,7 +267,7 @@ export function HomeScreen() {
             </div>
 
             {catalogError && !configOpen ? (
-              <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+              <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={retryAll} />
             ) : null}
             {error ? <ErrorBox message={error} /> : null}
 
@@ -416,7 +421,7 @@ export function HomeScreen() {
           </div>
 
           {catalogError && !configOpen ? (
-            <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+            <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={retryAll} />
           ) : null}
           {error ? <ErrorBox message={error} /> : null}
 

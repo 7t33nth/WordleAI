@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="l"><rect x="0" y="0" width="256" height="512"/></clipPath>
+    <clipPath id="r"><rect x="256" y="0" width="256" height="512"/></clipPath>
+  </defs>
+  <rect width="256" height="512" fill="#f6f2e9"/>
+  <rect x="256" width="256" height="512" fill="#14140f"/>
+  <g clip-path="url(#l)">
+    <g fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10">
+      <g stroke="#a9770b" stroke-width="40" stroke-linejoin="round">
+        <polyline points="118,432 206,84 294,432"/>
+        <line x1="150" y1="334" x2="262" y2="334"/>
+        <line x1="372" y1="84" x2="372" y2="432"/>
+      </g>
+      <polyline points="112,198 184,358 256,198 328,358 400,198" stroke="#f6f2e9" stroke-width="76" stroke-linecap="square"/>
+      <polyline points="112,198 184,358 256,198 328,358 400,198" stroke="#1d4b39" stroke-width="44" stroke-linecap="square"/>
+    </g></g>
+  <g clip-path="url(#r)">
+    <g fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10">
+      <g stroke="#e0b64a" stroke-width="40" stroke-linejoin="round">
+        <polyline points="118,432 206,84 294,432"/>
+        <line x1="150" y1="334" x2="262" y2="334"/>
+        <line x1="372" y1="84" x2="372" y2="432"/>
+      </g>
+      <polyline points="112,198 184,358 256,198 328,358 400,198" stroke="#14140f" stroke-width="76" stroke-linecap="square"/>
+      <polyline points="112,198 184,358 256,198 328,358 400,198" stroke="#efe7d3" stroke-width="44" stroke-linecap="square"/>
+    </g></g>
+</svg>

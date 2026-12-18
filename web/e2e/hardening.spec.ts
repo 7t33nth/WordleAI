@@ -7,16 +7,19 @@ const DB_NAME = "wordleai-stats";
 
 async function startInfinite(page: Page) {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
-  await page.getByRole("button", { name: "Start game" }).click();
+  await page.locator("#main").getByRole("button", { name: /^(Play|New game)$/ }).click();
   await expect(page).toHaveURL(/#\/game/);
   await expect(page.locator(".board")).toBeVisible();
 }
 
 async function guess(page: Page, word: string) {
+  const used = page.locator(".attempt-dot.used");
+  const before = await used.count();
   await page.keyboard.type(word);
   await page.keyboard.press("Enter");
-  await expect(page.locator(".badges-row")).toContainText(/tries/i);
+  // Wait until the server has accepted the guess instead of sleeping.
+  await expect(used).toHaveCount(before + 1);
+  await page.waitForTimeout(400);
 }
 
 async function finishWithHints(page: Page) {
@@ -27,9 +30,8 @@ async function finishWithHints(page: Page) {
     const hint = page.getByRole("button", { name: "Hint", exact: true });
     if (await hint.isDisabled()) break;
     await hint.click();
-    await page.getByRole("button", { name: "Show hint" }).click();
-    await expect(page.locator(".hint-word")).toBeVisible();
-    await page.getByRole("button", { name: "Use word" }).click();
+    await expect(hint).toBeDisabled();
+    await expect(hint).toBeEnabled();
     await page.getByRole("button", { name: "Enter", exact: true }).click();
     await page.waitForTimeout(900);
   }
@@ -43,9 +45,11 @@ async function nav(page: Page, label: string) {
 }
 
 async function clearStatistics(page: Page) {
-  await nav(page, "Stats");
-  await page.getByRole("button", { name: "Clear statistics" }).click();
+  await page.locator(".topbar-settings").click();
+  await expect(page).toHaveURL(/#\/settings/);
+  await page.getByRole("button", { name: "Delete local statistics" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await nav(page, "Stats");
   await expect(page.locator(".streak-card .stat-value").first()).toHaveText("0");
 }
 
@@ -95,14 +99,14 @@ test.describe("C.1 statistics clearing", () => {
     await expect(page.locator(".floating-continue")).toBeVisible();
     await expect(page.locator(".floating-continue")).toContainText(/Continue/i);
 
-    await page.getByRole("button", { name: /Continue/ }).click();
+    await page.getByRole("button", { name: "Continue game" }).click();
     await expect(page.locator(".board")).toBeVisible();
-    await expect(page.locator(".badges-row")).toContainText(/1/);
+    await expect(page.locator(".attempt-dot.used")).toHaveCount(1);
 
     // The active session itself lives in localStorage and must survive reload.
     await page.reload();
     await expect(page.locator(".board")).toBeVisible();
-    await expect(page.locator(".badges-row")).toContainText(/1/);
+    await expect(page.locator(".attempt-dot.used")).toHaveCount(1);
   });
 
   test("records fresh history and activity for a new game after clearing", async ({ page }) => {
@@ -221,6 +225,8 @@ test.describe("C.2 one-time activity seeding", () => {
     try {
       const losAngeles = await chromium.launchPersistentContext(profile, {
         headless: true,
+        executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+        args: process.env.PW_CHROMIUM_PATH ? ["--no-sandbox"] : [],
         baseURL: "http://127.0.0.1:8000",
         timezoneId: "America/Los_Angeles",
       });
@@ -243,6 +249,8 @@ test.describe("C.2 one-time activity seeding", () => {
 
       const tokyo = await chromium.launchPersistentContext(profile, {
         headless: true,
+        executablePath: process.env.PW_CHROMIUM_PATH || undefined,
+        args: process.env.PW_CHROMIUM_PATH ? ["--no-sandbox"] : [],
         baseURL: "http://127.0.0.1:8000",
         timezoneId: "Asia/Tokyo",
       });

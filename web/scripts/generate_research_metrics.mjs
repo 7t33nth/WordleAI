@@ -32,6 +32,19 @@ function required(value, label) {
   return value;
 }
 
+function confidenceInterval(value, label) {
+  const bounds = required(value, label);
+  if (
+    !Array.isArray(bounds) ||
+    bounds.length !== 2 ||
+    !bounds.every((bound) => typeof bound === "number" && Number.isFinite(bound)) ||
+    bounds[0] > bounds[1]
+  ) {
+    throw new Error(`Invalid confidence interval for ${label}: ${JSON.stringify(bounds)}`);
+  }
+  return bounds;
+}
+
 function failProvenance(label, detail) {
   throw new Error(`Research provenance check failed (${label}): ${detail}`);
 }
@@ -142,7 +155,12 @@ function compactVariant(variant) {
 }
 
 const transferZero = transfer.zero_shot || {};
-const transferFew5 = (transfer.budgets || []).find((budget) => budget.label === "fewshot_5")?.metrics || {};
+// A renamed or missing label must stop the build instead of silently emptying
+// the few-shot results.
+const transferFew5 = required(
+  (transfer.budgets || []).find((budget) => budget.label === "fewshot_5")?.metrics,
+  "transfer few-shot (fewshot_5) metrics",
+);
 const transferDirect = transfer.direct_control?.metrics || {};
 const transferB4 = transfer.b4_baseline?.metrics || {};
 
@@ -223,18 +241,18 @@ const metrics = {
     pairedBcMinusB4: {
       n: required(pairedRaw.n_episodes, "paired.n_episodes"),
       mean: required(pairedRaw.mean_paired_difference, "paired.mean_paired_difference"),
-      ci95: required(pairedRaw.mean_paired_difference_ci95, "paired.ci95"),
+      ci95: confidenceInterval(pairedRaw.mean_paired_difference_ci95, "paired.ci95"),
       bcBetter: required(pairedRaw.first_better_episodes, "paired.first_better_episodes"),
       tied: required(pairedRaw.tied_episodes, "paired.tied_episodes"),
       b4Better: required(pairedRaw.second_better_episodes, "paired.second_better_episodes"),
       includesZero:
-        (required(pairedRaw.mean_paired_difference_ci95, "paired.ci95")[0] ?? 0) <= 0 &&
-        (required(pairedRaw.mean_paired_difference_ci95, "paired.ci95")[1] ?? 0) >= 0,
+        confidenceInterval(pairedRaw.mean_paired_difference_ci95, "paired.ci95")[0] <= 0 &&
+        confidenceInterval(pairedRaw.mean_paired_difference_ci95, "paired.ci95")[1] >= 0,
     },
     pairedPpoMinusBc: {
       n: required(ppoPairedRaw.n_episodes, "ppo paired.n_episodes"),
       mean: required(ppoPairedRaw.mean_paired_difference, "ppo paired.mean"),
-      ci95: required(ppoPairedRaw.mean_paired_difference_ci95, "ppo paired.ci95"),
+      ci95: confidenceInterval(ppoPairedRaw.mean_paired_difference_ci95, "ppo paired.ci95"),
     },
     sameFullTrajectoryShare: required(
       divergenceRaw.same_full_trajectory_share,
@@ -423,10 +441,10 @@ const metrics = {
       comparison: "bc - b4",
       n: pairedRaw.n_episodes,
       mean: pairedRaw.mean_paired_difference,
-      ci95: pairedRaw.mean_paired_difference_ci95,
+      ci95: confidenceInterval(pairedRaw.mean_paired_difference_ci95, "chart paired.ci95"),
       includesZero:
-        (pairedRaw.mean_paired_difference_ci95[0] ?? 0) <= 0 &&
-        (pairedRaw.mean_paired_difference_ci95[1] ?? 0) >= 0,
+        pairedRaw.mean_paired_difference_ci95[0] <= 0 &&
+        pairedRaw.mean_paired_difference_ci95[1] >= 0,
     },
   },
 };

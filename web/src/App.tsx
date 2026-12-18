@@ -12,6 +12,7 @@ import { SiteFooter } from "./components/SiteFooter";
 import { Icon, type IconName } from "./components/Icon";
 import { StreakChip } from "./components/StreakChip";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
+import { useScrollReveal } from "./hooks/useScrollReveal";
 import type { Route } from "./hooks/useHashRoute";
 
 const NAV: {
@@ -42,6 +43,7 @@ export default function App() {
     activityReady,
   } = useApp();
 
+  useScrollReveal(route);
   useDocumentMeta(locale);
 
   useEffect(() => {
@@ -78,15 +80,24 @@ export default function App() {
   }
 
   return (
-    <div className={`app ${immersive ? "app-immersive" : ""} ${showContinue ? "has-continue" : ""}`.trim()}>
+    <div
+      className={`app ${immersive ? "app-immersive" : ""} ${showContinue ? "has-continue" : ""}`.trim()}
+    >
       {!immersive ? (
         <header className="topbar">
           <div className="topbar-inner">
-            <button type="button" className="brand" onClick={() => navigate("home")}>
-              <span className="brand-mark" aria-hidden="true">
-                <span className="brand-tile brand-tile-green">W</span>
-                <span className="brand-tile brand-tile-yellow">A</span>
-              </span>
+            <button
+              type="button"
+              className="brand"
+              onClick={() => navigate("home")}
+            >
+              <img
+                className="brand-logo"
+                src="/icons/logo.svg"
+                alt=""
+                width="32"
+                height="32"
+              />
               <span className="brand-name">
                 Wordle<span>AI</span>
               </span>
@@ -123,6 +134,7 @@ export default function App() {
                 <button
                   type="button"
                   className="button button-secondary button-small install-button"
+                  aria-label={t("install.action")}
                   onClick={() => void install()}
                 >
                   <Icon name="install" size={16} />
@@ -145,13 +157,20 @@ export default function App() {
       {!immersive && updateReady ? (
         <div className="update-banner" role="status">
           <span>{t("pwa.updateBody")}</span>
-          <button type="button" className="button button-secondary button-small" onClick={applyUpdate}>
+          <button
+            type="button"
+            className="button button-secondary button-small"
+            onClick={applyUpdate}
+          >
             {t("pwa.updateAction")}
           </button>
         </div>
       ) : null}
 
-      <main id="main" className={`app-main ${immersive ? "demo-main" : ""}`.trim()}>
+      <main
+        id="main"
+        className={`app-main ${immersive ? "demo-main" : ""}`.trim()}
+      >
         {screen}
       </main>
 

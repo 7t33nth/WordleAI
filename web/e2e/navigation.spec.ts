@@ -30,7 +30,7 @@ test.describe("menu navigation", () => {
     await bar.getByRole("button", { name: "Research" }).click();
     await expect(page).toHaveURL(/#\/lab/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Meet the agent behind the hints/i,
+      /What happens if you train a model/i,
     );
 
     await bar.getByRole("button", { name: "Stats" }).click();
@@ -58,8 +58,8 @@ test.describe("menu navigation", () => {
     await bar.getByRole("button", { name: "Assistant" }).click();
     await expect(page).toHaveURL(/#\/assistant/);
 
-    const input = page.getByLabel("Guess", { exact: true });
-    await input.fill("slate");
+    await page.locator(".assistant-tiles").first().click();
+    await page.keyboard.type("slate");
     await page.getByRole("button", { name: "Add guess" }).click();
 
     await expect(page.locator(".analysis")).toBeVisible({ timeout: 30_000 });

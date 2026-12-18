@@ -29,15 +29,18 @@ function openDb(): Promise<IDBDatabase> {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Could not open IndexedDB"));
+    request.onerror = () =>
+      reject(request.error ?? new Error("Could not open IndexedDB"));
   });
 }
 
 function transactionDone(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB transaction failed"));
-    transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB transaction aborted"));
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction failed"));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction aborted"));
   });
 }
 
@@ -49,7 +52,8 @@ export async function getAllGames(): Promise<GameRecord[]> {
     const request = store.getAll();
     const games = await new Promise<GameRecord[]>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result as GameRecord[]);
-      request.onerror = () => reject(request.error ?? new Error("Could not read games"));
+      request.onerror = () =>
+        reject(request.error ?? new Error("Could not read games"));
     });
     await transactionDone(transaction);
     return games.sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
@@ -82,6 +86,30 @@ export async function putGames(records: GameRecord[]): Promise<void> {
   }
 }
 
+/** Writes games and their activity days in ONE transaction: both land or neither. */
+export async function putGamesWithActivityDays(
+  records: GameRecord[],
+  days: readonly string[],
+): Promise<void> {
+  const normalized = normalizeActivityDays(days);
+  if (records.length === 0 && normalized.length === 0) return;
+  const db = await openDb();
+  try {
+    const transaction = db.transaction(
+      [GAMES_STORE, ACTIVITY_STORE],
+      "readwrite",
+    );
+    const games = transaction.objectStore(GAMES_STORE);
+    const activity = transaction.objectStore(ACTIVITY_STORE);
+    for (const record of records) games.put(record);
+    for (const day of normalized)
+      activity.put({ date: day } satisfies ActivityRecord);
+    await transactionDone(transaction);
+  } finally {
+    db.close();
+  }
+}
+
 export async function getAllActivityDays(): Promise<string[]> {
   const db = await openDb();
   try {
@@ -89,7 +117,8 @@ export async function getAllActivityDays(): Promise<string[]> {
     const request = transaction.objectStore(ACTIVITY_STORE).getAll();
     const records = await new Promise<ActivityRecord[]>((resolve, reject) => {
       request.onsuccess = () => resolve(request.result as ActivityRecord[]);
-      request.onerror = () => reject(request.error ?? new Error("Could not read activity days"));
+      request.onerror = () =>
+        reject(request.error ?? new Error("Could not read activity days"));
     });
     await transactionDone(transaction);
     return normalizeActivityDays(records.map((record) => record.date));
@@ -103,7 +132,9 @@ export async function putActivityDay(day: string): Promise<void> {
   const db = await openDb();
   try {
     const transaction = db.transaction(ACTIVITY_STORE, "readwrite");
-    transaction.objectStore(ACTIVITY_STORE).put({ date: day } satisfies ActivityRecord);
+    transaction
+      .objectStore(ACTIVITY_STORE)
+      .put({ date: day } satisfies ActivityRecord);
     await transactionDone(transaction);
   } finally {
     db.close();
@@ -117,7 +148,8 @@ export async function putActivityDays(days: readonly string[]): Promise<void> {
   try {
     const transaction = db.transaction(ACTIVITY_STORE, "readwrite");
     const store = transaction.objectStore(ACTIVITY_STORE);
-    for (const day of normalized) store.put({ date: day } satisfies ActivityRecord);
+    for (const day of normalized)
+      store.put({ date: day } satisfies ActivityRecord);
     await transactionDone(transaction);
   } finally {
     db.close();
@@ -127,7 +159,10 @@ export async function putActivityDays(days: readonly string[]): Promise<void> {
 export async function clearAllLocalData(): Promise<void> {
   const db = await openDb();
   try {
-    const transaction = db.transaction([GAMES_STORE, ACTIVITY_STORE], "readwrite");
+    const transaction = db.transaction(
+      [GAMES_STORE, ACTIVITY_STORE],
+      "readwrite",
+    );
     transaction.objectStore(GAMES_STORE).clear();
     transaction.objectStore(ACTIVITY_STORE).clear();
     await transactionDone(transaction);

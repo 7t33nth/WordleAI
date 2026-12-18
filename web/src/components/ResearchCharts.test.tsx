@@ -58,12 +58,12 @@ describe("ResearchCharts", () => {
     const paired = screen.getByTestId("chart-paired-difference");
     for (const card of [mean, dist, latency, paired]) {
       expect(card).toBeInTheDocument();
-      expect(within(card).getByText("Metric")).toBeInTheDocument();
+      expect(within(card).getByText("What we measure")).toBeInTheDocument();
       expect(within(card).getByText("Units")).toBeInTheDocument();
-      expect(within(card).getByText("Configuration")).toBeInTheDocument();
-      expect(within(card).getByText("Sample")).toBeInTheDocument();
-      expect(within(card).getByText("Comparator / conditions")).toBeInTheDocument();
-      expect(within(card).getByText("Source")).toBeInTheDocument();
+      expect(within(card).getByText("Game mode")).toBeInTheDocument();
+      expect(within(card).getByText("Number of games")).toBeInTheDocument();
+      expect(within(card).getByText("Compared with")).toBeInTheDocument();
+      expect(within(card).getByText("Where the data comes from")).toBeInTheDocument();
       expect(
         within(card).getByText("results/analysis/stage4/metrics.json"),
       ).toBeInTheDocument();
@@ -123,22 +123,22 @@ describe("ResearchCharts", () => {
     const zeroLine = within(paired).getByTestId("paired-zero-line");
     expect(zeroLine).toBeVisible();
     expect(zeroLine).toHaveStyle({ left: "50%" });
-    expect(within(paired).getByText(/includes 0/i)).toBeInTheDocument();
-    expect(within(paired).getByText(/no proven superiority/i)).toBeInTheDocument();
+    expect(within(paired).getByText(/includes zero/i)).toBeInTheDocument();
+    expect(within(paired).getByText(/cannot say one is better/i)).toBeInTheDocument();
   });
 
   it("localizes labels, units and aria names without losing values", () => {
     setLocale("ru");
     render(<ResearchCharts />);
 
-    expect(screen.getByText(/Среднее число попыток: BC и базовые алгоритмы/)).toBeInTheDocument();
-    expect(screen.getByText(/Распределение попыток: BC и B4/)).toBeInTheDocument();
-    expect(screen.getByText(/Задержка инференса \(p95\): BC, B4, PPO/)).toBeInTheDocument();
-    expect(screen.getByText(/Парная разница числа попыток/)).toBeInTheDocument();
+    expect(screen.getByText(/Сколько попыток нужно в среднем/)).toBeInTheDocument();
+    expect(screen.getByText(/За сколько попыток заканчиваются партии/)).toBeInTheDocument();
+    expect(screen.getByText(/Как быстро делается ход/)).toBeInTheDocument();
+    expect(screen.getByText(/Разница между нейросетью и B4 в одной и той же партии/)).toBeInTheDocument();
     expect(screen.getByText("миллисекунды (мс)")).toBeInTheDocument();
     expect(screen.getByText("попытки (разница)")).toBeInTheDocument();
     expect(screen.getByText(/Логарифмическая шкала, мс/)).toBeInTheDocument();
-    expect(screen.getByText(/95% ДИ включает 0/)).toBeInTheDocument();
+    expect(screen.getByText(/включает ноль/)).toBeInTheDocument();
     expect(screen.getByText("1 000")).toBeInTheDocument();
 
     const meanImg = within(screen.getByTestId("chart-mean-attempts")).getByRole("img");

@@ -114,6 +114,9 @@ class Settings:
     web_dist: Path | None = None
     session_secret_source: str = "environment"
     session_secret: bytes | None = None
+    # Where a generated (non-production) secret is kept. Containers point this
+    # at the persistent volume so a redeploy does not invalidate saved games.
+    session_secret_file: Path | None = None
     environment: str = "development"
     cors_origins: tuple[str, ...] = ()
     max_benchmark_episodes: int = 20
@@ -127,6 +130,7 @@ class Settings:
     matrix_cache_max_bytes: int = 256 * 1024 * 1024
     rate_limit_max_keys: int = 4096
     trust_proxy: bool = False
+    trusted_proxy_hops: int = 1
 
     def __post_init__(self) -> None:
         root = Path(self.project_root).expanduser().resolve()
@@ -151,7 +155,12 @@ class Settings:
                     "Set a random value of at least 32 bytes and keep it stable "
                     "across restarts and instances."
                 )
-            secret, source = _read_or_create_secret(root / "data" / "cache" / "session_secret")
+            secret_file = (
+                self._resolve(root, self.session_secret_file)
+                if self.session_secret_file is not None
+                else root / "data" / "cache" / "session_secret"
+            )
+            secret, source = _read_or_create_secret(secret_file)
             object.__setattr__(self, "session_secret", secret)
             object.__setattr__(self, "session_secret_source", source)
         else:
@@ -201,11 +210,13 @@ class Settings:
 
         session_secret_raw = os.getenv("WORDLE_SESSION_SECRET", "")
         session_db = os.getenv("WORDLE_SESSION_DB", "").strip()
+        secret_file = os.getenv("WORDLE_SESSION_SECRET_FILE", "").strip()
         web_dist = os.getenv("WORDLE_WEB_DIST", "").strip()
 
         return cls(
             project_root=project_root,
             session_db=Path(session_db) if session_db else None,
+            session_secret_file=Path(secret_file) if secret_file else None,
             web_dist=Path(web_dist) if web_dist else None,
             session_secret=session_secret_raw.encode("utf-8") if session_secret_raw else None,
             session_secret_source="environment" if session_secret_raw else "generated-file",
@@ -225,4 +236,5 @@ class Settings:
             ),
             rate_limit_max_keys=max(128, _env_int("WORDLE_RATE_LIMIT_MAX_KEYS", 4096)),
             trust_proxy=_env_bool("WORDLE_TRUST_PROXY", False),
+            trusted_proxy_hops=max(1, _env_int("WORDLE_TRUSTED_PROXY_HOPS", 1)),
         )

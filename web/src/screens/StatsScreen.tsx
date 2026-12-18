@@ -16,6 +16,7 @@ import { addDays, localDateKey, parseDateKey } from "../lib/localDate";
 import { formatDecimal, pluralKey } from "../lib/plural";
 import { EmptyState, ErrorBox } from "../components/Feedback";
 import { Icon } from "../components/Icon";
+import { Modal } from "../components/Modal";
 import { copyText } from "../lib/clipboard";
 import type { GameRecord } from "../types";
 
@@ -34,6 +35,8 @@ function recordLabel(
   )} · ${modeLabel(record.mode, t)}`;
 }
 
+const HISTORY_PREVIEW = 5;
+
 export function StatsScreen() {
   const {
     t,
@@ -45,8 +48,12 @@ export function StatsScreen() {
     activityDays,
     streak,
   } = useApp();
-  const [filter, setFilter] = useState<StatsFilter>({ ...EMPTY_FILTER, assistanceType: "all" });
+  const [filter, setFilter] = useState<StatsFilter>({
+    ...EMPTY_FILTER,
+    assistanceType: "all",
+  });
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const filtered = useMemo(() => filterGames(games, filter), [games, filter]);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
@@ -66,7 +73,9 @@ export function StatsScreen() {
       const key = addDays(todayKey, index - 13);
       if (!key) return null;
       const parts = parseDateKey(key);
-      const date = parts ? new Date(parts.year, parts.month - 1, parts.day) : new Date();
+      const date = parts
+        ? new Date(parts.year, parts.month - 1, parts.day)
+        : new Date();
       return {
         key,
         label: labels.format(date),
@@ -83,6 +92,64 @@ export function StatsScreen() {
       window.setTimeout(() => setCopiedId(null), 1600);
     }
   };
+
+  const renderRecord = (record: GameRecord) => (
+    <li key={record.id} className="history-item">
+      <details>
+        <summary className="history-summary">
+          <span className="history-date">
+            {formatDate(record.finishedAt, locale)}
+          </span>
+          <span className="history-config">
+            {recordLabel(record, locale, t)}
+          </span>
+          <span className="history-badges">
+            <span
+              className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
+            >
+              {record.won
+                ? t(
+                    pluralKey(locale, record.attempts, {
+                      one: "common.tryOne",
+                      few: "common.tryFew",
+                      many: "common.tryMany",
+                    }),
+                    { n: record.attempts },
+                  )
+                : t("common.lost")}
+            </span>
+            {record.assisted && !record.aiPlayed ? (
+              <span className="badge badge-assisted">
+                {t("common.assisted")}
+              </span>
+            ) : null}
+            {record.aiPlayed ? (
+              <span className="badge badge-ai">{t("stats.filterAI")}</span>
+            ) : null}
+            {!record.assisted && !record.aiPlayed ? (
+              <span className="badge badge-self">{t("stats.filterSelf")}</span>
+            ) : null}
+          </span>
+          <span className="history-chevron" aria-hidden="true">
+            <Icon name="chevron-down" size={15} />
+          </span>
+        </summary>
+        <div className="history-body">
+          <pre className="emoji-result">{shareText(record, locale)}</pre>
+          <p className="muted small">
+            {t("common.answer")}: <strong>{record.answer}</strong>
+          </p>
+          <button
+            type="button"
+            className="button button-ghost button-small"
+            onClick={() => void copy(record)}
+          >
+            {copiedId === record.id ? t("common.copied") : t("common.copy")}
+          </button>
+        </div>
+      </details>
+    </li>
+  );
 
   return (
     <div className="screen stats-screen">
@@ -104,7 +171,11 @@ export function StatsScreen() {
       </header>
 
       {gamesError ? (
-        <ErrorBox message={gamesError} actionLabel={t("common.retry")} onAction={reloadGames} />
+        <ErrorBox
+          message={gamesError}
+          actionLabel={t("common.retry")}
+          onAction={reloadGames}
+        />
       ) : null}
 
       <div className="stats-overview">
@@ -133,7 +204,10 @@ export function StatsScreen() {
               <span>{t("stats.recentActivity")}</span>
               <small>{t("stats.last14Days")}</small>
             </div>
-            <div className="activity-grid" aria-label={t("stats.recentActivity")}>
+            <div
+              className="activity-grid"
+              aria-label={t("stats.recentActivity")}
+            >
               {recentDays.map((day) => (
                 <span
                   key={day.key}
@@ -175,7 +249,9 @@ export function StatsScreen() {
               <Icon name="bolt" size={18} />
             </span>
             <span className="stat-value">
-              {stats.avgAttempts === 0 ? "—" : formatDecimal(stats.avgAttempts, locale)}
+              {stats.avgAttempts === 0
+                ? "—"
+                : formatDecimal(stats.avgAttempts, locale)}
             </span>
             <span className="stat-label">{t("stats.avgAttempts")}</span>
           </div>
@@ -202,7 +278,10 @@ export function StatsScreen() {
             <select
               value={filter.language}
               onChange={(event) =>
-                setFilter((current) => ({ ...current, language: event.target.value }))
+                setFilter((current) => ({
+                  ...current,
+                  language: event.target.value,
+                }))
               }
             >
               <option value="all">{t("common.all")}</option>
@@ -218,7 +297,10 @@ export function StatsScreen() {
             <select
               value={filter.length}
               onChange={(event) =>
-                setFilter((current) => ({ ...current, length: event.target.value }))
+                setFilter((current) => ({
+                  ...current,
+                  length: event.target.value,
+                }))
               }
             >
               <option value="all">{t("common.all")}</option>
@@ -241,7 +323,10 @@ export function StatsScreen() {
             <select
               value={filter.mode}
               onChange={(event) =>
-                setFilter((current) => ({ ...current, mode: event.target.value }))
+                setFilter((current) => ({
+                  ...current,
+                  mode: event.target.value,
+                }))
               }
             >
               <option value="all">{t("common.all")}</option>
@@ -257,7 +342,10 @@ export function StatsScreen() {
             <select
               value={filter.assistanceType}
               onChange={(event) =>
-                setFilter((current) => ({ ...current, assistanceType: event.target.value }))
+                setFilter((current) => ({
+                  ...current,
+                  assistanceType: event.target.value,
+                }))
               }
             >
               <option value="all">{t("common.all")}</option>
@@ -279,7 +367,9 @@ export function StatsScreen() {
               <div>
                 <h2>{t("stats.distribution")}</h2>
               </div>
-              <span className="badge badge-primary">{t("stats.wins")}: {stats.wins}</span>
+              <span className="badge badge-primary">
+                {t("stats.wins")}: {stats.wins}
+              </span>
             </div>
             <div className="distribution">
               {stats.distribution.map((count, index) => (
@@ -288,7 +378,9 @@ export function StatsScreen() {
                   <div className="distribution-track">
                     <div
                       className="distribution-bar"
-                      style={{ width: `${Math.max(4, (count / maxDistribution) * 100)}%` }}
+                      style={{
+                        width: `${Math.max(4, (count / maxDistribution) * 100)}%`,
+                      }}
                     />
                   </div>
                   <span className="distribution-count">{count}</span>
@@ -296,7 +388,8 @@ export function StatsScreen() {
               ))}
             </div>
             <p className="muted small distribution-note">
-              {t("stats.averageWins")} {t("stats.assistedGames", { n: stats.assisted })}
+              {t("stats.averageWins")}{" "}
+              {t("stats.assistedGames", { n: stats.assisted })}
             </p>
           </section>
 
@@ -306,76 +399,51 @@ export function StatsScreen() {
                 <h2>{t("stats.history")}</h2>
               </div>
               <span className="muted small">
-            {t(
-              pluralKey(locale, filtered.length, {
-                one: "stats.showingOne",
-                few: "stats.showingFew",
-                many: "stats.showingMany",
-              }),
-              { n: filtered.length },
-            )}
-          </span>
+                {t(
+                  pluralKey(locale, filtered.length, {
+                    one: "stats.showingOne",
+                    few: "stats.showingFew",
+                    many: "stats.showingMany",
+                  }),
+                  { n: filtered.length },
+                )}
+              </span>
             </div>
             {filtered.length === 0 ? (
               <EmptyState title={t("stats.noHistory")} />
             ) : (
-              <ul className="history-list">
-                {filtered.map((record) => (
-                  <li key={record.id} className="history-item">
-                    <details>
-                      <summary className="history-summary">
-                        <span className="history-date">{formatDate(record.finishedAt, locale)}</span>
-                        <span className="history-config">{recordLabel(record, locale, t)}</span>
-                        <span className="history-badges">
-                          <span
-                            className={`badge ${record.won ? "badge-success" : "badge-danger"}`}
-                          >
-                            {record.won
-                              ? t(
-                                  pluralKey(locale, record.attempts, {
-                                    one: "common.tryOne",
-                                    few: "common.tryFew",
-                                    many: "common.tryMany",
-                                  }),
-                                  { n: record.attempts },
-                                )
-                              : t("common.lost")}
-                          </span>
-                          {record.assisted && !record.aiPlayed ? (
-                            <span className="badge badge-assisted">{t("common.assisted")}</span>
-                          ) : null}
-                          {record.aiPlayed ? (
-                            <span className="badge badge-ai">{t("stats.filterAI")}</span>
-                          ) : null}
-                          {!record.assisted && !record.aiPlayed ? (
-                            <span className="badge badge-self">{t("stats.filterSelf")}</span>
-                          ) : null}
-                        </span>
-                        <span className="history-chevron" aria-hidden="true">
-                          <Icon name="chevron-down" size={15} />
-                        </span>
-                      </summary>
-                      <div className="history-body">
-                        <pre className="emoji-result">{shareText(record, locale)}</pre>
-                        <p className="muted small">
-                          {t("common.answer")}: <strong>{record.answer}</strong>
-                        </p>
-                        <button
-                          type="button"
-                          className="button button-ghost button-small"
-                          onClick={() => void copy(record)}
-                        >
-                          {copiedId === record.id ? t("common.copied") : t("common.copy")}
-                        </button>
-                      </div>
-                    </details>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="history-list">
+                  {filtered.slice(0, HISTORY_PREVIEW).map(renderRecord)}
+                </ul>
+                {filtered.length > HISTORY_PREVIEW ? (
+                  <button
+                    type="button"
+                    className="button button-secondary history-more"
+                    onClick={() => setHistoryOpen(true)}
+                  >
+                    {t("stats.historyMore", {
+                      n: filtered.length - HISTORY_PREVIEW,
+                    })}
+                    <Icon name="chevron-down" size={15} />
+                  </button>
+                ) : null}
+              </>
             )}
           </section>
         </div>
       )}
+      {historyOpen ? (
+        <Modal
+          title={t("stats.historyAllTitle")}
+          closeLabel={t("common.close")}
+          onClose={() => setHistoryOpen(false)}
+        >
+          <ul className="history-list history-list-modal">
+            {filtered.slice(HISTORY_PREVIEW).map(renderRecord)}
+          </ul>
+        </Modal>
+      ) : null}
     </div>
   );
 }

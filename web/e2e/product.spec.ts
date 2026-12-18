@@ -2,16 +2,19 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function startInfinite(page: Page) {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
-  await page.getByRole("button", { name: "Start game" }).click();
+  await page.locator("#main").getByRole("button", { name: /^(Play|New game)$/ }).click();
   await expect(page).toHaveURL(/#\/game/);
   await expect(page.locator(".board")).toBeVisible();
 }
 
 async function guess(page: Page, word: string) {
+  const used = page.locator(".attempt-dot.used");
+  const before = await used.count();
   await page.keyboard.type(word);
   await page.keyboard.press("Enter");
-  await expect(page.locator(".badges-row")).toContainText(/tries/i);
+  // Wait until the server has accepted the guess instead of sleeping.
+  await expect(used).toHaveCount(before + 1);
+  await page.waitForTimeout(400);
 }
 
 async function finishWithHints(page: Page) {
@@ -22,9 +25,8 @@ async function finishWithHints(page: Page) {
     const hint = page.getByRole("button", { name: "Hint", exact: true });
     if (await hint.isDisabled()) break;
     await hint.click();
-    await page.getByRole("button", { name: "Show hint" }).click();
-    await expect(page.locator(".hint-word")).toBeVisible();
-    await page.getByRole("button", { name: "Use word" }).click();
+    await expect(hint).toBeDisabled();
+    await expect(hint).toBeEnabled();
     await page.getByRole("button", { name: "Enter", exact: true }).click();
     await page.waitForTimeout(900);
   }
@@ -58,30 +60,29 @@ test.describe("infinite game", () => {
 
     await page.reload();
     await expect(page.locator(".board")).toBeVisible();
-    await expect(page.locator(".badges-row")).toContainText(/1/);
+    await expect(page.locator(".attempt-dot.used")).toHaveCount(1);
 
     const hintResponse = page.waitForResponse(
       (response) =>
         response.url().endsWith("/hint") && response.request().method() === "POST",
     );
     await page.getByRole("button", { name: "Hint", exact: true }).click();
-    await page.getByRole("button", { name: "Show hint" }).click();
     const hintBody = await (await hintResponse).json();
     expect(hintBody.state.answer).toBeNull();
     expect(hintBody.state.assisted).toBe(true);
-    await expect(page.locator(".hint-word")).toBeVisible();
     await expect(page.locator(".badge-assisted")).toBeVisible();
-    await page.getByRole("button", { name: "Use word" }).click();
+    await expect(page.getByRole("button", { name: "Hint", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Enter", exact: true }).click();
     await page.waitForTimeout(700);
 
     await finishWithHints(page);
     await expect(page.locator(".result-card")).toBeVisible();
-    await expect(page.getByText(/Assisted/i).first()).toBeVisible();
+    await expect(page.locator(".badge-assisted").first()).toBeVisible();
   });
 
   test("rejects an invalid word with visible feedback", async ({ page }) => {
     await startInfinite(page);
+    await expect(page.locator(".attempt-progress")).toBeVisible();
     await page.keyboard.type("zz");
     await page.keyboard.press("Enter");
     await expect(page.locator(".form-error")).toContainText(/correct length|valid letters/i);
@@ -107,14 +108,15 @@ test.describe("infinite game", () => {
 test.describe("configuration cards", () => {
   test("selects a language with the keyboard and starts that game", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+    await page.locator("#main").getByRole("button", { name: "Configure" }).click();
 
     const language = page.getByRole("listbox", { name: "Word language" });
     await language.getByRole("option", { name: /English/ }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".config-summary")).toContainText(/Russian/);
 
-    await page.getByRole("button", { name: "Start game" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
+    await page.locator("#main").getByRole("button", { name: "Play", exact: true }).click();
     await expect(page).toHaveURL(/#\/game/);
     await expect(page.locator(".board")).toBeVisible();
     await expect(page.locator(".game-title")).toContainText(/Russian/);
@@ -122,7 +124,7 @@ test.describe("configuration cards", () => {
 
   test("disables unavailable combinations and keeps one card per option", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+    await page.locator("#main").getByRole("button", { name: "Configure" }).click();
 
     const summary = page.locator(".config-summary");
     await expect(summary).toContainText(/English/);
@@ -133,28 +135,22 @@ test.describe("configuration cards", () => {
     await expect(languageOptions).toHaveCount(2);
     await expect(languageOptions.nth(0)).toHaveAttribute("aria-selected", "true");
 
-    // Russian exists only with 5-letter words in the production catalog, so the
-    // 4-letter card must become visibly unavailable instead of disappearing or
-    // duplicating an option.
+    // Russian exists only with 5-letter words in the production catalog: the
+    // other length cards are hidden and a note explains why.
     await page.getByRole("option", { name: /Russian/ }).click();
     await expect(summary).toContainText(/Russian/);
-    await expect(page.getByRole("option", { name: /4 letters/ })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    await expect(page.getByRole("option", { name: "4 letters" })).toHaveCount(0);
+    await expect(page.getByText(/supports 5-letter words only/i)).toBeVisible();
 
     await page.getByRole("option", { name: /English/ }).click();
-    await expect(page.getByRole("option", { name: /4 letters/ })).not.toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    await expect(page.getByRole("option", { name: "4 letters" })).toHaveCount(1);
   });
 });
 
 test.describe("BC live demo", () => {
   test("streams a real BC trajectory and stops cleanly", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Watch AI live" }).first().click();
+    await page.getByRole("button", { name: "How the AI plays" }).first().click();
     await expect(page).toHaveURL(/#\/demo/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Live AI Demo/i);
     await expect(page.locator(".bottom-nav")).toHaveCount(0);
@@ -177,17 +173,17 @@ test.describe("AI Lab", () => {
     await nav(page, "Research");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      /Meet the agent behind the hints/i,
+      /What happens if you train a model/i,
     );
     await expect(page.getByRole("tab", { name: /benchmark/i })).toHaveCount(0);
-    await expect(page.getByText(/Four findings, with context/i)).toBeVisible();
+    await expect(page.getByText(/Verified results/i)).toBeVisible();
 
-    const research = page.getByRole("link", { name: /explore the research/i }).first();
+    const research = page.getByRole("link", { name: /Open research site/i }).first();
     await expect(research).toHaveAttribute("href", "https://7t33nth.github.io/WordleAI/");
     await expect(research).toHaveAttribute("target", "_blank");
     await expect(research).toHaveAttribute("rel", "noopener noreferrer");
 
-    await page.getByRole("button", { name: /Watch the live demo/i }).click();
+    await page.getByRole("button", { name: /Open Live Demo/i }).click();
     await expect(page).toHaveURL(/#\/demo/);
   });
 });
@@ -202,7 +198,7 @@ test.describe("game streak", () => {
     await expect(page.locator(".streak-chip")).toContainText("1");
 
     // A second accepted guess on the same local date must not increment it.
-    await page.getByRole("button", { name: /Continue/ }).click();
+    await page.getByRole("button", { name: "Continue game" }).click();
     await expect(page.locator(".board")).toBeVisible();
     await guess(page, "crane");
     await nav(page, "Play");

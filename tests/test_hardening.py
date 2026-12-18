@@ -92,15 +92,21 @@ def test_hint_and_guess_do_not_overwrite_each_other(tmp_path: Path) -> None:
         barrier.wait()
         return game_service.submit_guess(store, guess_live, "slate")
 
+    hint_succeeded = True
     with ThreadPoolExecutor(max_workers=2) as pool:
         hint_future = pool.submit(hint)
         guess_future = pool.submit(guess)
-        hint_future.result()
+        try:
+            hint_future.result()
+        except game_service.StaleStateError:
+            # The guess won the race: the hint described the older board.
+            hint_succeeded = False
         guess_future.result()
 
     stored = store.get(session_id)
     assert stored is not None
-    assert stored.assisted is True
+    # A hint the player never receives must not mark the game as assisted.
+    assert stored.assisted is hint_succeeded
     assert stored.guesses == ("slate",)
     store.close()
 
@@ -391,4 +397,39 @@ def test_sqlite_schema_migrates_old_database(tmp_path: Path) -> None:
     # Legacy Daily rows are disposable server state and are removed on migration.
     assert store.get("old-daily") is None
     assert store.count() == 1
+    store.close()
+
+
+def test_failed_hint_does_not_mark_the_game_assisted(tmp_path: Path, monkeypatch) -> None:
+    store = SessionStore(tmp_path / "sessions.sqlite3")
+    session_id = _create_session(store)
+    live = game_service.open_game(store, session_id)
+
+    def unavailable(*_args, **_kwargs):
+        raise RuntimeError("BC is unavailable")
+
+    monkeypatch.setattr(game_service, "hint_with_fallback", unavailable)
+    with pytest.raises(RuntimeError):
+        game_service.make_hint(store, live)
+
+    stored = store.get(session_id)
+    assert stored is not None
+    assert stored.assisted is False
+    store.close()
+
+
+def test_hint_on_a_finished_game_does_not_mark_it_assisted(tmp_path: Path) -> None:
+    store = SessionStore(tmp_path / "sessions.sqlite3")
+    session_id = _create_session(store)
+    live = game_service.open_game(store, session_id)
+    answer = live.record.answer
+    game_service.submit_guess(store, live, answer)
+
+    finished = game_service.open_game(store, session_id)
+    with pytest.raises(game_service.GameOverError):
+        game_service.make_hint(store, finished)
+
+    stored = store.get(session_id)
+    assert stored is not None
+    assert stored.assisted is False
     store.close()

@@ -56,6 +56,8 @@ export interface Hint {
   assisted: boolean;
   solver: string;
   model_label: string;
+  /** Set when the hint came from the B4 backup because the trained agent was unavailable. */
+  fallback_reason?: string | null;
 }
 
 export interface HintResponse {

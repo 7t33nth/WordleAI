@@ -49,6 +49,10 @@ CREATE INDEX IF NOT EXISTS sessions_client
 """
 
 
+class ClientSessionLimitError(Exception):
+    """A client already created too many sessions in the rolling window."""
+
+
 @dataclass(frozen=True)
 class StoredSession:
     id: str
@@ -135,10 +139,24 @@ class SessionStore:
         config_name: str,
         answer: str,
         client_id: str | None = None,
+        max_for_client: int | None = None,
+        window_hours: int = 24,
     ) -> StoredSession:
+        """Create a session.
+
+        When ``max_for_client`` is given, the per-client cap is checked and the
+        row inserted under one lock, so a burst of parallel requests cannot go
+        past the cap.
+        """
         session_id = secrets.token_urlsafe(18)
         now = _now()
         with self._lock:
+            if (
+                max_for_client is not None
+                and client_id is not None
+                and self.count_for_client_since(client_id, hours=window_hours) >= max_for_client
+            ):
+                raise ClientSessionLimitError(client_id)
             self._connection.execute(
                 """
                 INSERT INTO sessions
@@ -197,17 +215,29 @@ class SessionStore:
             ).fetchone()
         return _row_to_session(row) if row is not None else None
 
-    def mark_assisted(self, session_id: str) -> StoredSession | None:
+    def mark_assisted(
+        self, session_id: str, *, expected_version: int | None = None
+    ) -> StoredSession | None:
         """Set the assisted flag without touching guesses or the version.
 
         Hint requests must never overwrite a concurrent guess, so this update is
-        deliberately independent from :meth:`save_guesses`.
+        deliberately independent from :meth:`save_guesses`.  With
+        ``expected_version`` the flag is set only if the game has not moved on
+        since the hint was computed; ``None`` then means missing or changed.
         """
         with self._lock:
-            self._connection.execute(
-                "UPDATE sessions SET assisted = 1, updated_at = ? WHERE id = ?",
-                (_now(), session_id),
-            )
+            if expected_version is None:
+                self._connection.execute(
+                    "UPDATE sessions SET assisted = 1, updated_at = ? WHERE id = ?",
+                    (_now(), session_id),
+                )
+            else:
+                cursor = self._connection.execute(
+                    "UPDATE sessions SET assisted = 1, updated_at = ? WHERE id = ? AND version = ?",
+                    (_now(), session_id, expected_version),
+                )
+                if cursor.rowcount == 0:
+                    return None
             row = self._connection.execute(
                 "SELECT * FROM sessions WHERE id = ?", (session_id,)
             ).fetchone()
@@ -215,7 +245,7 @@ class SessionStore:
 
     def mark_ai_played(self, session_id: str) -> StoredSession | None:
         """Set the ai_played flag without touching guesses or the version.
-        
+
         This marks a game that was auto-completed by AI.
         """
         with self._lock:

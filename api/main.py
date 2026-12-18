@@ -56,7 +56,7 @@ from .schemas import (
     SolverInfoOut,
 )
 from .settings import Settings
-from .store import SessionStore
+from .store import ClientSessionLimitError, SessionStore
 from .tokens import issue_session_token, verify_session_token
 
 CLIENT_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
@@ -75,16 +75,26 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._max_keys = max(128, max_keys)
         self._operations = 0
+        self._last_prune = 0.0
 
     def allow(self, key: str, limit: int, window_seconds: float) -> bool:
         now = time.monotonic()
         with self._lock:
+            # Prune before looking the key up, so pruning can never drop the
+            # entry that is about to be counted.
+            self._operations += 1
+            if self._operations % 256 == 0:
+                self._prune(now, window_seconds)
+
             events = self._events.get(key)
             if events is None:
                 if len(self._events) >= self._max_keys:
-                    self._prune(now, window_seconds)
-                if len(self._events) >= self._max_keys:
-                    self._events.popitem(last=False)
+                    # At most one full scan per second: a flood of new keys
+                    # must not make every request scan the whole table.
+                    if now - self._last_prune >= 1.0:
+                        self._prune(now, window_seconds)
+                    if len(self._events) >= self._max_keys:
+                        self._events.popitem(last=False)
                 events = deque(maxlen=max(1, limit))
                 self._events[key] = events
             else:
@@ -92,16 +102,13 @@ class RateLimiter:
                 while events and now - events[0] > window_seconds:
                     events.popleft()
 
-            self._operations += 1
-            if self._operations % 256 == 0:
-                self._prune(now, window_seconds)
-
             if len(events) >= limit:
                 return False
             events.append(now)
             return True
 
     def _prune(self, now: float, window_seconds: float) -> None:
+        self._last_prune = now
         stale = [
             key
             for key, events in self._events.items()
@@ -135,11 +142,17 @@ def _client_id(
 
 def _client_ip(request: Request, settings: Settings) -> str:
     if settings.trust_proxy:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        candidate = forwarded.split(",")[0].strip()
-        if candidate:
+        # Each trusted proxy appends the address it saw, so only the entries
+        # from the right are trustworthy; the leftmost one is client-supplied.
+        forwarded = [
+            part.strip()
+            for part in request.headers.get("x-forwarded-for", "").split(",")
+            if part.strip()
+        ]
+        hops = max(1, settings.trusted_proxy_hops)
+        if len(forwarded) >= hops:
             try:
-                return str(ipaddress.ip_address(candidate))
+                return str(ipaddress.ip_address(forwarded[-hops]))
             except ValueError:
                 pass
     if request.client is not None and request.client.host:
@@ -159,12 +172,15 @@ def _rate_limit(
         if not settings.rate_limit_enabled:
             return
 
+        # The IP key goes first: a request the IP limit refuses must not insert
+        # a fresh client key, or a flood of made-up X-Client-Id values could
+        # push other clients' counters out of the bounded table.
         keys: list[str] = []
+        if per_ip:
+            keys.append(f"ip:{_client_ip(request, settings)}")
         raw_client = request.headers.get("x-client-id")
         if raw_client and CLIENT_ID_PATTERN.fullmatch(raw_client):
             keys.append(f"client:{raw_client}")
-        if per_ip:
-            keys.append(f"ip:{_client_ip(request, settings)}")
         if not keys:
             keys.append("anonymous")
 
@@ -292,7 +308,16 @@ async def _run_ai(
             },
         ) from exc
 
+    gate = threading.Lock()
+    flags = {"started": False, "cancelled": False}
+
     def run():
+        with gate:
+            if flags["cancelled"]:
+                # The caller gave up while this job was still queued and has
+                # already released the slot.
+                return None
+            flags["started"] = True
         try:
             return func()
         finally:
@@ -300,7 +325,17 @@ async def _run_ai(
 
     try:
         return await asyncio.wait_for(asyncio.to_thread(run), timeout=timeout)
-    except TimeoutError as exc:
+    except (TimeoutError, asyncio.CancelledError) as exc:
+        # A job that never started would never release its slot, so the
+        # caller releases it here. A running job releases it when it ends.
+        with gate:
+            release_now = not flags["started"]
+            if release_now:
+                flags["cancelled"] = True
+        if release_now:
+            semaphore.release()
+        if isinstance(exc, asyncio.CancelledError):
+            raise
         raise HTTPException(
             status_code=504,
             detail={
@@ -405,30 +440,6 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             },
         )
 
-    @router.get("/ready")
-    def ready(request: Request) -> JSONResponse:
-        settings_ = _settings(request)
-        web_built = (settings_.web_dist / "index.html").exists()
-        try:
-            _store(request).count()
-            database_ok = True
-        except sqlite3.Error:
-            database_ok = False
-        ready_now = web_built and database_ok
-        try:
-            bc = bc_ready_summary(settings_.project_root)
-        except Exception:
-            bc = {"torch": False, "registered": 0, "available": 0}
-        return JSONResponse(
-            status_code=200 if ready_now else 503,
-            content={
-                "status": "ready" if ready_now else "not_ready",
-                "web_built": web_built,
-                "database": database_ok,
-                "bc": bc,
-            },
-        )
-
     @router.get("/catalog", response_model=CatalogOut)
     def catalog(request: Request) -> CatalogOut:
         return game_service.catalog_out(load_catalog(_settings(request).project_root))
@@ -445,21 +456,23 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
     ) -> GameStateOut:
         settings_ = _settings(request)
         store_ = _store(request)
-        if store_.count_for_client_since(client_id) >= settings_.max_sessions_per_client:
+        config = _game_config(payload.config, settings_.project_root)
+        answer = secrets.choice(config.answer_words)
+        try:
+            record = store_.create(
+                config_name=config.name,
+                answer=answer,
+                client_id=client_id,
+                max_for_client=settings_.max_sessions_per_client,
+            )
+        except ClientSessionLimitError as exc:
             raise HTTPException(
                 status_code=429,
                 detail={
                     "code": "session_limit",
                     "message": "This client has created too many game sessions.",
                 },
-            )
-        config = _game_config(payload.config, settings_.project_root)
-        answer = secrets.choice(config.answer_words)
-        record = store_.create(
-            config_name=config.name,
-            answer=answer,
-            client_id=client_id,
-        )
+            ) from exc
         live = game_service.live_from_record(record, settings_.project_root)
         return _with_token(request, game_service.state_out(live), record.id)
 
@@ -491,7 +504,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         try:
             state = game_service.submit_guess(_store(request), live, payload.guess)
         except game_service.StaleStateError as exc:
-            current = _live_or_404(_store(request), session_id)
+            current = _live_or_404(_store(request), session_id, _settings(request).project_root)
             raise HTTPException(
                 status_code=409,
                 detail={
@@ -540,6 +553,18 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                 status_code=409,
                 detail={"code": "game_over", "message": "This game is already finished."},
             ) from exc
+        except game_service.StaleStateError as exc:
+            current = game_service.live_from_record(exc.current, _settings(request).project_root)
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "stale_state",
+                    "message": "Another request changed this game. Reload the current state.",
+                    "state": _with_token(
+                        request, game_service.state_out(current), session_id
+                    ).model_dump(),
+                },
+            ) from exc
         except KeyError as exc:
             raise HTTPException(
                 status_code=404,
@@ -584,16 +609,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         seed = payload.seed if payload.seed is not None else secrets.randbelow(2**31)
 
         def run():
-            # Create a temporary game session for AI solving
-            store_ = _store(request)
-            answer = secrets.choice(config.answer_words)
-            record = store_.create(
-                config_name=config.name,
-                answer=answer,
-                client_id=None,  # No client for AI solves
-            )
-            
-            # Run the AI solver on this temporary session
+            # The demo is computed in memory: it never writes to the player session store.
             result = game_service.solve_with_ai(
                 config,
                 get_matrix(config),
@@ -601,10 +617,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
                 seed=seed,
                 root=settings_.project_root,
             )
-            
-            # Mark this session as played by AI
-            store_.mark_ai_played(record.id)
-            
+
             return result
 
         try:
@@ -719,6 +732,17 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         raise HTTPException(
             status_code=404,
             detail={"code": "not_found", "message": f"Unknown API path: /api/{full_path}"},
+        )
+
+    @app.api_route(
+        "/api",
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        include_in_schema=False,
+    )
+    async def unknown_api_root():
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "not_found", "message": "Unknown API path: /api"},
         )
 
     web_dist = settings.web_dist

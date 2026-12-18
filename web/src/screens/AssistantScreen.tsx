@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
+import { Icon } from "../components/Icon";
+import { Modal } from "../components/Modal";
 import { useApp } from "../context/AppContext";
 import { api, findConfig } from "../lib/api";
 import { errorMessage } from "../lib/errors";
-import { firstConfigName, normalizeInput } from "../lib/format";
+import { configSummary, firstConfigName, normalizeInput } from "../lib/format";
 import type { Analyze, Config } from "../types";
 
 function signalClass(signal: number): string {
@@ -12,25 +14,32 @@ function signalClass(signal: number): string {
 }
 
 export function AssistantScreen() {
-  const { t, catalog, catalogError, reloadCatalog, bcError, reloadBC } = useApp();
+  const { t, locale, catalog, catalogError, reloadCatalog, bcError, reloadBC } =
+    useApp();
   const [configName, setConfigName] = useState("");
   const [word, setWord] = useState("");
   const [signals, setSignals] = useState<number[]>([]);
   const [selectedTile, setSelectedTile] = useState(0);
-  const [feedback, setFeedback] = useState<{ word: string; signals: number[] }[]>([]);
+  const [feedback, setFeedback] = useState<
+    { word: string; signals: number[] }[]
+  >([]);
   const [analysis, setAnalysis] = useState<Analyze | null>(null);
   const [analyzeLoading, setAnalyzeLoading] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
+  const [configOpen, setConfigOpen] = useState(false);
   const hiddenInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!catalog || configName) return;
     setConfigName(
-      findConfig(catalog, "en_5_normal") ? "en_5_normal" : firstConfigName(catalog),
+      findConfig(catalog, "en_5_normal")
+        ? "en_5_normal"
+        : firstConfigName(catalog),
     );
   }, [catalog, configName]);
 
-  const config: Config | null = catalog && configName ? findConfig(catalog, configName) : null;
+  const config: Config | null =
+    catalog && configName ? findConfig(catalog, configName) : null;
 
   useEffect(() => {
     if (!config) return;
@@ -57,7 +66,11 @@ export function AssistantScreen() {
 
   const addFeedback = () => {
     if (!config) return;
-    const normalized = normalizeInput(word, config.alphabet, config.letter_variants);
+    const normalized = normalizeInput(
+      word,
+      config.alphabet,
+      config.letter_variants,
+    );
     if ([...normalized].length !== config.word_length) return;
 
     const next = [...feedback, { word: normalized, signals: [...signals] }];
@@ -100,7 +113,11 @@ export function AssistantScreen() {
   const onHiddenKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!config) return;
 
-    if (event.key === " " || event.key === "ArrowUp" || event.key === "ArrowDown") {
+    if (
+      event.key === " " ||
+      event.key === "ArrowUp" ||
+      event.key === "ArrowDown"
+    ) {
       event.preventDefault();
       if ([...word][selectedTile]) cycleSignal(selectedTile);
       return;
@@ -111,7 +128,10 @@ export function AssistantScreen() {
       setSelectedTile((current) =>
         Math.max(
           0,
-          Math.min(config.word_length - 1, current + (event.key === "ArrowRight" ? 1 : -1)),
+          Math.min(
+            config.word_length - 1,
+            current + (event.key === "ArrowRight" ? 1 : -1),
+          ),
         ),
       );
       return;
@@ -130,7 +150,11 @@ export function AssistantScreen() {
     }
 
     if (event.key.length === 1) {
-      const next = normalizeInput(word + event.key, config.alphabet, config.letter_variants);
+      const next = normalizeInput(
+        word + event.key,
+        config.alphabet,
+        config.letter_variants,
+      );
       if ([...next].length <= config.word_length) setWord(next);
     }
   };
@@ -145,7 +169,11 @@ export function AssistantScreen() {
           </div>
         </section>
         {catalogError ? (
-          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+          <ErrorBox
+            message={catalogError}
+            actionLabel={t("common.retry")}
+            onAction={reloadCatalog}
+          />
         ) : (
           <Loading label={t("common.loading")} />
         )}
@@ -153,29 +181,80 @@ export function AssistantScreen() {
     );
   }
 
+  const filledWord = config
+    ? [...normalizeInput(word, config.alphabet, config.letter_variants)]
+    : [];
+  const canAdd = config
+    ? filledWord.length === config.word_length && !analyzeLoading
+    : false;
+  const hintLetters = analysis?.hint ? [...analysis.hint.word] : [];
+
   return (
-    <div className="screen lab-screen assistant-screen">
-      <section className="lab-hero">
-        <div className="lab-hero-copy">
+    <div className="screen assistant-screen">
+      <header className="assistant-head">
+        <div>
           <h1>{t("assistant.heroTitle")}</h1>
-          <p className="lab-hero-body">{t("assistant.heroBody")}</p>
+          <p className="muted">{t("assistant.heroBody")}</p>
         </div>
-      </section>
+        {config ? (
+          <button
+            type="button"
+            className="assistant-config-chip"
+            aria-haspopup="dialog"
+            aria-controls="assistant-config-panel"
+            onClick={() => setConfigOpen(true)}
+          >
+            <Icon name="sliders" size={15} />
+            <span>{configSummary(config, locale, t)}</span>
+          </button>
+        ) : null}
+      </header>
 
       {bcError ? (
-        <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+        <ErrorBox
+          message={bcError}
+          actionLabel={t("common.retry")}
+          onAction={reloadBC}
+        />
       ) : null}
 
-      <section className="card lab-section assistant-workspace" id="assistant-tools">
-        <ConfigPicker
-          catalog={catalog}
-          value={configName}
-          onChange={setConfigName}
-          idPrefix="assistant"
-        />
+      {configOpen ? (
+        <Modal
+          title={t("home.configureTitle")}
+          onClose={() => setConfigOpen(false)}
+          closeLabel={t("common.close")}
+          footer={
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => setConfigOpen(false)}
+            >
+              {t("common.done")}
+            </button>
+          }
+        >
+          <div id="assistant-config-panel">
+            <ConfigPicker
+              catalog={catalog}
+              value={configName}
+              onChange={setConfigName}
+              idPrefix="assistant"
+            />
+          </div>
+        </Modal>
+      ) : null}
 
+      <div className="assistant-layout" id="assistant-tools">
         {config ? (
-          <div className="assistant-editor">
+          <section
+            className="card assistant-card assistant-editor"
+            aria-labelledby="assistant-guess-title"
+          >
+            <div className="assistant-card-head">
+              <h2 id="assistant-guess-title">{t("assistant.guessTitle")}</h2>
+              <p className="muted small">{t("assistant.guessBody")}</p>
+            </div>
+
             <div
               className="assistant-tiles"
               role="group"
@@ -227,17 +306,33 @@ export function AssistantScreen() {
               />
             </div>
 
+            <ul
+              className="assistant-legend"
+              aria-label={t("assistant.signalHint")}
+            >
+              <li>
+                <i className="legend-swatch tile-grey" aria-hidden="true" />
+                {t("assistant.legendGrey")}
+              </li>
+              <li>
+                <i className="legend-swatch tile-yellow" aria-hidden="true" />
+                {t("assistant.legendYellow")}
+              </li>
+              <li>
+                <i className="legend-swatch tile-green" aria-hidden="true" />
+                {t("assistant.legendGreen")}
+              </li>
+            </ul>
+
             <div className="assistant-controls">
               <button
                 type="button"
-                className="button button-primary"
+                className="button button-primary assistant-add"
                 onClick={addFeedback}
-                disabled={
-                  [...normalizeInput(word, config.alphabet, config.letter_variants)].length !==
-                    config.word_length || analyzeLoading
-                }
+                disabled={!canAdd}
               >
                 {t("assistant.addResult")}
+                <Icon name="arrow-right" size={17} />
               </button>
               <button
                 type="button"
@@ -247,70 +342,123 @@ export function AssistantScreen() {
               >
                 {t("common.undo")}
               </button>
-              <button type="button" className="button button-ghost" onClick={reset}>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={reset}
+              >
                 {t("common.reset")}
               </button>
             </div>
-            <p className="muted small assistant-keyboard-note">{t("assistant.signalHint")}</p>
-          </div>
-        ) : null}
-
-        {feedback.length ? (
-          <ol className="assistant-feedback">
-            {feedback.map((entry, index) => (
-              <li key={`${entry.word}-${index}`}>
-                <strong>{entry.word.toLocaleUpperCase()}</strong>
-                <span className="assistant-feedback-tiles">
-                  {entry.signals.map((signal, letterIndex) => (
-                    <i key={letterIndex} className={`mini-tile tile-${signalClass(signal)}`}>
-                      {[...entry.word][letterIndex]}
-                    </i>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : null}
-
-        {analyzeError ? <ErrorBox message={analyzeError} /> : null}
-        {analyzeLoading ? <Loading label={t("common.loading")} /> : null}
-
-        {analysis ? (
-          <div className="analysis assistant-analysis">
-            <div className="stat-grid">
-              <div className="stat-card">
-                <span className="stat-value">{analysis.candidates_total}</span>
-                <span className="stat-label">{t("assistant.candidates")}</span>
-              </div>
-              <div className="stat-card">
-                <span className="stat-value">{analysis.legal_guesses}</span>
-                <span className="stat-label">{t("assistant.legalGuesses")}</span>
-              </div>
-            </div>
-            <p className="muted small">
-              {t("assistant.candidatesTotal", { n: analysis.candidates_total })}
+            <p className="muted small assistant-keyboard-note">
+              {t("assistant.signalHint")}
             </p>
-            {analysis.hint ? (
-              <div className="hint-card">
+          </section>
+        ) : null}
+
+        <div className="assistant-side">
+          {feedback.length ? (
+            <section
+              className="card assistant-card"
+              aria-labelledby="assistant-moves-title"
+            >
+              <h2 id="assistant-moves-title">{t("assistant.movesTitle")}</h2>
+              <ol className="assistant-feedback">
+                {feedback.map((entry, index) => (
+                  <li key={`${entry.word}-${index}`}>
+                    <span className="assistant-feedback-index">
+                      {index + 1}
+                    </span>
+                    <strong>{entry.word.toLocaleUpperCase()}</strong>
+                    <span className="assistant-feedback-tiles">
+                      {entry.signals.map((signal, letterIndex) => (
+                        <i
+                          key={letterIndex}
+                          className={`mini-tile tile-${signalClass(signal)}`}
+                        >
+                          {[...entry.word][letterIndex]}
+                        </i>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {analyzeError ? <ErrorBox message={analyzeError} /> : null}
+          {analyzeLoading ? <Loading label={t("common.loading")} /> : null}
+
+          {analysis ? (
+            <section className="card assistant-card analysis assistant-analysis">
+              <h2>{t("assistant.resultTitle")}</h2>
+              <div className="assistant-result-numbers">
                 <div>
+                  <span className="assistant-big">
+                    {analysis.candidates_total}
+                  </span>
+                  <span className="muted small">
+                    {t("assistant.candidates")}
+                  </span>
+                </div>
+                <div>
+                  <span className="assistant-big assistant-big-soft">
+                    {analysis.legal_guesses}
+                  </span>
+                  <span className="muted small">
+                    {t("assistant.legalGuesses")}
+                  </span>
+                </div>
+              </div>
+              <p className="muted small">
+                {t("assistant.candidatesTotal", {
+                  n: analysis.candidates_total,
+                })}
+              </p>
+              {analysis.hint ? (
+                <div className="hint-card">
                   <p className="eyebrow">{t("assistant.hint")}</p>
-                  <p className="hint-word">{analysis.hint.word}</p>
+                  {analysis.hint.fallback_reason ? (
+                    <p className="small hint-fallback">
+                      {t("assistant.hintFallback")}
+                    </p>
+                  ) : null}
+                  <p className="hint-word" aria-label={analysis.hint.word}>
+                    {hintLetters.map((letter, index) => (
+                      <span
+                        key={index}
+                        className="hint-letter"
+                        aria-hidden="true"
+                      >
+                        {letter}
+                      </span>
+                    ))}
+                  </p>
                   {analysis.hint.candidates !== undefined ? (
                     <p className="muted small">
-                      {t("game.hintCandidates", { n: analysis.hint.candidates })}
+                      {t("game.hintCandidates", {
+                        n: analysis.hint.candidates,
+                      })}
                     </p>
                   ) : null}
                 </div>
-              </div>
-            ) : analysis.hint_unavailable_reason ? (
-              <div className="notice notice-warning">
-                <strong>{t("assistant.hintUnavailable")}</strong>
-                <p className="muted small">{analysis.hint_unavailable_reason}</p>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </section>
+              ) : analysis.hint_unavailable_reason ? (
+                <div className="notice notice-warning">
+                  <strong>{t("assistant.hintUnavailable")}</strong>
+                  <p className="muted small">
+                    {analysis.hint_unavailable_reason}
+                  </p>
+                </div>
+              ) : null}
+            </section>
+          ) : !feedback.length && !analyzeLoading ? (
+            <section className="card assistant-card assistant-empty">
+              <h2>{t("assistant.emptyTitle")}</h2>
+              <p className="muted small">{t("assistant.emptyBody")}</p>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

@@ -487,6 +487,13 @@ small {
   color: var(--text);
 }
 
+.brand-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
 .brand-mark {
   display: flex;
   gap: var(--space-0-5);
@@ -1398,30 +1405,18 @@ small {
 
 .tile-green {
   background-color: var(--tile-green);
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.16) 0 2px,
-    transparent 2px 7px
-  );
   border-color: var(--tile-green);
   color: #fff;
 }
 
 .tile-yellow {
   background-color: var(--tile-yellow);
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(36, 29, 9, 0.16) 0 2px,
-    transparent 2px 7px
-  );
   border-color: var(--tile-yellow);
   color: var(--tile-yellow-ink);
 }
 
 .tile-grey {
   background-color: var(--tile-grey);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1.2px);
-  background-size: 6px 6px;
   border-color: var(--tile-grey);
   color: #fff;
 }
@@ -2569,30 +2564,18 @@ small {
 
 .key[data-state="green"] {
   background-color: var(--tile-green);
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.16) 0 2px,
-    transparent 2px 7px
-  );
   border-color: var(--tile-green);
   color: #fff;
 }
 
 .key[data-state="yellow"] {
   background-color: var(--tile-yellow);
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(36, 29, 9, 0.16) 0 2px,
-    transparent 2px 7px
-  );
   border-color: var(--tile-yellow);
   color: var(--tile-yellow-ink);
 }
 
 .key[data-state="grey"] {
   background-color: var(--tile-grey);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1.2px);
-  background-size: 6px 6px;
   border-color: var(--tile-grey);
   color: #fff;
 }
@@ -3758,10 +3741,6 @@ small {
   background: transparent;
 }
 
-.lab-highlight-featured {
-  border-top-color: var(--primary);
-  background: transparent;
-}
 
 .lab-highlight-top {
   display: flex;
@@ -4470,46 +4449,23 @@ small {
    ========================================================================== */
 
 .app-immersive {
-  background: var(--immersive-bg);
+  background: var(--bg);
 }
 
 .demo-scene {
-  --bg: #14130e;
-  --surface: #1b1a14;
-  --surface-2: #23221a;
-  --surface-3: #2c2a20;
-  --text: #f1ecde;
-  --text-soft: #d3ccb9;
-  --text-muted: #a59c87;
-  --border: #37342a;
-  --border-strong: #57523f;
-  --border-control: #77715d;
-  --rule: #46422f;
-  --primary: #efe7d3;
-  --primary-strong: #fffaf0;
-  --primary-soft: #2a2a20;
-  --primary-contrast: #14130e;
-  --success: #7cbd98;
-  --danger: #e3907f;
-  --accent: #e0b64a;
-  --accent-strong: #f0cb6b;
-  --accent-soft: #2c2617;
-  --focus: #e0b64a;
-  --primary-border: color-mix(in srgb, var(--primary) 48%, var(--border));
-  --success-border: color-mix(in srgb, var(--success) 48%, var(--border));
-  --danger-border: color-mix(in srgb, var(--danger) 48%, var(--border));
-  --accent-border: color-mix(in srgb, var(--accent-strong) 45%, var(--border));
-  color-scheme: dark;
   display: grid;
   align-content: start;
   gap: var(--space-2);
   min-height: 100vh;
   padding: var(--space-2) var(--space-4) var(--space-4);
-  background: var(--immersive-bg);
+  background: var(--bg);
   color: var(--text);
 }
 
 .demo-header {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -4560,9 +4516,12 @@ small {
 
 .demo-stage {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
   align-items: start;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
 }
 
 .demo-board-panel {
@@ -4645,7 +4604,7 @@ small {
 }
 
 .demo-board-wrap .board {
-  width: min(100%, calc(var(--cols, 5) * 68px));
+  width: min(100%, calc(var(--cols, 5) * 78px));
 }
 
 .demo-underboard {
@@ -5372,6 +5331,337 @@ small {
   }
 }
 
+/* Motion: one staged moment (the saved game is revealed tile by tile), plus
+   short feedback for taps and screen changes. Transform and opacity only. */
+@keyframes tile-flip {
+  0% {
+    transform: perspective(400px) rotateX(-90deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(400px) rotateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "backwards", not "both": a finished animation that keeps filling forwards
+   leaves an identity transform on the screen, and that turns the screen into
+   the containing block of every position:fixed dialog inside it (the dialog
+   then centred on the whole tall page and the dim layer covered only part). */
+.app-main > .screen {
+  animation: screen-in 260ms ease-out backwards;
+}
+
+.board-readonly .tile[class*="tile-"] {
+  animation: tile-flip 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--row, 0) * 420ms + var(--col, 0) * 80ms + 250ms);
+}
+
+.board-readonly .board-row:nth-child(1) { --row: 0; }
+.board-readonly .board-row:nth-child(2) { --row: 1; }
+.board-readonly .board-row:nth-child(3) { --row: 2; }
+.board-readonly .board-row:nth-child(4) { --row: 3; }
+.board-readonly .board-row:nth-child(5) { --row: 4; }
+.board-readonly .board-row:nth-child(6) { --row: 5; }
+.board-readonly .tile:nth-child(1) { --col: 0; }
+.board-readonly .tile:nth-child(2) { --col: 1; }
+.board-readonly .tile:nth-child(3) { --col: 2; }
+.board-readonly .tile:nth-child(4) { --col: 3; }
+.board-readonly .tile:nth-child(5) { --col: 4; }
+.board-readonly .tile:nth-child(6) { --col: 5; }
+.board-readonly .tile:nth-child(7) { --col: 6; }
+
+.button,
+.key {
+  transition:
+    transform 120ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.button:not(:disabled):active,
+.key:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.top-nav-link,
+.bottom-nav-link {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+/* Live demo: stable layout (no jumps between episodes), visible secret word,
+   result slot with a countdown, and a pause control that is easy to find. */
+.demo-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.demo-answer-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.demo-answer-word {
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.demo-result-slot {
+  display: grid;
+  align-content: start;
+  min-height: 148px;
+}
+
+.demo-result-slot > * {
+  animation: screen-in 220ms ease-out backwards;
+}
+
+.demo-countdown {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.demo-countdown span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--primary);
+  animation: demo-countdown var(--demo-dwell, 5s) linear forwards;
+}
+
+.demo-countdown.is-paused span {
+  animation-play-state: paused;
+}
+
+@keyframes demo-countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.demo-pause-button {
+  min-width: 128px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.demo-trace .trace-list li {
+  min-height: 40px;
+}
+
+@media (max-width: 960px) {
+  .demo-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .demo-scene {
+    padding-inline: var(--space-2);
+  }
+
+  .demo-controls {
+    justify-content: stretch;
+  }
+
+  .demo-controls .button {
+    flex: 1 1 auto;
+  }
+}
+
+/* The keyboard keeps its space once the game is over and the message line is
+   reserved, so winning or losing does not move the board. */
+.game-message-slot {
+  min-height: 1.75rem;
+}
+
+.game-input.is-over {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Research: readable numbers, one stripe colour, and layouts that fill the width. */
+.lab-stat-strip {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.lab-stat-value {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.lab-stat-label {
+  font-size: var(--fs-sm);
+}
+
+.lab-highlight-card {
+  border-top-color: var(--rule);
+}
+
+.lab-highlight-metric {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--primary);
+}
+
+.lab-fact-value {
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+}
+
+.lab-fact-label {
+  font-size: var(--fs-sm);
+}
+
+.lab-method-left {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lab-method-intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Facts sit under the intro as a 2x2 block, so the left column is as tall as the steps. */
+#method .lab-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding-top: 0;
+  border-top: 0;
+}
+
+#method .lab-facts > div {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+
+@media (min-width: 960px) {
+  #method.lab-section {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: var(--space-6);
+    align-items: stretch;
+  }
+
+  #method .lab-prose {
+    max-width: 52ch;
+  }
+
+  #method .lab-flow-step p {
+    max-width: none;
+  }
+}
+
+/* Clear boundaries between the research sections. */
+.lab-screen > #experiment-results,
+.lab-screen > #limitations {
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--text);
+}
+
+.lab-screen > #limitations {
+  margin-top: var(--space-3);
+}
+
+.lab-charts-grid {
+  align-items: stretch;
+}
+
+@media (min-width: 1000px) {
+  .lab-charts-grid {
+    grid-template-areas:
+      "mean dist"
+      "latency dist"
+      "paired paired";
+  }
+
+  .lab-chart-card[data-testid="chart-mean-attempts"] {
+    grid-area: mean;
+  }
+
+  .lab-chart-card[data-testid="chart-attempt-distribution"] {
+    grid-area: dist;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .lab-chart-card[data-testid="chart-attempt-distribution"] .lab-dist-plot {
+    align-content: space-evenly;
+  }
+
+  .lab-chart-card[data-testid="chart-latency"] {
+    grid-area: latency;
+  }
+
+  .lab-chart-card[data-testid="chart-paired-difference"] {
+    grid-area: paired;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--space-5);
+    align-content: start;
+  }
+
+  .lab-chart-card[data-testid="chart-paired-difference"] > .lab-chart-meta {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    align-content: space-between;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-field);
+    background: var(--surface-2);
+  }
+
+  .lab-chart-card[data-testid="chart-paired-difference"] > :not(.lab-chart-meta) {
+    grid-column: 1;
+  }
+}
+
+.lab-highlight-metric.lab-highlight-metric-sm {
+  font-size: var(--fs-md);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -5582,4 +5872,500 @@ small {
     margin: calc(-1 * var(--space-1)) 0;
     text-align: left;
   }
+}
+
+/* Statistics: aligned top tiles, short history with a "show more" window. */
+.stats-overview {
+  align-items: stretch;
+}
+
+.stats-overview > .stat-grid-main {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+}
+
+.stats-overview > .stat-grid-main .stat-card {
+  height: 100%;
+  justify-content: center;
+}
+
+.stats-detail-grid {
+  align-items: stretch;
+}
+
+.history-more {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.history-list-modal {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+}
+
+/* Assistant: a pocket helper built from the game's own tile language. */
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.assistant-config-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-config-chip:hover {
+  border-color: var(--primary);
+}
+
+.assistant-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+}
+
+@media (min-width: 900px) {
+  .assistant-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.assistant-side {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.assistant-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.assistant-card-head {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.assistant-editor {
+  justify-items: center;
+  padding: var(--space-3) var(--space-2);
+  background: var(--surface);
+}
+
+.assistant-editor .assistant-card-head {
+  justify-items: center;
+  text-align: center;
+}
+
+.assistant-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-soft);
+}
+
+.assistant-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.legend-swatch.tile-grey {
+  background: var(--tile-grey, #777);
+}
+
+.legend-swatch.tile-yellow {
+  background: var(--tile-yellow, #c7a83c);
+}
+
+.legend-swatch.tile-green {
+  background: var(--tile-green, #568b62);
+}
+
+.assistant-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  max-width: 420px;
+  gap: var(--space-1);
+}
+
+.assistant-controls .assistant-add {
+  grid-column: 1 / -1;
+  min-height: 52px;
+}
+
+.assistant-keyboard-note {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .assistant-keyboard-note {
+    display: block;
+  }
+}
+
+.assistant-feedback {
+  gap: 0;
+}
+
+.assistant-feedback li {
+  justify-content: flex-start;
+  padding: var(--space-1) 0;
+}
+
+.assistant-feedback-index {
+  width: 1.5em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.assistant-feedback-tiles {
+  margin-left: auto;
+  gap: 4px;
+}
+
+.assistant-analysis {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.assistant-result-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.assistant-result-numbers > div {
+  display: grid;
+  gap: 2px;
+}
+
+.assistant-big {
+  font-family: var(--font-mono);
+  font-size: clamp(2.25rem, 9vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.assistant-big-soft {
+  color: var(--text-soft);
+}
+
+.assistant-screen .hint-card {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.assistant-screen .hint-word {
+  display: flex;
+  gap: 6px;
+  margin: var(--space-1) 0;
+}
+
+.hint-letter {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--radius-sm);
+  background: var(--tile-green, #568b62);
+  color: #fff;
+  font-size: 1.3rem;
+  letter-spacing: 0;
+}
+
+.assistant-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* Scroll reveal: cards below the fold settle onto the page as they come into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv {
+    opacity: 0;
+    transform: translateY(32px) scale(0.97);
+    transition:
+      opacity 420ms ease-out var(--rv-delay, 0ms),
+      transform 520ms cubic-bezier(0.2, 0.9, 0.25, 1.05) var(--rv-delay, 0ms);
+  }
+
+  .rv.rv-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Small playful details, all on the screens people play with. */
+  .rv-in .distribution-bar {
+    animation: bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: left center;
+  }
+
+  .rv-in .activity-cell.active {
+    animation: cell-pop 360ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  .assistant-tile.filled {
+    animation: tile-pop 220ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .streak-flame {
+    animation: flame-wiggle 2.8s ease-in-out 1s 2;
+    transform-origin: 50% 90%;
+  }
+
+  .hint-letter {
+    animation: tile-flip 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cell-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes tile-pop {
+  0% {
+    transform: scale(0.88);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes flame-wiggle {
+  0%, 100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(-9deg) scale(1.08);
+  }
+  30% {
+    transform: rotate(7deg) scale(1.08);
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+  60% {
+    transform: rotate(0);
+  }
+}
+
+.hint-fallback {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+/* Phones: the header must never be wider than the screen, even with the
+   install button present (it used to push the page, and the bottom bar,
+   about 16px past the right edge). */
+@media (max-width: 860px) {
+  .install-button {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .install-button span {
+    display: none;
+  }
+
+  .topbar-actions {
+    flex: 0 0 auto;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* A column-direction heading must size to its content; the 200px flex basis
+   meant for a row made the "new game" card nearly a screen tall on phones. */
+.setup-heading > div {
+  flex: 1 1 auto;
+}
+
+/* Research stat strip on phones: one clean list with a single divider between
+   rows (the 2x2 border rules left some sides without a border). */
+@media (max-width: 640px) {
+  .lab-stat-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-stat-strip > .lab-stat,
+  .lab-stat-strip > .lab-stat:first-child,
+  .lab-stat-strip > .lab-stat:nth-child(3),
+  .lab-stat-strip > .lab-stat:nth-child(4) {
+    padding: var(--space-2) 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .lab-stat-strip > .lab-stat:first-child {
+    border-top: 0;
+  }
+}
+
+/* Demo: the area under the counters is never empty. It holds a short note
+   while the game runs and the result when it ends, and it keeps one fixed
+   height so nothing below it moves between games. */
+.demo-result-slot {
+  min-height: 196px;
+  align-content: stretch;
+}
+
+.demo-live-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-soft);
+}
+
+.demo-live-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.demo-live-note strong {
+  display: block;
+  color: var(--text);
+}
+
+.demo-live-note p {
+  margin-top: var(--space-0-5);
+}
+
+.demo-summary {
+  align-content: space-between;
+}
+
+.trace-list {
+  min-height: calc(var(--rows, 6) * 40px);
+  align-content: start;
+}
+
+/* Demo controls on phones stay on ONE row in every state (idle: settings +
+   start; running: settings + pause + stop), so pressing Start no longer makes
+   the header taller and pushes the board down. */
+@media (max-width: 640px) {
+  .demo-controls {
+    flex-wrap: nowrap;
+  }
+
+  .demo-controls .demo-setup-button {
+    flex: 0 0 auto;
+    width: var(--touch-target);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .demo-controls .demo-setup-button span {
+    display: none;
+  }
+
+  .demo-controls .button {
+    min-width: 0;
+  }
+}
+
+/* Dialog scrim: even over the whole viewport, with a soft fade. */
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-backdrop,
+  .demo-drawer-layer {
+    animation: scrim-in 180ms ease-out backwards;
+  }
+}
+
+.modal-backdrop {
+  background: color-mix(in srgb, #12110c 60%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* The dialog scrolls inside, so its header and the "Done" footer stay visible. */
+.modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.modal-header,
+.modal-footer {
+  flex: none;
 }

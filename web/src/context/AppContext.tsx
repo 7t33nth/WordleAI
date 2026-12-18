@@ -24,9 +24,13 @@ import {
   putActivityDay,
   putActivityDays,
   putGame,
-  putGames,
+  putGamesWithActivityDays,
 } from "../lib/db";
-import { localDateKey, millisecondsUntilNextLocalMidnight } from "../lib/localDate";
+import { errorMessage } from "../lib/errors";
+import {
+  localDateKey,
+  millisecondsUntilNextLocalMidnight,
+} from "../lib/localDate";
 import { isCompletedActiveGame } from "../lib/records";
 import { translate, type TranslationKey } from "../i18n";
 import {
@@ -77,12 +81,15 @@ interface AppContextValue {
   gamesError: string | null;
   reloadGames: () => void;
   addGame: (record: GameRecord) => Promise<void>;
-  importRecords: (records: GameRecord[], activityDays?: readonly string[]) => Promise<number>;
+  importRecords: (
+    records: GameRecord[],
+    activityDays?: readonly string[],
+  ) => Promise<number>;
   clearAllGames: () => Promise<void>;
   activityDays: string[];
   activityReady: boolean;
   streak: GameStreak;
-  recordActivity: (date?: Date) => Promise<void>;
+  recordActivity: (date?: Date) => Promise<boolean>;
   toast: (message: string, kind?: "info" | "error") => void;
   toastState: Toast | null;
   dismissToast: () => void;
@@ -103,6 +110,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [bcStatus, setBcStatus] = useState<BCStatus | null>(null);
   const [bcError, setBcError] = useState<string | null>(null);
   const [bcNonce, setBcNonce] = useState(0);
+  const localeRef = useRef<Locale>("en");
+  // Bumped by "clear all data": a load that started earlier must not bring the
+  // cleared games and days back into the session.
+  const dataEpoch = useRef(0);
   const [games, setGames] = useState<GameRecord[]>([]);
   const [gamesReady, setGamesReady] = useState(false);
   const [gamesError, setGamesError] = useState<string | null>(null);
@@ -129,6 +140,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // activity history is never re-derived (time zones can change the date).
   useEffect(() => {
     let cancelled = false;
+    const epoch = dataEpoch.current;
     setGamesReady(false);
     setActivityReady(false);
     setGamesError(null);
@@ -149,13 +161,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
           days = seed;
         }
-        if (!cancelled) {
-          setGames(loaded);
-          setActivityDays(days);
+        if (!cancelled && epoch === dataEpoch.current) {
+          // A game or activity day recorded while this first load was still
+          // running must survive: merge instead of overwriting.
+          setGames((current) => {
+            const byId = new Map(loaded.map((game) => [game.id, game]));
+            for (const game of current) byId.set(game.id, game);
+            return [...byId.values()].sort((a, b) =>
+              b.finishedAt.localeCompare(a.finishedAt),
+            );
+          });
+          setActivityDays((current) => mergeActivityDays(current, days));
         }
       })
       .catch(() => {
-        if (!cancelled) setGamesError(translate(settings.locale, "error.storage"));
+        if (!cancelled)
+          setGamesError(translate(localeRef.current, "error.storage"));
       })
       .finally(() => {
         if (!cancelled) {
@@ -166,7 +187,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [gamesNonce, settings.locale]);
+  }, [gamesNonce]);
 
   // Keep the local day (and therefore the current streak) correct across
   // midnight, tab focus and a time-zone change while the app stays open.
@@ -191,22 +212,30 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
+      return;
     if (!import.meta.env.PROD) return;
 
     let cancelled = false;
     const onControllerChange = () => {
       if (reloadAfterUpdate.current) window.location.reload();
     };
-    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      onControllerChange,
+    );
 
     const watch = (registration: ServiceWorkerRegistration) => {
-      if (registration.waiting && navigator.serviceWorker.controller) setUpdateReady(true);
+      if (registration.waiting && navigator.serviceWorker.controller)
+        setUpdateReady(true);
       registration.addEventListener("updatefound", () => {
         const installing = registration.installing;
         if (!installing) return;
         installing.addEventListener("statechange", () => {
-          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+          if (
+            installing.state === "installed" &&
+            navigator.serviceWorker.controller
+          ) {
             setUpdateReady(true);
           }
         });
@@ -228,7 +257,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     return () => {
       cancelled = true;
-      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
+      navigator.serviceWorker.removeEventListener(
+        "controllerchange",
+        onControllerChange,
+      );
     };
   }, []);
 
@@ -242,7 +274,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setCatalogError(error instanceof Error ? error.message : "Could not load the catalog.");
+          setCatalogError(
+            error instanceof Error
+              ? error.message
+              : "Could not load the catalog.",
+          );
         }
       });
     return () => {
@@ -263,7 +299,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .catch((error: unknown) => {
         if (!cancelled) {
           setBcError(
-            error instanceof Error ? error.message : "Could not load the AI agent status.",
+            errorMessage(error, (key, params) =>
+              translate(localeRef.current, key, params),
+            ),
           );
         }
       });
@@ -282,7 +320,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .then((state) => {
         if (cancelled || state.status === "in_progress") return;
         setActiveState((current) => {
-          if (!current || current.sessionId !== active.sessionId) return current;
+          if (!current || current.sessionId !== active.sessionId)
+            return current;
           const next = { ...current, finished: true };
           saveActive(next);
           return next;
@@ -291,11 +330,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .catch((caught: unknown) => {
         if (cancelled) return;
         if (caught instanceof ApiError && caught.code === "unknown_session") {
-          setActiveState((current) => {
-            if (!current || current.sessionId !== active.sessionId) return current;
-            clearActive();
-            return null;
-          });
+          // This effect re-runs whenever ``active`` changes, so ``active`` is
+          // still the stored session here; side effects stay out of the updater.
+          clearActive();
+          setActiveState(null);
         }
       });
     return () => {
@@ -308,6 +346,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => setToastState(null), 3600);
     return () => window.clearTimeout(timer);
   }, [toastState]);
+
+  localeRef.current = settings.locale;
 
   const t = useCallback(
     (key: TranslationKey, params?: Record<string, string | number>) =>
@@ -329,9 +369,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     else clearActive();
   }, []);
 
-  const toast = useCallback((message: string, kind: "info" | "error" = "info") => {
-    setToastState({ message, kind });
-  }, []);
+  const toast = useCallback(
+    (message: string, kind: "info" | "error" = "info") => {
+      setToastState({ message, kind });
+    },
+    [],
+  );
 
   const streak = useMemo(
     () => computeGameStreak(activityDays, todayKey),
@@ -339,17 +382,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const recordActivity = useCallback(
-    async (date: Date = new Date()) => {
+    async (date: Date = new Date()): Promise<boolean> => {
       const day = localDateKey(date);
-      setActivityDays((current) => addActivityDay(current, day));
-      setTodayKey(localDateKey());
       try {
         await putActivityDay(day);
       } catch {
-        toast(translate(settings.locale, "error.storage"), "error");
+        // The streak only counts days that really reached storage.
+        toast(t("toast.activityNotSaved"));
+        return false;
       }
+      setActivityDays((current) => addActivityDay(current, day));
+      setTodayKey(localDateKey());
+      return true;
     },
-    [settings.locale, toast],
+    [t, toast],
   );
 
   const addGame = useCallback(
@@ -373,19 +419,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const importRecords = useCallback(
     async (records: GameRecord[], days: readonly string[] = []) => {
-      const derived = mergeActivityDays(days, deriveActivityDaysFromGames(records));
-      await putGames(records);
-      if (derived.length > 0) await putActivityDays(derived);
+      const derived = mergeActivityDays(
+        days,
+        deriveActivityDaysFromGames(records),
+      );
       try {
-        const [loaded, loadedDays] = await Promise.all([getAllGames(), getAllActivityDays()]);
-        setGames(loaded);
-        setActivityDays(loadedDays.length > 0 ? loadedDays : derived);
+        // One transaction: the games and their activity days both land or
+        // neither does, so a failed import cannot leave days in the streak.
+        await putGamesWithActivityDays(records, derived);
+      } catch (caught) {
+        setGamesError(translate(localeRef.current, "error.storage"));
+        throw caught;
+      }
+      try {
+        const [loaded, loadedDays] = await Promise.all([
+          getAllGames(),
+          getAllActivityDays(),
+        ]);
+        // Merge, never replace: a game or day recorded while the import was
+        // reading must not disappear from this session.
+        setGames((current) => {
+          const byId = new Map(loaded.map((game) => [game.id, game]));
+          for (const game of current) byId.set(game.id, game);
+          return [...byId.values()].sort((a, b) =>
+            b.finishedAt.localeCompare(a.finishedAt),
+          );
+        });
+        setActivityDays((current) =>
+          mergeActivityDays(
+            current,
+            loadedDays.length > 0 ? loadedDays : derived,
+          ),
+        );
       } catch {
         setActivityDays((current) => mergeActivityDays(current, derived));
         setGames((current) => {
           const byId = new Map(current.map((game) => [game.id, game]));
           for (const record of records) byId.set(record.id, record);
-          return [...byId.values()].sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+          return [...byId.values()].sort((a, b) =>
+            b.finishedAt.localeCompare(a.finishedAt),
+          );
         });
       }
       return records.length;
@@ -407,22 +480,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
         /* If completion cannot be proven, keep the unfinished active game. */
       }
     }
+    dataEpoch.current += 1;
     await clearAllLocalData();
     setGames([]);
     setActivityDays([]);
     if (activeIsFinished) setActiveGame(null);
   }, [active, games, setActiveGame]);
 
-  const reloadCatalog = useCallback(() => setCatalogNonce((value) => value + 1), []);
+  const reloadCatalog = useCallback(
+    () => setCatalogNonce((value) => value + 1),
+    [],
+  );
   const reloadBC = useCallback(() => setBcNonce((value) => value + 1), []);
-  const reloadGames = useCallback(() => setGamesNonce((value) => value + 1), []);
+  const reloadGames = useCallback(
+    () => setGamesNonce((value) => value + 1),
+    [],
+  );
   const applyUpdate = useCallback(() => {
     reloadAfterUpdate.current = true;
     void navigator.serviceWorker
       .getRegistration()
       .then((registration) => {
         if (!registration?.waiting) {
+          // The new worker already took over (or was discarded): nothing is
+          // waiting any more, so drop the stale prompt.
           reloadAfterUpdate.current = false;
+          setUpdateReady(false);
           return;
         }
         registration.waiting.postMessage({ type: "SKIP_WAITING" });

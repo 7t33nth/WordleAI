@@ -99,7 +99,14 @@ export function GameScreen() {
 
   const submitGuess = useCallback(
     async (raw: string) => {
-      if (!state || state.status !== "in_progress" || submitting || isAutoPlaying || hintLoading) return;
+      if (
+        !state ||
+        state.status !== "in_progress" ||
+        submitting ||
+        isAutoPlaying ||
+        hintLoading
+      )
+        return;
       const normalized = normalizeInput(
         raw,
         state.config.alphabet,
@@ -123,15 +130,26 @@ export function GameScreen() {
         setAnimateIndex(next.guesses.length - 1);
         persist(next);
         // The server accepted this guess, so the local calendar day counts
-        // toward the game streak regardless of the final result.
-        await recordActivity();
+        // toward the game streak regardless of the final result.  A failed
+        // streak save is reported by recordActivity itself and must never make
+        // an accepted guess look rejected.
+        try {
+          await recordActivity();
+        } catch {
+          /* already reported */
+        }
         if (next.status !== "in_progress") toast(t("toast.gameSaved"));
-        
-
       } catch (caught) {
-        if (caught instanceof ApiError && caught.code === "stale_state" && active) {
+        if (
+          caught instanceof ApiError &&
+          caught.code === "stale_state" &&
+          active
+        ) {
           try {
-            const latest = await api.getSession(state.session_id, active.sessionToken);
+            const latest = await api.getSession(
+              state.session_id,
+              active.sessionToken,
+            );
             setState(latest);
             setCurrent("");
             persist(latest);
@@ -147,12 +165,28 @@ export function GameScreen() {
         setSubmitting(false);
       }
     },
-    [state, submitting, active, t, persist, recordActivity, toast, isAutoPlaying, hintLoading],
+    [
+      state,
+      submitting,
+      active,
+      t,
+      persist,
+      recordActivity,
+      toast,
+      isAutoPlaying,
+      hintLoading,
+    ],
   );
 
   const onKey = useCallback(
     (key: string) => {
-      if (!state || state.status !== "in_progress" || isAutoPlaying || hintLoading) return;
+      if (
+        !state ||
+        state.status !== "in_progress" ||
+        isAutoPlaying ||
+        hintLoading
+      )
+        return;
       setMessage(null);
       if (key === "enter") {
         void submitGuess(current);
@@ -169,18 +203,31 @@ export function GameScreen() {
       );
       if (!normalized) return;
       setCurrent((value) =>
-        [...value].length < state.config.word_length ? `${value}${normalized}` : value,
+        [...value].length < state.config.word_length
+          ? `${value}${normalized}`
+          : value,
       );
     },
     [state, current, submitGuess, isAutoPlaying, hintLoading],
   );
 
   useEffect(() => {
-    if (!state || state.status !== "in_progress" || isAutoPlaying || hintLoading) return;
+    if (
+      !state ||
+      state.status !== "in_progress" ||
+      isAutoPlaying ||
+      hintLoading
+    )
+      return;
     const handler = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
-      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+        return;
+      // Enter on a focused button (Hint, Continue as AI, ...) presses that
+      // button; it must not also submit the current guess.
+      if (event.key === "Enter" && target?.closest("button:not(.key), a[href]"))
+        return;
       if (event.key === "Enter") {
         event.preventDefault();
         onKey("enter");
@@ -196,14 +243,24 @@ export function GameScreen() {
   }, [state, isAutoPlaying, hintLoading, onKey]);
 
   const requestHint = async () => {
-    if (!state || state.status !== "in_progress" || hintLoading || isAutoPlaying) return;
+    if (
+      !state ||
+      state.status !== "in_progress" ||
+      hintLoading ||
+      isAutoPlaying
+    )
+      return;
     const requestId = ++autoRun.current;
     const controller = new AbortController();
     activeRequest.current = controller;
     setHintLoading(true);
     setMessage(null);
     try {
-      const response = await api.hint(state.session_id, active?.sessionToken ?? "", controller.signal);
+      const response = await api.hint(
+        state.session_id,
+        active?.sessionToken ?? "",
+        controller.signal,
+      );
       if (autoRun.current !== requestId) return;
       if (response.state.attempts_used !== state.attempts_used) {
         setMessage(t("error.stale_hint"));
@@ -211,7 +268,9 @@ export function GameScreen() {
       }
       setState({ ...response.state, assisted: true });
       const word = response.hint.word;
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      const reduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+        false;
       if (reduced) setCurrent(word);
       else {
         setCurrent("");
@@ -221,11 +280,26 @@ export function GameScreen() {
           await new Promise((resolve) => window.setTimeout(resolve, 65));
         }
       }
-      toast(t("toast.hintUsed"));
+      toast(
+        t(
+          response.hint.fallback_reason
+            ? "toast.hintFallback"
+            : "toast.hintUsed",
+        ),
+      );
     } catch (caught) {
-      if (autoRun.current === requestId) setMessage(errorMessage(caught, t));
+      if (autoRun.current === requestId) {
+        setMessage(
+          caught instanceof ApiError && caught.code === "stale_state"
+            ? t("error.stale_hint")
+            : errorMessage(caught, t),
+        );
+      }
     } finally {
-      if (autoRun.current === requestId) { setHintLoading(false); activeRequest.current = null; }
+      if (autoRun.current === requestId) {
+        setHintLoading(false);
+        activeRequest.current = null;
+      }
     }
   };
 
@@ -266,22 +340,38 @@ export function GameScreen() {
   };
 
   const continueAsAI = useCallback(async () => {
-    if (!state || state.status !== "in_progress" || aiRunning.current || activeRequest.current) return;
+    if (
+      !state ||
+      state.status !== "in_progress" ||
+      aiRunning.current ||
+      activeRequest.current
+    )
+      return;
     aiRunning.current = true;
     const runId = ++autoRun.current;
     const controller = new AbortController();
     activeRequest.current = controller;
     const isCurrentRun = () => autoRun.current === runId;
-    const pause = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const pause = (ms: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+    const reduced =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     setIsAutoPlaying(true);
     setMessage(null);
     let currentGameState: GameState = { ...state, assisted: true };
     setState(currentGameState);
     try {
-      while (isCurrentRun() && currentGameState.status === "in_progress" && currentGameState.remaining_attempts > 0) {
+      while (
+        isCurrentRun() &&
+        currentGameState.status === "in_progress" &&
+        currentGameState.remaining_attempts > 0
+      ) {
         setMessage(t("game.aiThinking"));
-        const hintResponse = await api.hint(currentGameState.session_id, currentGameState.session_token ?? active?.sessionToken ?? "", controller.signal);
+        const hintResponse = await api.hint(
+          currentGameState.session_id,
+          currentGameState.session_token ?? active?.sessionToken ?? "",
+          controller.signal,
+        );
         if (!isCurrentRun()) return;
         currentGameState = { ...hintResponse.state, assisted: true };
         setState(currentGameState);
@@ -299,7 +389,12 @@ export function GameScreen() {
         }
         if (!isCurrentRun()) return;
         setMessage(t("game.aiThinking"));
-        const next = await api.submitGuess(currentGameState.session_id, guess, currentGameState.session_token ?? active?.sessionToken ?? "", controller.signal);
+        const next = await api.submitGuess(
+          currentGameState.session_id,
+          guess,
+          currentGameState.session_token ?? active?.sessionToken ?? "",
+          controller.signal,
+        );
         if (!isCurrentRun()) return;
         currentGameState = { ...next, assisted: true };
         setMessage(null);
@@ -307,22 +402,28 @@ export function GameScreen() {
         setCurrent("");
         persist(currentGameState);
         await recordActivity();
-        if (currentGameState.status === "in_progress") await pause(reduced ? 0 : 850);
+        if (currentGameState.status === "in_progress")
+          await pause(reduced ? 0 : 850);
       }
       if (!isCurrentRun()) return;
       aiRunning.current = false;
       activeRequest.current = null;
       setIsAutoPlaying(false);
       setMessage(null);
-      if (currentGameState.status !== "in_progress") toast(t("game.aiContinueComplete"));
+      if (currentGameState.status !== "in_progress")
+        toast(t("game.aiContinueComplete"));
     } catch (caught) {
       if (!isCurrentRun()) return;
       aiRunning.current = false;
       activeRequest.current = null;
       setIsAutoPlaying(false);
-      setMessage(caught instanceof Error && caught.message === "no_hint" ? t("error.noHintAvailable") : errorMessage(caught, t));
+      setMessage(
+        caught instanceof Error && caught.message === "no_hint"
+          ? t("error.noHintAvailable")
+          : errorMessage(caught, t),
+      );
     }
-  }, [state, isAutoPlaying, active?.sessionToken, t, recordActivity, toast, persist]);
+  }, [state, active?.sessionToken, t, recordActivity, toast, persist]);
 
   const stopAI = () => {
     autoRun.current += 1;
@@ -334,7 +435,15 @@ export function GameScreen() {
     setMessage(null);
   };
 
-  useEffect(() => () => { autoRun.current += 1; activeRequest.current?.abort(); activeRequest.current = null; aiRunning.current = false; }, []);
+  useEffect(
+    () => () => {
+      autoRun.current += 1;
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+      aiRunning.current = false;
+    },
+    [],
+  );
 
   if (!active) {
     return (
@@ -386,7 +495,9 @@ export function GameScreen() {
           <h1>{configSummary(state.config, locale, t)}</h1>
           <div className="badges-row">
             {state.assisted ? (
-              <span className="badge badge-assisted">{t("game.assistedBadge")}</span>
+              <span className="badge badge-assisted">
+                {t("game.assistedBadge")}
+              </span>
             ) : null}
           </div>
         </div>
@@ -407,7 +518,9 @@ export function GameScreen() {
             disabled={over || submitting || hintLoading}
           >
             <Icon name="brain" size={15} />
-            <span>{isAutoPlaying ? t("game.stop") : t("game.continueAsAI")}</span>
+            <span>
+              {isAutoPlaying ? t("game.stop") : t("game.continueAsAI")}
+            </span>
           </button>
         </div>
       </header>
@@ -439,7 +552,11 @@ export function GameScreen() {
                 {t("game.attemptsLeft", { n: remaining })}
               </span>
             </div>
-            {!over ? <span className="badge badge-primary">{t("common.inProgress")}</span> : null}
+            {!over ? (
+              <span className="badge badge-primary">
+                {t("common.inProgress")}
+              </span>
+            ) : null}
           </div>
 
           <div className="game-board-wrap">
@@ -453,28 +570,32 @@ export function GameScreen() {
             />
           </div>
 
-          {message ? (
-            <p className="form-error" role="alert">
-              {message}
-            </p>
-          ) : null}
+          <div className="game-message-slot">
+            {message ? (
+              <p className="form-error" role="alert">
+                {message}
+              </p>
+            ) : null}
+          </div>
 
-          {!over ? (
-            <div className="game-input">
-              <Keyboard
-                config={state.config}
-                guesses={state.guesses}
-                onKey={onKey}
-                disabled={submitting || !online || isAutoPlaying || hintLoading}
-              />
-              <div className="keyboard-meta">
-                {state.attempts_used === 0 ? (
-                  <p className="muted small">{t("game.keyboardHint")}</p>
-                ) : null}
-                <GameLegend />
-              </div>
+          <div
+            className={`game-input ${over ? "is-over" : ""}`.trim()}
+            aria-hidden={over || undefined}
+            inert={over || undefined}
+          >
+            <Keyboard
+              config={state.config}
+              guesses={state.guesses}
+              onKey={onKey}
+              disabled={submitting || !online || isAutoPlaying || hintLoading}
+            />
+            <div className="keyboard-meta">
+              {state.attempts_used === 0 ? (
+                <p className="muted small">{t("game.keyboardHint")}</p>
+              ) : null}
+              <GameLegend />
             </div>
-          ) : null}
+          </div>
         </section>
 
         <aside className="game-rail">
@@ -503,7 +624,9 @@ export function GameScreen() {
                 ))}
               </ol>
             ) : (
-              <p className="muted small game-turn-empty">{t("game.turnsEmpty")}</p>
+              <p className="muted small game-turn-empty">
+                {t("game.turnsEmpty")}
+              </p>
             )}
           </section>
           {over ? (

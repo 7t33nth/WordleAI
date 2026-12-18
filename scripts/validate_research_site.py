@@ -87,9 +87,12 @@ class SiteParser(HTMLParser):
                 self.references.append((tag, reference))
                 if tag == "a" and reference.startswith("#"):
                     self.anchor_targets.append(reference[1:])
-                if tag == "a" and urlparse(reference).scheme in {"http", "https"}:
-                    if values.get("target") == "_blank":
-                        self.external_blank_links.append(values)
+                if (
+                    tag == "a"
+                    and urlparse(reference).scheme in {"http", "https"}
+                    and values.get("target") == "_blank"
+                ):
+                    self.external_blank_links.append(values)
 
 
 def fail(message: str) -> None:
@@ -134,7 +137,7 @@ def main() -> None:
     parser.close()
 
     if parser.html_lang != "en":
-        fail("index.html must declare lang=\"en\"")
+        fail('index.html must declare lang="en"')
     if not parser.has_title:
         fail("index.html is missing a <title>")
     if not parser.has_main:
@@ -148,14 +151,14 @@ def main() -> None:
         if anchor and anchor not in parser.ids:
             fail(f"anchor points to a missing id: #{anchor}")
 
-    for tag, reference in parser.references:
+    for _tag, reference in parser.references:
         check_local_reference(reference)
 
     for link in parser.external_blank_links:
         rel = link.get("rel", "").lower().split()
         if "noopener" not in rel or "noreferrer" not in rel:
             fail(
-                "external _blank link must use rel=\"noopener noreferrer\": "
+                'external _blank link must use rel="noopener noreferrer": '
                 f"{link.get('href', '<unknown>')}"
             )
 

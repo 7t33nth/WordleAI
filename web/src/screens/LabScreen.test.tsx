@@ -91,12 +91,12 @@ describe("LabScreen", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /can a neural model imitate a wordle teacher algorithm\?/i,
+        name: /what happens if you train a model to copy a wordle algorithm\?/i,
       }),
     ).toBeInTheDocument();
 
     expect(screen.getByText("5,594")).toBeInTheDocument();
-    expect(screen.getByText(/335\/348 games \(96\.3%\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/335 of 348 \(96\.3%\)/i)).toBeInTheDocument();
 
     const methodSection = document.getElementById("method");
     expect(methodSection).not.toBeNull();
@@ -133,8 +133,8 @@ describe("LabScreen", () => {
     const scoped = within(limits as HTMLElement);
 
     expect(scoped.getByRole("heading", { name: /hard mode \(en_5_hard\)/i })).toBeInTheDocument();
-    expect(scoped.getByRole("heading", { name: /russian word list \(ru_5_normal\)/i })).toBeInTheDocument();
-    expect(scoped.getByRole("heading", { name: /ppo negative result \(en_5_normal\)/i })).toBeInTheDocument();
+    expect(scoped.getByRole("heading", { name: /russian \(ru_5_normal\)/i })).toBeInTheDocument();
+    expect(scoped.getByRole("heading", { name: /what did not work.*ppo.*en_5_normal/i })).toBeInTheDocument();
   });
 
   it("links to the research site and source safely using canonical constants", () => {
@@ -179,12 +179,12 @@ describe("LabScreen", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /можно ли обучить модель воспроизводить решения алгоритма-учителя в wordle\?/i,
+        name: /что будет, если обучить модель воспроизводить решения алгоритма в wordle/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/replay · сохранённая партия/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /открыть live demo/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /ограничения и отрицательные эксперименты/i })).toBeInTheDocument();
+    expect(screen.getByText(/сохранённая партия ии/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /открыть живое демо/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /ограничения и неудачные опыты/i })).toBeInTheDocument();
 
     const textContent = container.textContent ?? "";
     expect(textContent).not.toMatch(/\bВС\b/);

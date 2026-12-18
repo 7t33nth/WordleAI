@@ -26,7 +26,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TORCH_NUM_THREADS=1 \
     WORDLE_PROJECT_ROOT=/app \
     WORDLE_WEB_DIST=/app/web/dist \
-    WORDLE_SESSION_DB=/data/sessions.sqlite3
+    WORDLE_SESSION_DB=/data/sessions.sqlite3 \
+    WORDLE_SESSION_SECRET_FILE=/data/session_secret
 WORKDIR /app
 
 COPY pyproject.toml README.md ./

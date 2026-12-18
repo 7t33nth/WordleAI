@@ -232,6 +232,7 @@ def test_solver_inventory_never_fakes_ppo(app: TestClient) -> None:
 
 
 def test_ai_solve_returns_a_separate_demo_game(app: TestClient) -> None:
+    before = app.app.state.store.count()
     response = app.post(
         "/api/ai/solve",
         json={"config": "en_5_normal", "solver": "b4", "seed": 7},
@@ -243,6 +244,8 @@ def test_ai_solve_returns_a_separate_demo_game(app: TestClient) -> None:
     assert payload["answer"]
     assert len(payload["steps"]) == payload["attempts"]
     assert payload["steps"][0]["guess"]
+    # The demo never leaves a row in the player session store.
+    assert app.app.state.store.count() == before
 
 
 def test_bc_status_reports_the_deployed_primary_agent(app: TestClient) -> None:
@@ -269,16 +272,19 @@ def test_hint_uses_the_bc_agent(app: TestClient) -> None:
     assert payload["hint"]["word"]
 
 
-def test_hint_is_explicit_when_bc_is_unavailable(app: TestClient) -> None:
+def test_hint_falls_back_to_b4_and_says_so_when_bc_is_unavailable(app: TestClient) -> None:
     session_id = _session(app, "en_5_strict", "crane")
     response = app.post(
         f"/api/sessions/{session_id}/hint",
         headers=_auth(app.app.state.settings, session_id),
     )
-    assert response.status_code == 503
-    detail = response.json()["detail"]
-    assert detail["code"] == "bc_unavailable"
-    assert detail["message"]
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["hint"]["solver"] == "b4"
+    assert payload["hint"]["model_label"].startswith("B4")
+    assert payload["hint"]["fallback_reason"]
+    assert payload["hint"]["word"]
+    assert payload["state"]["assisted"] is True
 
 
 def test_ai_solve_reports_bc_as_the_primary_agent(app: TestClient) -> None:
@@ -296,7 +302,7 @@ def test_ai_solve_reports_bc_as_the_primary_agent(app: TestClient) -> None:
     assert 1 <= payload["attempts"] <= 6
 
 
-def test_lab_analyze_does_not_fall_back_to_a_baseline_hint(app: TestClient) -> None:
+def test_lab_analyze_uses_the_b4_backup_hint_and_says_so(app: TestClient) -> None:
     response = app.post(
         "/api/lab/analyze",
         json={
@@ -307,8 +313,9 @@ def test_lab_analyze_does_not_fall_back_to_a_baseline_hint(app: TestClient) -> N
     )
     assert response.status_code == 200
     payload = response.json()
-    assert payload["hint"] is None
-    assert payload["hint_unavailable_reason"]
+    assert payload["hint"]["solver"] == "b4"
+    assert payload["hint"]["fallback_reason"]
+    assert payload["hint_unavailable_reason"] is None
 
 
 def test_lab_analyze_filters_candidates(app: TestClient) -> None:

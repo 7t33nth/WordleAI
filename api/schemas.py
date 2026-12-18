@@ -73,6 +73,8 @@ class HintOut(BaseModel):
     assisted: bool = True
     solver: str = "bc"
     model_label: str = "BC — trained behavioral-cloning agent"
+    # Set when the hint came from the B4 backup because BC was unavailable.
+    fallback_reason: str | None = None
 
 
 class HintResponse(BaseModel):

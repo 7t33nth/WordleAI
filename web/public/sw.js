@@ -5,7 +5,7 @@
  * network-only: offline play is intentionally not simulated.  When the network
  * is unavailable the UI explains that a connection is required.
  */
-const CACHE_VERSION = "wordleai-shell-v4";
+const CACHE_VERSION = "wordleai-shell-v5";
 const SHELL_URLS = [
   "/",
   "/index.html",
@@ -17,6 +17,8 @@ const SHELL_URLS = [
   "/icons/apple-touch-icon.png",
   "/icons/favicon-32.png",
   "/icons/favicon-16.png",
+  "/icons/logo.svg",
+  "/icons/favicon.ico",
 ];
 
 self.addEventListener("install", (event) => {

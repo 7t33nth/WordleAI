@@ -37,14 +37,18 @@ export function LabScreen() {
   const training = researchMetrics.training;
   const ppo = researchMetrics.ppo;
   const paired = english.pairedBcMinusB4;
-  const sourceLengths = transfer.sourceTrainingLengths.join(locale === "ru" ? " и " : " and ");
+  const sourceLengths = transfer.sourceTrainingLengths.join(
+    locale === "ru" ? " и " : " and ",
+  );
   const signed = (value: number, digits = 4) =>
     `${value > 0 ? "+" : ""}${metricDecimal(value, locale, digits, digits)}`;
 
   const heroBody = t("lab.heroBody", {
     parameters: metricInt(training.parameters, locale),
   });
-  const heroStatWinValue = `${metricInt(english.bc.wins, locale)} / ${metricInt(english.bc.n, locale)}`;
+  const winsOf = (wins: number, n: number) =>
+    `${metricInt(wins, locale)} / ${metricInt(n, locale)}`;
+  const heroStatWinValue = winsOf(english.bc.wins, english.bc.n);
   const heroStatLatencyValue = `${metricDecimal(english.bc.p95Ms, locale, 1)} / ${metricDecimal(
     english.b4.p95Ms,
     locale,
@@ -54,26 +58,39 @@ export function LabScreen() {
   const bcDecisionMs = `${metricDecimal(english.bc.p95Ms, locale, 1)} ${msUnit}`;
   const b4DecisionMs = `${metricDecimal(english.b4.p95Ms, locale, 1)} ${msUnit}`;
 
+  const hero = (
+    <section
+      className="lab-hero"
+      id="research-question"
+      aria-labelledby="lab-question-heading"
+    >
+      <div className="lab-hero-copy">
+        <span className="eyebrow">{t("lab.heroEyebrow")}</span>
+        <h1 id="lab-question-heading">{t("lab.heroTitle")}</h1>
+        <p className="lab-hero-body">{heroBody}</p>
+        <p className="lab-hero-note">{t("lab.heroReplayNote")}</p>
+      </div>
+
+      <div className="lab-hero-visual">
+        <RecordedBoard
+          game={labRecordedGame}
+          label={t("lab.recordedLabel")}
+          className="lab-recorded-board"
+        />
+      </div>
+    </section>
+  );
+
   if (!catalog) {
     return (
       <div className="screen lab-screen">
-        <section className="lab-hero" id="research-question">
-          <div className="lab-hero-copy">
-            <span className="eyebrow">{t("lab.heroEyebrow")}</span>
-            <h1>{t("lab.heroTitle")}</h1>
-            <p className="lab-hero-body">{heroBody}</p>
-            <p className="lab-hero-note">{t("lab.heroReplayNote")}</p>
-          </div>
-          <div className="lab-hero-visual">
-            <RecordedBoard
-              game={labRecordedGame}
-              label={t("lab.recordedLabel")}
-              className="lab-recorded-board"
-            />
-          </div>
-        </section>
+        {hero}
         {catalogError ? (
-          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+          <ErrorBox
+            message={catalogError}
+            actionLabel={t("common.retry")}
+            onAction={reloadCatalog}
+          />
         ) : (
           <Loading label={t("common.loading")} />
         )}
@@ -81,7 +98,8 @@ export function LabScreen() {
     );
   }
 
-  const readyModels = bcStatus?.models.filter((model) => model.available).length ?? 0;
+  const readyModels =
+    bcStatus?.models.filter((model) => model.available).length ?? 0;
   const totalModels = bcStatus?.models.length ?? 0;
   const agentOnline = readyModels > 0;
 
@@ -127,7 +145,7 @@ export function LabScreen() {
 
   const verifiedFindings = [
     {
-      metric: `${metricInt(english.bc.wins, locale)} / ${metricInt(english.bc.n, locale)}`,
+      metric: winsOf(english.bc.wins, english.bc.n),
       title: t("lab.highlight1Title"),
       body: t("lab.highlight1Body", {
         n: metricInt(english.n, locale),
@@ -170,17 +188,25 @@ export function LabScreen() {
       source: researchMetrics.sources.stage4.path,
     },
     {
-      metric: `${metricInt(transfer.zeroShot.wins, locale)} / ${metricInt(transfer.zeroShot.n, locale)}`,
+      metric: winsOf(transfer.zeroShot.wins, transfer.zeroShot.n),
       title: t("lab.highlight3Title"),
       body: t("lab.highlight3Body", {
         sourceLengths,
         n: metricInt(transfer.zeroShot.n, locale),
         zeroWins: metricInt(transfer.zeroShot.wins, locale),
         config: transfer.config,
-        zeroMean: metricDecimal(transfer.zeroShot.meanAttemptsPenalty, locale, 3),
+        zeroMean: metricDecimal(
+          transfer.zeroShot.meanAttemptsPenalty,
+          locale,
+          3,
+        ),
         b4Mean: metricDecimal(transfer.b4.meanAttemptsPenalty, locale, 3),
         length: metricInt(transfer.length, locale),
-        fewMean: metricDecimal(transfer.fewShot5.meanAttemptsPenalty, locale, 3),
+        fewMean: metricDecimal(
+          transfer.fewShot5.meanAttemptsPenalty,
+          locale,
+          3,
+        ),
         directEpisodes: metricInt(transfer.direct50.trainingEpisodes, locale),
         directWins: metricInt(transfer.direct50.wins, locale),
         directWinRate: metricPercent(transfer.direct50.winRate, locale, 1),
@@ -272,31 +298,22 @@ export function LabScreen() {
   return (
     <div className="screen lab-screen">
       {/* 1. Research question & context + Saved replay */}
-      <section className="lab-hero" id="research-question" aria-labelledby="lab-question-heading">
-        <div className="lab-hero-copy">
-          <span className="eyebrow">{t("lab.heroEyebrow")}</span>
-          <h1 id="lab-question-heading">{t("lab.heroTitle")}</h1>
-          <p className="lab-hero-body">{heroBody}</p>
-          <p className="lab-hero-note">{t("lab.heroReplayNote")}</p>
-        </div>
-
-        <div className="lab-hero-visual">
-          <RecordedBoard
-            game={labRecordedGame}
-            label={t("lab.recordedLabel")}
-            className="lab-recorded-board"
-          />
-        </div>
-      </section>
+      {hero}
 
       {/* 2. Verified results */}
-      <section className="lab-section lab-highlights-section" id="verified-results" aria-labelledby="verified-results-heading">
+      <section
+        className="lab-section lab-highlights-section"
+        id="verified-results"
+        aria-labelledby="verified-results-heading"
+      >
         <div className="section-heading">
           <div>
             <span className="eyebrow">{t("lab.highlightsEyebrow")}</span>
             <h2 id="verified-results-heading">{t("lab.resultsTitle")}</h2>
           </div>
-          <p className="muted small lab-highlights-body">{t("lab.resultsBody")}</p>
+          <p className="muted small lab-highlights-body">
+            {t("lab.resultsBody")}
+          </p>
         </div>
 
         <div className="lab-stat-strip" aria-label={t("lab.resultsTitle")}>
@@ -331,19 +348,21 @@ export function LabScreen() {
                 <Icon name="check" size={17} />
               </span>
               <span className="lab-stat-value">
-                {t("lab.heroCoverage", { ready: readyModels, total: totalModels })}
+                {t("lab.heroCoverage", {
+                  ready: readyModels,
+                  total: totalModels,
+                })}
               </span>
-              <span className="lab-stat-label">{t("lab.heroStatCoverage")}</span>
+              <span className="lab-stat-label">
+                {t("lab.heroStatCoverage")}
+              </span>
             </div>
           ) : null}
         </div>
 
         <div className="lab-highlights">
-          {verifiedFindings.map((finding, index) => (
-            <article
-              className={`card lab-highlight-card ${index === 0 ? "lab-highlight-featured" : ""}`}
-              key={finding.title}
-            >
+          {verifiedFindings.map((finding) => (
+            <article className="card lab-highlight-card" key={finding.title}>
               <div className="lab-highlight-top">
                 <span className="lab-highlight-metric">{finding.metric}</span>
               </div>
@@ -359,19 +378,56 @@ export function LabScreen() {
       </section>
 
       {/* 3. Method: Behavioral Cloning (5 stages) */}
-      <section className="card lab-section" id="method" aria-labelledby="method-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">{t("lab.meetEyebrow")}</span>
-            <h2 id="method-heading">{t("lab.meetTitle")}</h2>
+      <section
+        className="card lab-section"
+        id="method"
+        aria-labelledby="method-heading"
+      >
+        <div className="lab-method-left">
+          <div className="lab-method-intro">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">{t("lab.meetEyebrow")}</span>
+                <h2 id="method-heading">{t("lab.meetTitle")}</h2>
+              </div>
+            </div>
+            <p className="lab-prose">
+              {t("lab.meetBody", {
+                decisions: metricInt(training.decisions, locale),
+                episodes: metricInt(training.episodes, locale),
+              })}
+            </p>
+          </div>
+          <div className="lab-facts">
+            <div>
+              <span className="lab-fact-value">
+                {metricInt(training.decisions, locale)}
+              </span>
+              <span className="lab-fact-label">{t("lab.meetFactDataset")}</span>
+            </div>
+            <div>
+              <span className="lab-fact-value">
+                {metricPercent(training.validationTop1, locale, 1)}
+              </span>
+              <span className="lab-fact-label">
+                {t("lab.meetFactValidation")}
+              </span>
+            </div>
+            <div>
+              <span className="lab-fact-value">
+                {metricInt(training.bestEpoch, locale)} /{" "}
+                {metricInt(training.epochs, locale)}
+              </span>
+              <span className="lab-fact-label">{t("lab.meetFactEpoch")}</span>
+            </div>
+            <div>
+              <span className="lab-fact-value">
+                {metricDecimal(english.bc.p95Ms, locale, 1)} {msUnit}
+              </span>
+              <span className="lab-fact-label">{t("lab.meetFactLatency")}</span>
+            </div>
           </div>
         </div>
-        <p className="lab-prose">
-          {t("lab.meetBody", {
-            decisions: metricInt(training.decisions, locale),
-            episodes: metricInt(training.episodes, locale),
-          })}
-        </p>
 
         <ol className="lab-flow">
           {steps.map((step, index) => (
@@ -382,49 +438,38 @@ export function LabScreen() {
             </li>
           ))}
         </ol>
-
-        <div className="lab-facts">
-          <div>
-            <span className="lab-fact-value">{metricInt(training.decisions, locale)}</span>
-            <span className="lab-fact-label">{t("lab.meetFactDataset")}</span>
-          </div>
-          <div>
-            <span className="lab-fact-value">
-              {metricPercent(training.validationTop1, locale, 1)}
-            </span>
-            <span className="lab-fact-label">{t("lab.meetFactValidation")}</span>
-          </div>
-          <div>
-            <span className="lab-fact-value">
-              {metricInt(training.bestEpoch, locale)} / {metricInt(training.epochs, locale)}
-            </span>
-            <span className="lab-fact-label">{t("lab.meetFactEpoch")}</span>
-          </div>
-          <div>
-            <span className="lab-fact-value">
-              {metricDecimal(english.bc.p95Ms, locale, 1)} {msUnit}
-            </span>
-            <span className="lab-fact-label">{t("lab.meetFactLatency")}</span>
-          </div>
-        </div>
       </section>
 
       {/* 4. Separate Live Demo section */}
-      <section className="card lab-demo-cta" id="live-demo" aria-labelledby="live-demo-heading">
+      <section
+        className="card lab-demo-cta"
+        id="live-demo"
+        aria-labelledby="live-demo-heading"
+      >
         <div className="lab-demo-cta-copy">
           <span className="eyebrow">{t("lab.demoSectionEyebrow")}</span>
           <h2 id="live-demo-heading">{t("lab.demoSectionTitle")}</h2>
           <p className="lab-prose">{t("lab.demoSectionBody")}</p>
           <div className="agent-status">
-            <span className={`agent-dot ${agentOnline ? "online" : "offline"}`} aria-hidden="true" />
+            <span
+              className={`agent-dot ${agentOnline ? "online" : "offline"}`}
+              aria-hidden="true"
+            />
             <span className="muted small">
               {agentOnline
-                ? t("lab.demoStatusReady", { ready: readyModels, total: totalModels })
+                ? t("lab.demoStatusReady", {
+                    ready: readyModels,
+                    total: totalModels,
+                  })
                 : t("lab.demoStatusOffline")}
             </span>
           </div>
           {bcError ? (
-            <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+            <ErrorBox
+              message={bcError}
+              actionLabel={t("common.retry")}
+              onAction={reloadBC}
+            />
           ) : null}
         </div>
         <div className="lab-demo-cta-actions">
@@ -440,7 +485,11 @@ export function LabScreen() {
       </section>
 
       {/* 5. Experiment results (charts anchor/container for TZ 16) */}
-      <section className="lab-section" id="experiment-results" aria-labelledby="experiment-results-heading">
+      <section
+        className="lab-section"
+        id="experiment-results"
+        aria-labelledby="experiment-results-heading"
+      >
         <div className="section-heading">
           <div>
             <span className="eyebrow">{t("lab.chartsEyebrow")}</span>
@@ -452,20 +501,26 @@ export function LabScreen() {
       </section>
 
       {/* 6. Limitations and negative experiments */}
-      <section className="lab-section lab-highlights-section" id="limitations" aria-labelledby="limitations-heading">
+      <section
+        className="lab-section lab-highlights-section"
+        id="limitations"
+        aria-labelledby="limitations-heading"
+      >
         <div className="section-heading">
           <div>
             <span className="eyebrow">{t("lab.limitsEyebrow")}</span>
             <h2 id="limitations-heading">{t("lab.limitsTitle")}</h2>
           </div>
-          <p className="muted small lab-highlights-body">{t("lab.limitsBody")}</p>
         </div>
+        <p className="lab-prose">{t("lab.limitsBody")}</p>
 
         <div className="lab-limits-grid">
           {limitations.map((item) => (
             <article className="card lab-highlight-card" key={item.key}>
               <div className="lab-highlight-top">
-                <span className="lab-highlight-metric">{item.metric}</span>
+                <span className="lab-highlight-metric lab-highlight-metric-sm">
+                  {item.metric}
+                </span>
               </div>
               <h3>{item.title}</h3>
               <p className="lab-prose">{item.body}</p>
@@ -479,7 +534,11 @@ export function LabScreen() {
       </section>
 
       {/* 7. Detailed research and materials */}
-      <section className="lab-research-cta" id="research-materials" aria-labelledby="research-materials-heading">
+      <section
+        className="lab-research-cta"
+        id="research-materials"
+        aria-labelledby="research-materials-heading"
+      >
         <div>
           <h2 id="research-materials-heading">{t("lab.researchCtaTitle")}</h2>
           <p className="lab-prose">{t("lab.researchCtaBody")}</p>

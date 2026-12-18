@@ -10,19 +10,53 @@ import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
 
-type Phase = "idle" | "loading" | "typing" | "revealing" | "between" | "done" | "error";
+type Episode = {
+  promise: Promise<AISolve>;
+  controller: AbortController;
+  id: number;
+};
+type Phase =
+  | "idle"
+  | "loading"
+  | "typing"
+  | "revealing"
+  | "between"
+  | "done"
+  | "error";
 
 const TYPE_MS = 135;
 const REVEAL_MS = 420;
 const BETWEEN_MS = 900;
-const LOOP_MS = 2100;
+const DWELL_MS = 5000;
 const MAX_CONSECUTIVE_ERRORS = 3;
 
 export function DemoScene() {
-  const { t, locale, catalog, catalogError, reloadCatalog, bcStatus, bcError, reloadBC, active, navigate } =
-    useApp();
+  const {
+    t,
+    locale,
+    catalog,
+    catalogError,
+    reloadCatalog,
+    bcStatus,
+    bcError,
+    reloadBC,
+    active,
+    navigate,
+  } = useApp();
   const [configName, setConfigName] = useState("");
   const [showPicker, setShowPicker] = useState(false);
+  const drawerRef = useRef<HTMLElement | null>(null);
+
+  // Move focus into the settings drawer once, when it opens. Doing it in a ref
+  // callback re-ran on every render and trapped keyboard users on the first
+  // control while the demo kept updating.
+  useEffect(() => {
+    if (!showPicker) return;
+    const first = drawerRef.current?.querySelector<HTMLElement>(
+      "button, input, select, textarea",
+    );
+    first?.focus();
+  }, [showPicker]);
   const [phase, setPhase] = useState<Phase>("idle");
   const [paused, setPaused] = useState(false);
   const [trajectory, setTrajectory] = useState<AISolve | null>(null);
@@ -34,7 +68,14 @@ export function DemoScene() {
   const abortRef = useRef<AbortController | null>(null);
   const requestId = useRef(0);
   const consecutiveErrors = useRef(0);
-  const visibilityChangeTimer = useRef<number | null>(null);
+  // True only while the tab itself is hidden; a pause the user chose stays.
+  const hiddenPause = useRef(false);
+  // The next episode is requested while the finished one is still on screen.
+  const nextEpisode = useRef<Episode | null>(null);
+  const countedFor = useRef<AISolve | null>(null);
+  const dwellLeft = useRef(DWELL_MS);
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   const bcNames = useMemo(
     () =>
@@ -45,7 +86,8 @@ export function DemoScene() {
       ),
     [bcStatus],
   );
-  const bcModel = bcStatus?.models.find((model) => model.config === configName) ?? null;
+  const bcModel =
+    bcStatus?.models.find((model) => model.config === configName) ?? null;
 
   useEffect(() => {
     if (configName || !catalog) return;
@@ -64,6 +106,8 @@ export function DemoScene() {
   // starts from the explicit Start button, so two simulations can never overlap.
   useEffect(() => {
     abortRef.current?.abort();
+    nextEpisode.current = null;
+    dwellLeft.current = DWELL_MS;
     requestId.current += 1;
     setTrajectory(null);
     setPhase("idle");
@@ -79,9 +123,6 @@ export function DemoScene() {
     () => () => {
       abortRef.current?.abort();
       requestId.current += 1;
-      if (visibilityChangeTimer.current) {
-        clearTimeout(visibilityChangeTimer.current);
-      }
     },
     [],
   );
@@ -89,59 +130,52 @@ export function DemoScene() {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        // Pause animation when tab is hidden
+        // Pause animation when tab is hidden, unless the user already paused.
+        hiddenPause.current = !pausedRef.current;
         setPaused(true);
-        if (visibilityChangeTimer.current) {
-          clearTimeout(visibilityChangeTimer.current);
-        }
-      } else {
-        // Resume animation when tab becomes visible again
-        // Only resume if we were not manually paused
-        if (!paused) {
-          setPaused(false);
-        }
+      } else if (hiddenPause.current) {
+        // Resume only a pause that the hidden tab caused.
+        hiddenPause.current = false;
+        setPaused(false);
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      if (visibilityChangeTimer.current) {
-        clearTimeout(visibilityChangeTimer.current);
-      }
     };
   }, [paused]);
 
   useEffect(() => {
     if (!showPicker) return;
-    
+
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setShowPicker(false);
         // Return focus to the button that opened the drawer
-        const openButton = document.querySelector('.demo-setup-button');
+        const openButton = document.querySelector(".demo-setup-button");
         if (openButton instanceof HTMLElement) {
           openButton.focus();
         }
       }
-      
+
       // Handle tab key for focus trapping
       if (event.key === "Tab") {
         const drawer = document.getElementById("demo-settings");
         if (!drawer) return;
-        
+
         const focusableElements = drawer.querySelectorAll(
-          'button, input, select, textarea'
+          "button, input, select, textarea",
         ) as NodeListOf<HTMLElement>;
-        
+
         if (focusableElements.length === 0) return;
-        
+
         const firstElement = focusableElements[0];
         const lastElement = focusableElements[focusableElements.length - 1];
-        
+
         if (event.shiftKey && document.activeElement === firstElement) {
           // Shift+Tab from first element - move to last
           event.preventDefault();
@@ -153,59 +187,86 @@ export function DemoScene() {
         }
       }
     };
-    
+
     document.addEventListener("keydown", onKey);
-    
+
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
   }, [showPicker]);
 
-  const startGame = useCallback(async () => {
-    if (!configName) return;
+  const requestEpisode = useCallback((): Episode | null => {
+    if (!configName) return null;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const id = requestId.current + 1;
     requestId.current = id;
-    setPaused(false);
-    setError(null);
-    setTrajectory(null);
-    setTyped([]);
-    setRevealed(0);
-    setStepIndex(0);
-    setPhase("loading");
-    try {
-      const value = await api.solve(configName, "bc", undefined, controller.signal);
-      if (controller.signal.aborted || id !== requestId.current) return;
-      setTrajectory(value);
-      // Only increment games counter when a complete episode finishes
-      if (phase === "done") {
-        setGames((count) => count + 1);
-      }
-      setPhase("typing");
-      consecutiveErrors.current = 0; // Reset error count on success
-    } catch (caught) {
-      if (controller.signal.aborted) return;
-      if (caught instanceof DOMException && caught.name === "AbortError") return;
-      
-      // Increment consecutive errors counter
+    const promise = api.solve(configName, "bc", undefined, controller.signal);
+    promise.catch(() => undefined);
+    return { promise, controller, id };
+  }, [configName]);
+
+  const showFailure = useCallback(
+    (caught: unknown) => {
       consecutiveErrors.current += 1;
-      
-      // Show retry status if we've had multiple consecutive errors
-      if (consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS) {
-        setError(t("demo.retryLimitReached"));
-        setPhase("error");
-      } else {
-        setError(errorMessage(caught, t));
-        setPhase("error");
+      setError(
+        consecutiveErrors.current >= MAX_CONSECUTIVE_ERRORS
+          ? t("demo.retryLimitReached")
+          : errorMessage(caught, t),
+      );
+      setPhase("error");
+    },
+    [t],
+  );
+
+  const playEpisode = useCallback(
+    async (episode: Episode | null, fresh: boolean) => {
+      if (!episode) return;
+      if (fresh) {
+        setError(null);
+        setTrajectory(null);
+        setTyped([]);
+        setRevealed(0);
+        setStepIndex(0);
       }
-    }
-  }, [configName, t, phase]);
+      setPhase("loading");
+      try {
+        const value = await episode.promise;
+        if (
+          episode.controller.signal.aborted ||
+          episode.id !== requestId.current
+        )
+          return;
+        setError(null);
+        setTrajectory(value);
+        setTyped([]);
+        setRevealed(0);
+        setStepIndex(0);
+        setPhase("typing");
+        consecutiveErrors.current = 0;
+      } catch (caught) {
+        if (episode.controller.signal.aborted) return;
+        if (caught instanceof DOMException && caught.name === "AbortError")
+          return;
+        showFailure(caught);
+      }
+    },
+    [showFailure],
+  );
+
+  const startGame = useCallback(async () => {
+    nextEpisode.current = null;
+    dwellLeft.current = DWELL_MS;
+    setPaused(false);
+    await playEpisode(requestEpisode(), true);
+  }, [playEpisode, requestEpisode]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
+    nextEpisode.current = null;
+    dwellLeft.current = DWELL_MS;
     requestId.current += 1;
     setPaused(false);
     setTrajectory(null);
@@ -246,48 +307,81 @@ export function DemoScene() {
 
     if (phase === "between" && step) {
       const last = stepIndex >= trajectory.steps.length - 1;
-      const timer = window.setTimeout(() => {
-        if (last) {
-          setPhase("done");
-        } else {
-          setStepIndex((index) => index + 1);
-          setTyped([]);
-          setPhase("typing");
-        }
-      }, last ? REVEAL_MS : BETWEEN_MS);
+      const timer = window.setTimeout(
+        () => {
+          if (last) {
+            setPhase("done");
+          } else {
+            setStepIndex((index) => index + 1);
+            setTyped([]);
+            setPhase("typing");
+          }
+        },
+        last ? REVEAL_MS : BETWEEN_MS,
+      );
       return () => window.clearTimeout(timer);
     }
 
     if (phase === "done") {
-      // Clear any existing timer
-      if (visibilityChangeTimer.current) {
-        clearTimeout(visibilityChangeTimer.current);
+      // Count the finished episode once and ask for the next one right away, so
+      // it is ready when the pause ends.
+      if (countedFor.current !== trajectory) {
+        countedFor.current = trajectory;
+        dwellLeft.current = DWELL_MS;
+        setGames((count) => count + 1);
       }
-      
-      const timer = window.setTimeout(() => void startGame(), LOOP_MS);
-      visibilityChangeTimer.current = timer;
+      if (!nextEpisode.current) nextEpisode.current = requestEpisode();
+
+      const startedAt = Date.now();
+      const timer = window.setTimeout(() => {
+        const episode = nextEpisode.current;
+        nextEpisode.current = null;
+        dwellLeft.current = DWELL_MS;
+        void playEpisode(episode, false);
+      }, dwellLeft.current);
       return () => {
-        if (visibilityChangeTimer.current) {
-          clearTimeout(visibilityChangeTimer.current);
-        }
+        window.clearTimeout(timer);
+        dwellLeft.current = Math.max(
+          0,
+          dwellLeft.current - (Date.now() - startedAt),
+        );
       };
     }
 
     return undefined;
-  }, [paused, phase, startGame, stepIndex, trajectory, typed.length]);
+  }, [
+    paused,
+    phase,
+    playEpisode,
+    requestEpisode,
+    stepIndex,
+    trajectory,
+    typed.length,
+  ]);
 
   const selectedConfig =
     catalog && configName ? findConfig(catalog, configName) : null;
   const revealedGuesses: Guess[] = (trajectory?.steps ?? [])
     .slice(0, revealed)
-    .map((step) => ({ word: step.guess, pattern: step.pattern, signals: step.signals, candidates_before: step.candidates_before, candidates_after: step.candidates_after }));
+    .map((step) => ({
+      word: step.guess,
+      pattern: step.pattern,
+      signals: step.signals,
+      candidates_before: step.candidates_before,
+      candidates_after: step.candidates_after,
+    }));
   const boardStatus: GameStatus =
-    phase === "done" && trajectory ? (trajectory.solved ? "won" : "lost") : "in_progress";
+    phase === "done" && trajectory
+      ? trajectory.solved
+        ? "won"
+        : "lost"
+      : "in_progress";
   const currentStep = trajectory?.steps[stepIndex] ?? null;
-  
+
   // Show placeholder when no letters typed yet, otherwise show actual typed letters
-  const displayTyped = typed.length > 0 ? typed.join("") : currentStep?.guess || "";
-  
+  const displayTyped =
+    typed.length > 0 ? typed.join("") : currentStep?.guess || "";
+
   const canStart = Boolean(configName) && Boolean(bcModel?.available);
   const running = phase !== "idle" && phase !== "error";
 
@@ -303,7 +397,10 @@ export function DemoScene() {
 
   const progress = trajectory
     ? Math.round(
-        (Math.min(revealed + (phase === "done" ? 0 : 1), trajectory.steps.length) /
+        (Math.min(
+          revealed + (phase === "done" ? 0 : 1),
+          trajectory.steps.length,
+        ) /
           Math.max(1, trajectory.steps.length)) *
           100,
       )
@@ -313,7 +410,11 @@ export function DemoScene() {
     return (
       <div className="demo-scene">
         {catalogError ? (
-          <ErrorBox message={catalogError} actionLabel={t("common.retry")} onAction={reloadCatalog} />
+          <ErrorBox
+            message={catalogError}
+            actionLabel={t("common.retry")}
+            onAction={reloadCatalog}
+          />
         ) : (
           <Loading label={t("common.loading")} />
         )}
@@ -339,7 +440,9 @@ export function DemoScene() {
           </p>
           <h1>{t("demo.title")}</h1>
           <p className="muted small">
-            {selectedConfig ? configSummary(selectedConfig, locale, t) : configName}
+            {selectedConfig
+              ? configSummary(selectedConfig, locale, t)
+              : configName}
           </p>
         </div>
         <div className="demo-controls">
@@ -349,6 +452,7 @@ export function DemoScene() {
             onClick={() => setShowPicker((value) => !value)}
             aria-expanded={showPicker}
             aria-controls="demo-settings"
+            aria-label={t("demo.changeConfig")}
           >
             <Icon name="sliders" size={15} />
             <span>{t("demo.changeConfig")}</span>
@@ -367,8 +471,11 @@ export function DemoScene() {
             <>
               <button
                 type="button"
-                className="button button-secondary button-small"
-                onClick={() => setPaused((value) => !value)}
+                className="button button-small demo-pause-button button-primary"
+                onClick={() => {
+                  hiddenPause.current = false;
+                  setPaused((value) => !value);
+                }}
               >
                 <Icon name={paused ? "play" : "pause"} size={15} />
                 <span>{paused ? t("demo.resume") : t("demo.pause")}</span>
@@ -387,15 +494,19 @@ export function DemoScene() {
       </header>
 
       {bcError ? (
-        <ErrorBox message={bcError} actionLabel={t("common.retry")} onAction={reloadBC} />
+        <ErrorBox
+          message={bcError}
+          actionLabel={t("common.retry")}
+          onAction={reloadBC}
+        />
       ) : null}
 
       {bcStatus && bcNames.size === 0 ? (
         <div className="notice notice-warning">
           <strong>{t("demo.noAgentTitle")}</strong>
           <p className="muted small">
-            Агент недоступен для демонстрационного режима.
-            Пожалуйста, выберите конфигурацию с доступным агентом.
+            Агент недоступен для демонстрационного режима. Пожалуйста, выберите
+            конфигурацию с доступным агентом.
           </p>
         </div>
       ) : null}
@@ -406,19 +517,27 @@ export function DemoScene() {
             <div className="demo-status">
               <span
                 className={`demo-pulse ${
-                  phase === "loading" || phase === "typing" || phase === "revealing" || phase === "between"
+                  phase === "loading" ||
+                  phase === "typing" ||
+                  phase === "revealing" ||
+                  phase === "between"
                     ? "active"
                     : ""
                 }`}
                 aria-hidden="true"
               />
               <span>{statusLabel[phase]}</span>
-              {paused ? <span className="badge badge-neutral">{t("demo.paused")}</span> : null}
+              {paused ? (
+                <span className="badge badge-neutral">{t("demo.paused")}</span>
+              ) : null}
             </div>
             {trajectory ? (
               <span className="demo-step-chip">
                 {t("demo.attemptProgress", {
-                  n: Math.min(revealed + (phase === "done" ? 0 : 1), trajectory.steps.length),
+                  n: Math.min(
+                    revealed + (phase === "done" ? 0 : 1),
+                    trajectory.steps.length,
+                  ),
                   total: trajectory.steps.length,
                 })}
               </span>
@@ -427,6 +546,13 @@ export function DemoScene() {
 
           <div className="demo-progress" aria-hidden="true">
             <span style={{ width: `${progress}%` }} />
+          </div>
+
+          <div className="demo-answer" aria-live="polite">
+            <span className="demo-answer-label">{t("demo.secretWord")}</span>
+            <span className="demo-answer-word">
+              {trajectory ? trajectory.answer : "· · · · ·"}
+            </span>
           </div>
 
           <div className="demo-board-wrap">
@@ -445,7 +571,11 @@ export function DemoScene() {
           <div className="demo-underboard">
             <div className="demo-underboard-item">
               <span>{t("demo.candidatesLeft")}</span>
-              <strong>{currentStep?.candidates_after ?? trajectory?.candidates_initial ?? "—"}</strong>
+              <strong>
+                {currentStep?.candidates_after ??
+                  trajectory?.candidates_initial ??
+                  "—"}
+              </strong>
             </div>
             <div className="demo-underboard-item">
               <span>{t("demo.legalMoves")}</span>
@@ -463,40 +593,82 @@ export function DemoScene() {
             </div>
           </div>
 
-          {phase === "loading" ? (
-            <div className="demo-loading">
-              <Loading label={t("demo.requesting")} />
-            </div>
-          ) : null}
-          {error ? (
-            <ErrorBox
-              message={error}
-              actionLabel={t("common.retry")}
-              onAction={() => void startGame()}
-            />
-          ) : null}
-          {phase === "done" && trajectory ? (
-            <div className={`demo-summary ${trajectory.solved ? "result-won" : "result-lost"}`}>
-              <div className="demo-summary-head">
-                <span className="result-icon" aria-hidden="true">
-                  <Icon name={trajectory.solved ? "trophy" : "target"} size={20} />
-                </span>
+          <div className="demo-result-slot">
+            {!error && phase !== "done" ? (
+              <div className="demo-live-note" aria-live="polite">
+                <Icon name="spark" size={20} />
                 <div>
-                  <h2>{trajectory.solved ? t("demo.wonTitle") : t("demo.lostTitle")}</h2>
+                  <strong>
+                    {phase === "idle"
+                      ? t("demo.idleTitle")
+                      : currentStep
+                        ? t("demo.liveTitle", {
+                            n: Math.min(
+                              stepIndex + 1,
+                              trajectory?.steps.length ?? 1,
+                            ),
+                          })
+                        : t("demo.requesting")}
+                  </strong>
                   <p className="muted small">
-                    {t("common.answer")}: <strong>{trajectory.answer}</strong>
+                    {phase === "idle"
+                      ? t("demo.idleBody")
+                      : currentStep
+                        ? t("demo.liveBody", {
+                            n: currentStep.candidates_before,
+                          })
+                        : t("demo.liveWaiting")}
                   </p>
                 </div>
               </div>
-              <p className="muted small">
-                {t("demo.modelLine", {
-                  model: t("home.heroAgent"),
-                  duration: formatDecimal(trajectory.duration_s, locale),
-                })}
-              </p>
-              <p className="demo-loop-note">{t("demo.autoLoop")}</p>
-            </div>
-          ) : null}
+            ) : null}
+            {error ? (
+              <ErrorBox
+                message={error}
+                actionLabel={t("common.retry")}
+                onAction={() => void startGame()}
+              />
+            ) : null}
+            {phase === "done" && trajectory ? (
+              <div
+                className={`demo-summary ${trajectory.solved ? "result-won" : "result-lost"}`}
+              >
+                <div className="demo-summary-head">
+                  <span className="result-icon" aria-hidden="true">
+                    <Icon
+                      name={trajectory.solved ? "trophy" : "target"}
+                      size={20}
+                    />
+                  </span>
+                  <div>
+                    <h2>
+                      {trajectory.solved
+                        ? t("demo.wonTitle")
+                        : t("demo.lostTitle")}
+                    </h2>
+                    <p className="muted small">
+                      {t("common.answer")}: <strong>{trajectory.answer}</strong>
+                    </p>
+                  </div>
+                </div>
+                <p className="muted small">
+                  {t("demo.modelLine", {
+                    model: t("home.heroAgent"),
+                    duration: formatDecimal(trajectory.duration_s, locale),
+                  })}
+                </p>
+                <p className="demo-loop-note">{t("demo.autoLoop")}</p>
+                <div
+                  className={`demo-countdown ${paused ? "is-paused" : ""}`}
+                  aria-hidden="true"
+                >
+                  <span
+                    style={{ ["--demo-dwell" as string]: `${DWELL_MS}ms` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
         </section>
 
         <aside className="demo-side">
@@ -504,7 +676,11 @@ export function DemoScene() {
             <div className="agent-card-head">
               <div>
                 <p className="eyebrow">{t("demo.agentTitle")}</p>
-                <h2>{bcModel?.available ? t("demo.agentLive") : t("demo.agentOffline")}</h2>
+                <h2>
+                  {bcModel?.available
+                    ? t("demo.agentLive")
+                    : t("demo.agentOffline")}
+                </h2>
               </div>
               <span className="agent-orb" aria-hidden="true">
                 <Icon name="brain" size={23} />
@@ -520,9 +696,14 @@ export function DemoScene() {
                     aria-hidden="true"
                   />
                   <div>
-                    <strong>{selectedConfig ? modeLabel(selectedConfig.mode, t) : configName}</strong>
+                    <strong>
+                      {selectedConfig
+                        ? modeLabel(selectedConfig.mode, t)
+                        : configName}
+                    </strong>
                     <p className="muted small">
-                      {bcModel?.reason ?? t("demo.agentParams", { n: bcModel?.parameters ?? 0 })}
+                      {bcModel?.reason ??
+                        t("demo.agentParams", { n: bcModel?.parameters ?? 0 })}
                     </p>
                   </div>
                 </div>
@@ -541,8 +722,13 @@ export function DemoScene() {
                   </div>
                 </dl>
                 <div className="demo-model-line">
-                  <span className="badge badge-primary">{t("home.heroAgent")}</span>
-                  <code>{bcModel?.checkpoint?.split("/").slice(-2).join("/") ?? t("demo.agentOffline")}</code>
+                  <span className="badge badge-primary">
+                    {t("home.heroAgent")}
+                  </span>
+                  <code>
+                    {bcModel?.checkpoint?.split("/").slice(-2).join("/") ??
+                      t("demo.agentOffline")}
+                  </code>
                 </div>
               </>
             )}
@@ -558,18 +744,34 @@ export function DemoScene() {
               ) : null}
             </div>
             {trajectory ? (
-              <ol className="trace-list">
+              <ol
+                className="trace-list"
+                style={
+                  {
+                    "--rows": selectedConfig?.max_attempts ?? 6,
+                  } as React.CSSProperties
+                }
+              >
                 {trajectory.steps.map((step, index) => {
                   const shown = index < revealed;
                   const active = index === stepIndex && phase !== "done";
                   return (
-                    <li key={`${step.guess}-${index}`} className={shown ? "shown" : active ? "active" : ""}>
+                    <li
+                      key={`${step.guess}-${index}`}
+                      className={shown ? "shown" : active ? "active" : ""}
+                    >
                       <span className="trace-index">{index + 1}</span>
                       <span className="trace-word">
-                        {shown ? step.guess : active ? typed.join("") || "…" : "· · ·"}
+                        {shown
+                          ? step.guess
+                          : active
+                            ? typed.join("") || "…"
+                            : "· · ·"}
                       </span>
                       <span className="muted small">
-                        {shown ? `${step.candidates_before} → ${step.candidates_after}` : ""}
+                        {shown
+                          ? `${step.candidates_before} → ${step.candidates_after}`
+                          : ""}
                       </span>
                     </li>
                   );
@@ -606,15 +808,7 @@ export function DemoScene() {
             role="dialog"
             aria-modal="true"
             aria-label={t("demo.runSettings")}
-            ref={(el) => {
-              if (el && showPicker) {
-                // Set initial focus to the first focusable element in the drawer
-                const firstFocusable = el.querySelector('button, input, select, textarea') as HTMLElement | null;
-                if (firstFocusable) {
-                  firstFocusable.focus();
-                }
-              }
-            }}
+            ref={drawerRef}
           >
             <header className="demo-drawer-head">
               <div>

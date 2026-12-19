@@ -1,4 +1,31 @@
+<div align="center">
+
+<img src="web/public/icons/logo.svg" alt="Логотип WordleAI" width="112" height="112">
+
 # WordleAI
+
+### Играй в Wordle и спрашивай совет у обученной нейросети
+
+Играйте на английском или русском, просите подсказку у модели, смотрите, как она решает слово, и читайте честное исследование о том, где она ломается.<br>
+**Подсказка честно помечается, а неудачи описаны так же подробно, как успехи.**
+
+![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-BC%20model-EE4C2C?logo=pytorch&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Release](https://img.shields.io/badge/release-v1.0.0-blue)
+
+[**Онлайн-демо**](https://wordleai-8zlr.onrender.com) ·
+[**Сайт исследования**](https://7t33nth.github.io/WordleAI/) ·
+[Как это работает](#чего-мы-добились) ·
+[Как устроен ИИ](#как-устроен-ии)
+
+</div>
+
+## Идея
 
 Я играю в Wordle каждый день. И почти каждый день наступает момент, когда
 осталось две попытки, в голове пусто, а слов-кандидатов штук двадцать. Очень
@@ -8,22 +35,19 @@
 такой агент вообще играет, где он ломается и можно ли научить его играть на
 словах другой длины и даже на другом языке. Получился проект из трёх частей:
 
-* Игра с подсказками. Веб-приложение, где можно играть самому и в любой
+* **Игра с подсказками.** Веб-приложение, где можно играть самому и в любой
   момент попросить совет у обученной модели. Партия с подсказкой честно
   помечается в статистике.
-* Модель. Агент на Behavioral Cloning: он учится повторять сильный
+* **Модель.** Агент на Behavioral Cloning: он учится повторять сильный
   энтропийный решатель, но отвечает за один проход нейросети и не перебирает
   весь словарь.
-* Исследование. Серия контролируемых экспериментов на замороженных
+* **Исследование.** Серия контролируемых экспериментов на замороженных
   разбивках: baseline, BC, PPO, перенос на новую длину слова, Hard Mode и
   русский язык. Неудачи записаны так же подробно, как успехи.
 
-![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Release](https://img.shields.io/badge/release-v1.0.0-blue)
-
 > Проект независимый. Он не связан с NYT Wordle и не использует его
-> визуальный стиль.
+> визуальный стиль. Демо работает на бесплатном тарифе Render, поэтому первая
+> загрузка после простоя может занять до минуты.
 
 ![Игра с подсказкой ИИ](docs/assets/gifs/hero.gif)
 

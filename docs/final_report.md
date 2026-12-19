@@ -492,7 +492,7 @@ checkpoint; UI не заменяет evaluation-протокол.
 | 7 | Hard Mode | `docs/stage7_hard_mode.md` | завершён |
 | 8 | русский язык | `docs/stage8_russian.md` | завершён |
 | 9 | веб-интерфейс | `docs/stage9_ui.md` | завершён |
-| 10 | отчёт, README, релиз | этот документ, `CHANGELOG.md` | завершён |
+| 10 | отчёт, README, релиз | этот документ | завершён |
 
 ## 14. Отрицательные результаты
 
@@ -624,5 +624,4 @@ python scripts/run_stage8_russian.py
 | Split'ы | `results/splits/*.json` |
 | Документы этапов | `docs/stage4_analysis.md` … `docs/stage9_ui.md` |
 | UI-демо | `docs/assets/ui_demo.gif`, `docs/assets/ui_play.png`, `docs/assets/ui_ai_solve.png` |
-| Release notes | `CHANGELOG.md` |
 | Лицензии данных | `data/README.md`, `data/**/manifest.yaml` |

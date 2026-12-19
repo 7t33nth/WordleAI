@@ -17,4 +17,3 @@
   ограничения.
 
 Происхождение и лицензии словарей: [`../data/README.md`](../data/README.md).
-История релиза: [`../CHANGELOG.md`](../CHANGELOG.md).

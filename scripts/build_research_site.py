@@ -44,6 +44,9 @@ def render(lang: str) -> str:
     html = TEMPLATE.read_text(encoding="utf-8")
     pick = 1 if lang == "en" else 2
     html = PAIR.sub(lambda match: match.group(pick), html)
+    if lang == "ru":
+        # Keep Russian thousands groups (233 443) together on one line.
+        html = re.sub(r"(?<=\d) (?=\d{3}(?!\d))", "&nbsp;", html)
 
     if lang == "en":
         values = {

@@ -50,7 +50,7 @@ REQUIRED_TEXT = (
 )
 LANGUAGE_TEXT = {
     "en": ("233,443", "From expert rollouts to a candidate scorer", "A faithful imitator"),
-    "ru": ("233 443", "От партий эксперта к оценщику кандидатов", "Верный имитатор"),
+    "ru": ("233&nbsp;443", "От партий эксперта к оценщику кандидатов", "Верный имитатор"),
 }
 PLACEHOLDERS = (
     "TODO",

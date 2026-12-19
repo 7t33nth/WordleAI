@@ -252,7 +252,7 @@ def solver_infos(config: GameConfig, root: str | Path | None = None) -> list[Sol
 
 def bc_out(root: str | Path | None = None) -> BCOut:
     """Full status/metadata for every registered trained agent."""
-    infos = bc_registry(root, verify=True)
+    infos = bc_registry(root, verify=False, metadata=True)
     return BCOut(
         torch_available=torch_available(),
         models=[

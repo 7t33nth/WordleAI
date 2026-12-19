@@ -17,10 +17,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
 from torch import nn
 
 from wordle.errors import EmptyActionMaskError
+from wordle.torch_runtime import import_torch
+
+torch = import_torch()
 
 MODEL_FORMAT = "wordle-ai/scorer-v1"
 

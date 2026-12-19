@@ -16,7 +16,9 @@ async function startGame(page: Page) {
 }
 
 test.describe("menu navigation", () => {
-  test("every menu item opens its own screen on desktop and mobile", async ({ page }) => {
+  test("every menu item opens its own screen on desktop and mobile", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const bar = await visibleMenu(page);
@@ -25,7 +27,9 @@ test.describe("menu navigation", () => {
 
     await bar.getByRole("button", { name: "Assistant" }).click();
     await expect(page).toHaveURL(/#\/assistant/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Assistant");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Assistant",
+    );
 
     await bar.getByRole("button", { name: "Research" }).click();
     await expect(page).toHaveURL(/#\/lab/);
@@ -35,22 +39,33 @@ test.describe("menu navigation", () => {
 
     await bar.getByRole("button", { name: "Stats" }).click();
     await expect(page).toHaveURL(/#\/stats/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Statistics/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Statistics/i,
+    );
 
     await bar.getByRole("button", { name: "Play" }).click();
     await expect(page).toHaveURL(/#\/home$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Guess the word/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Guess the word/i,
+    );
   });
 
   test("the settings icon in the header opens settings", async ({ page }) => {
     await page.goto("/");
     await page.locator(".topbar-settings").click();
     await expect(page).toHaveURL(/#\/settings/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Settings/i);
-    await expect(page.locator(".topbar-settings")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      /Settings/i,
+    );
+    await expect(page.locator(".topbar-settings")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
-  test("assistant gives advice without touching the current game", async ({ page }) => {
+  test("assistant gives advice without touching the current game", async ({
+    page,
+  }) => {
     await startGame(page);
     await expect(page.locator(".tile.filled")).toHaveCount(0);
 
@@ -74,10 +89,65 @@ test.describe("menu navigation", () => {
   });
 });
 
+test.describe("assistant typing", () => {
+  test("accepts several words in a row without touching the tiles", async ({
+    page,
+  }) => {
+    await page.goto("/#/assistant");
+    const tiles = page.locator(".assistant-tile");
+    await expect(tiles).toHaveCount(5);
+    const hidden = page.locator(".assistant-hidden-input");
+    await hidden.focus();
+    await page.keyboard.type("slate");
+    await expect(tiles.first()).toHaveText("s");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".assistant-feedback li")).toHaveCount(1);
+    await expect(hidden).toBeFocused();
+    await page.keyboard.type("crane");
+    await expect(tiles.nth(4)).toHaveText("e");
+    await page.keyboard.press("Backspace");
+    await expect(tiles.nth(4)).toHaveText("·");
+    await page.keyboard.type("e");
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".assistant-feedback li")).toHaveCount(2);
+  });
+
+  test("works with a phone keyboard that reports every key as Unidentified", async ({
+    page,
+  }) => {
+    await page.goto("/#/assistant");
+    const hidden = page.locator(".assistant-hidden-input");
+    await hidden.focus();
+    // IME-style input: no usable keydown, only input events.
+    await page.keyboard.insertText("sl");
+    await page.keyboard.insertText("ate");
+    await expect(page.locator(".assistant-tile").first()).toHaveText("s");
+    await expect(page.locator(".assistant-tile").nth(4)).toHaveText("e");
+    await page.keyboard.insertText("x");
+    await expect(page.locator(".assistant-tile").nth(4)).toHaveText("e");
+    await hidden.evaluate((el: HTMLInputElement) => {
+      // Native setter, so React still sees the change like a real keyboard edit.
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(el, "");
+      el.dispatchEvent(
+        new InputEvent("input", {
+          bubbles: true,
+          inputType: "deleteContentBackward",
+        }),
+      );
+    });
+    await expect(page.locator(".assistant-tile").nth(4)).toHaveText("·");
+  });
+});
+
 test.describe("desktop layout", () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
-  test("topbar and screen share equal side margins at 1920 and 1366", async ({ page }) => {
+  test("topbar and screen share equal side margins at 1920 and 1366", async ({
+    page,
+  }) => {
     test.skip(
       test.info().project.name !== "desktop-chromium",
       "desktop-only layout assertion",
@@ -87,25 +157,34 @@ test.describe("desktop layout", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       const margins = await page.evaluate(() => {
-        const top = document.querySelector(".topbar-inner")!.getBoundingClientRect();
-        const screen = document.querySelector(".screen")!.getBoundingClientRect();
+        const top = document
+          .querySelector(".topbar-inner")!
+          .getBoundingClientRect();
+        const screen = document
+          .querySelector(".screen")!
+          .getBoundingClientRect();
         return {
           topLeft: top.left,
           topRight: window.innerWidth - top.right,
           screenLeft: screen.left,
           screenRight: window.innerWidth - screen.right,
           horizontalScroll:
-            document.documentElement.scrollWidth > document.documentElement.clientWidth,
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
         };
       });
       expect(Math.abs(margins.topLeft - margins.topRight)).toBeLessThan(1);
-      expect(Math.abs(margins.screenLeft - margins.screenRight)).toBeLessThan(1);
+      expect(Math.abs(margins.screenLeft - margins.screenRight)).toBeLessThan(
+        1,
+      );
       expect(Math.abs(margins.topLeft - margins.screenLeft)).toBeLessThan(1);
       expect(margins.horizontalScroll).toBe(false);
     }
   });
 
-  test("settings column and its heading share the centred width", async ({ page }) => {
+  test("settings column and its heading share the centred width", async ({
+    page,
+  }) => {
     test.skip(
       test.info().project.name !== "desktop-chromium",
       "desktop-only layout assertion",
@@ -113,7 +192,9 @@ test.describe("desktop layout", () => {
 
     await page.goto("/#/settings");
     const boxes = await page.evaluate(() => {
-      const stack = document.querySelector(".settings-stack")!.getBoundingClientRect();
+      const stack = document
+        .querySelector(".settings-stack")!
+        .getBoundingClientRect();
       const heading = document
         .querySelector(".settings-screen h1")!
         .getBoundingClientRect();

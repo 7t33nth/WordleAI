@@ -50,12 +50,17 @@ export function AssistantScreen() {
     catalog && configName ? findConfig(catalog, configName) : null;
 
   const hasConfig = Boolean(config);
+  // Only with a mouse and keyboard: on a phone, focusing the field would open
+  // the on-screen keyboard after every button press.
+  const focusField = () => {
+    if (window.matchMedia?.("(pointer: fine)").matches) {
+      hiddenInput.current?.focus();
+    }
+  };
   useEffect(() => {
     // With a mouse and keyboard the word field is ready as soon as the tab
     // opens. On a phone it stays closed until a tile is tapped.
-    if (hasConfig && window.matchMedia?.("(pointer: fine)").matches) {
-      hiddenInput.current?.focus();
-    }
+    if (hasConfig) focusField();
   }, [hasConfig]);
 
   useEffect(() => {
@@ -96,7 +101,7 @@ export function AssistantScreen() {
     setSignals(Array.from({ length: config.word_length }, () => 0));
     setSelectedTile(0);
     void runAnalysis(next);
-    hiddenInput.current?.focus();
+    focusField();
   };
 
   const undo = () => {
@@ -108,7 +113,7 @@ export function AssistantScreen() {
     } else {
       void runAnalysis(next);
     }
-    hiddenInput.current?.focus();
+    focusField();
   };
 
   const reset = () => {
@@ -119,7 +124,7 @@ export function AssistantScreen() {
     setWord("");
     setSignals(Array.from({ length: config.word_length }, () => 0));
     setSelectedTile(0);
-    hiddenInput.current?.focus();
+    focusField();
   };
 
   const cycleSignal = (index: number) => {
@@ -188,7 +193,7 @@ export function AssistantScreen() {
         config.alphabet,
         config.letter_variants,
       );
-      return [...next].length <= config.word_length ? next : current;
+      return [...next].slice(0, config.word_length).join("");
     });
   };
 

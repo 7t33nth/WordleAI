@@ -292,8 +292,6 @@ python scripts/run_stage8_russian.py    # русский BC
 
 Итог всех этапов: [итоговый отчёт](docs/final_report.md).
 
-История изменений проекта: [CHANGELOG.md](CHANGELOG.md).
-
 Проверка кода:
 
 ```bash

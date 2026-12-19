@@ -24,6 +24,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
     TORCH_NUM_THREADS=1 \
+    PORT=8000 \
     WORDLE_PROJECT_ROOT=/app \
     WORDLE_WEB_DIST=/app/web/dist \
     WORDLE_SESSION_DB=/data/sessions.sqlite3 \
@@ -69,6 +70,8 @@ VOLUME ["/data"]
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/ready', timeout=4)"
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/api/ready' % os.environ.get('PORT', '8000'), timeout=4)"
 
-CMD ["uvicorn", "api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# Shell form so ${PORT} is expanded; exec keeps uvicorn as PID 1 for clean shutdown.
+# Render scans the port it is told about (PORT), so the server must bind exactly it.
+CMD exec uvicorn api.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}

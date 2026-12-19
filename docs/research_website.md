@@ -127,3 +127,19 @@ known `https://wordleai.onrender.com/` host serves a different, older
 The research site therefore links to the repository README for setup and
 deployment instead of inventing an app URL. Replace that conclusion link only
 after a real deployment of this build is verified.
+
+## Languages and how the pages are built
+
+The site has two pages: English at `research-site/index.html` and Russian at
+`research-site/ru/index.html`. Both are generated from one template,
+`scripts/research_site/template.html`, where each paragraph holds both
+languages side by side as `[[English||Русский]]`. Edit the template, then run
+
+```bash
+python scripts/build_research_site.py
+python scripts/validate_research_site.py
+```
+
+and commit the generated pages together with the template. The theme follows the
+visitor's system setting and can be switched with the button in the header; the
+choice is stored only in the visitor's own browser.

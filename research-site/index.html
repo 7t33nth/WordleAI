@@ -3,92 +3,98 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#f6f2e9" />
     <meta
       name="description"
-      content="WordleAI research note: behavioral cloning of an entropy expert for Wordle, with frozen test results, generalization experiments, negative results, and reproduction materials."
+      content="WordleAI research note: a 233,443-parameter model learns to copy an entropy-based Wordle solver. Frozen test results, generalization to new lengths, rules and a second language, negative results, and reproduction materials."
     />
     <title>Behavioral Cloning for Wordle — WordleAI Research</title>
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script defer src="./app.js"></script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://7t33nth.github.io/WordleAI/" />
+    <link rel="alternate" hreflang="ru" href="https://7t33nth.github.io/WordleAI/ru/" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme-init.js"></script>
+    <script defer src="app.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><i></i></div>
 
     <header class="site-header">
       <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true">W</span>
-        <span>
-          <strong>WordleAI</strong>
-          <small>Research note</small>
-        </span>
+        <span>WordleAI</span>
       </a>
       <nav class="section-nav" aria-label="Sections">
         <a href="#introduction">Introduction</a>
         <a href="#problem">Problem</a>
         <a href="#methodology">Method</a>
         <a href="#results">Results</a>
-        <a href="#generalization">Generalization</a>
+        <a href="#generalization">Transfer</a>
         <a href="#limitations">Limits</a>
         <a href="#reproducibility">Reproduce</a>
       </nav>
-      <a
-        class="header-source"
-        href="https://github.com/7t33nth/WordleAI"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Source <span aria-hidden="true">↗</span>
-        <span class="sr-only">(opens in a new tab)</span>
-      </a>
+      <div class="header-tools">
+        <a class="tool" href="ru/" hreflang="ru" lang="ru" title="Читать по-русски">RU</a>
+        <button class="tool" type="button" id="theme-toggle" aria-label="Toggle dark theme">◐</button>
+        <a
+          class="tool"
+          href="https://github.com/7t33nth/WordleAI"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
     </header>
 
     <main id="main">
-      <section class="hero reveal" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow">WordleAI · Research note</p>
-          <h1>Behavioral cloning for Wordle</h1>
-          <p class="hero-lede">
-            Can a 233,443-parameter imitator match the entropy expert it learned from — and where
-            does it break? This note follows one model from expert trajectories to a frozen test
-            set, across word lengths, rules, and languages.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#methodology">
-              Read the method <span aria-hidden="true">→</span>
-            </a>
-            <a
-              class="button button-secondary"
-              href="https://github.com/7t33nth/WordleAI"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Source on GitHub <span aria-hidden="true">↗</span>
-              <span class="sr-only">(opens in a new tab)</span>
-            </a>
-          </div>
-          <p class="byline">
-            Nikita Stolbunov · v1.0.0 · November 2026 · English 4–7, Russian 5, Normal and Hard
-            Mode
+      <section class="hero" id="top">
+        <div class="tiles" aria-hidden="true">
+          <span class="tile" style="--flip: 200ms"><span class="front">C</span><span class="back">C</span></span>
+          <span class="tile y" style="--flip: 320ms"><span class="front">L</span><span class="back">L</span></span>
+          <span class="tile" style="--flip: 440ms"><span class="front">O</span><span class="back">O</span></span>
+          <span class="tile g" style="--flip: 560ms"><span class="front">N</span><span class="back">N</span></span>
+          <span class="tile" style="--flip: 680ms"><span class="front">E</span><span class="back">E</span></span>
+        </div>
+        <h1>
+          Can a 233,443-parameter imitator match the entropy expert it learned from — and where does it break?
+        </h1>
+        <p class="byline">
+          Nikita Stolbunov · v1.0.0 · November 2026 · English 4–7 letters, Russian 5, Normal and Hard Mode
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#methodology">Read the method <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#results">Jump to the result</a>
+        </div>
+
+        <div class="intro-plain">
+          <span aria-hidden="true"></span>
+          <p class="lead">
+            We took a strong, hand-built Wordle solver and asked a different question: could a small neural network learn to make the same decisions just from examples? We trained it on the solver’s games, then checked how closely it copied the expert, and what happened when the words, the rules, or the language changed.
           </p>
         </div>
-        <dl class="hero-stats">
+
+        <dl class="kpis">
           <div>
-            <dd>100%<span>348 / 348 · en_5_normal</span></dd>
             <dt>Test win rate</dt>
+            <dd>100%<small>348 / 348 games. Same as the expert.</small>
+              <small class="kpi-ctx">en_5_normal · English, 5 letters</small></dd>
           </div>
           <div>
-            <dd>3.497<span>B4: 3.491 · paired Δ +0.0057</span></dd>
             <dt>Mean attempts</dt>
+            <dd>3.497<small>Expert: 3.491. No detectable difference.</small>
+              <small class="kpi-ctx">paired Δ +0.0057</small></dd>
           </div>
           <div>
-            <dd>37.5 ms<span>B4: 426.6 ms · 11.4× lower</span></dd>
             <dt>p95 decision time</dt>
+            <dd>37.5 ms<small>Expert: 426.6 ms, so 11.4× lower.</small>
+              <small class="kpi-ctx">one guess, not a whole game</small></dd>
           </div>
           <div>
-            <dd>40 / 40<span>2.825 attempts · length unseen</span></dd>
-            <dt>Zero-shot en_7</dt>
+            <dt>Zero-shot, 7 letters</dt>
+            <dd>40 / 40<small>2.825 attempts on a length it never saw in training.</small>
+              <small class="kpi-ctx">en_7_normal · n = 40</small></dd>
           </div>
         </dl>
       </section>
@@ -96,15 +102,7 @@
       <section class="abstract reveal" aria-labelledby="abstract-title">
         <p class="eyebrow" id="abstract-title">Abstract</p>
         <p>
-          We train a candidate scorer by behavioral cloning (BC) on 5,594 decisions from B4, a
-          greedy entropy solver with candidate tie-breaking. On the locked English five-letter test
-          split (n = 348), BC wins 348 / 348 games at 3.497 mean attempts versus B4’s 3.491; the
-          paired difference is +0.0057 attempts (95% CI −0.0144 to +0.0259), and 96.3% of full
-          trajectories are identical. BC’s p95 decision time is 37.5 ms versus 426.6 ms for B4. The
-          same architecture transfers zero-shot to seven-letter words (40 / 40, 2.825 attempts)
-          after training on lengths 4 and 6 only. The limits are equally clear: BC reaches 91.7% on
-          four-letter words, 93.3% in Hard Mode, and 96.0% in Russian, while the PPO alternative
-          wins 0.3%. We report these as boundaries, not footnotes.
+          We train a candidate scorer by behavioral cloning (BC) on 5,594 decisions from B4, a greedy entropy solver with candidate tie-breaking. On the locked English five-letter test split (n = 348), BC wins 348 / 348 games at 3.497 mean attempts versus B4’s 3.491. The paired difference is +0.0057 attempts (95% CI −0.0144 to +0.0259), and 96.3% of full trajectories are identical. BC’s p95 decision time is 37.5 ms versus 426.6 ms for B4. The same architecture transfers zero-shot to seven-letter words (40 / 40, 2.825 attempts) after training on lengths 4 and 6 only. The limits are just as clear: BC reaches 91.7% on four-letter words, 93.3% in Hard Mode and 96.0% in Russian, and the PPO alternative wins 0.3%. We report these as boundaries, not footnotes.
         </p>
       </section>
 
@@ -117,38 +115,28 @@
           </div>
         </div>
 
-        <div class="prose-grid">
-          <div class="prose">
-            <p>
-              Wordle is a small game with a large action space: 2,315 possible answers and 12,972
-              legal guesses in the classic English configuration. A solver has six attempts to find
-              a hidden five-letter word. After each guess it receives a pattern of green (correct
-              letter and position), yellow (correct letter, wrong position), and grey (letter
-              absent, or an extra copy of a repeated letter) signals.
+        <div class="split">
+          <div>
+            <p class="prose">
+              Wordle is a small game with a large action space. In the classic English setup there are 2,315 possible answers and 12,972 legal guesses, and a solver gets six attempts to find the hidden word.
             </p>
-            <p>
-              Strong hand-built solvers do not need a neural network. B4, the strongest baseline in
-              this project, greedily maximises the expected information of each guess and breaks
-              entropy ties toward words that are still possible answers. It wins every game in the
-              frozen test set. The interesting question is therefore not whether a network can beat
-              B4, but whether a compact network can
-              <strong>reproduce the expert’s decisions closely enough to be useful</strong>, run
-              faster, and generalize beyond the exact configuration it was trained on.
+            <p class="prose">
+              Strong solvers do not need a neural network. B4, the strongest baseline here, picks the guess with the highest expected information and, when several guesses tie, prefers a word that could still be the answer. It wins every game in the frozen test set. So the question is not whether a network can beat B4.
             </p>
-            <p>
-              This note is deliberately narrow. It reports one BC model family, one main training
-              seed, frozen evaluation splits, and the experiments that either support or weaken the
-              claim. It does not claim a new state of the art, a solved game, or cross-lingual
-              transfer.
+            <p class="prose">
+              The question is whether a compact network can <strong>absorb the expert’s strategy</strong> and replace a repeated heavy search with a cheap forward pass, and how far that learned behaviour carries once the setup changes.
+            </p>
+            <p class="prose">
+              The note is deliberately narrow: one model family, one main training seed, frozen splits, and the experiments that weaken the claim as well as those that support it. It does not claim a new state of the art, a solved game, or cross-lingual transfer.
             </p>
           </div>
           <aside class="research-questions" aria-labelledby="rq-title">
-            <p class="eyebrow" id="rq-title">Research questions</p>
+            <p class="eyebrow" id="rq-title">Five questions</p>
             <ol>
               <li>Can BC match a search-free entropy expert on a locked test set?</li>
-              <li>Does it preserve the expert’s trajectories, not only its win rate?</li>
-              <li>Does the same scorer transfer to unseen word lengths?</li>
-              <li>What happens under Hard Mode and a second language?</li>
+              <li>Does it reproduce the expert’s moves, not only its win rate?</li>
+              <li>Does the same scorer transfer to word lengths it never saw?</li>
+              <li>What happens in Hard Mode and in a second language?</li>
               <li>Why did the reinforcement-learning alternative fail?</li>
             </ol>
           </aside>
@@ -160,69 +148,77 @@
           <span class="section-number">02</span>
           <div>
             <p class="eyebrow">The problem</p>
-            <h2>Rules, dictionaries, and what “solved” means</h2>
+            <h2>Rules, dictionaries, and how to read the results</h2>
           </div>
         </div>
 
-        <div class="card-grid two">
+        <ul class="legend-tiles">
+          <li><i>A</i> green: right letter, right place</li>
+          <li><i class="y">B</i> yellow: right letter, wrong place</li>
+          <li><i class="g">C</i> grey: absent, or an extra copy</li>
+        </ul>
+
+        <div class="card-grid">
           <article class="card">
             <h3>Game rules</h3>
             <ul class="tight-list">
-              <li>Six attempts per episode; the answer is revealed only at the end.</li>
-              <li>
-                Green = correct letter and position; yellow = correct letter, wrong position; grey =
-                absent or an extra repeated copy.
-              </li>
-              <li>
-                Normal Mode only requires a legal guess. Hard Mode additionally fixes green
-                positions, requires yellow letters, bans yellow letters from their previous
-                position, and enforces confirmed letter multiplicities.
-              </li>
-              <li>Repeated guesses are disallowed in every reported configuration.</li>
+              <li>Six attempts per game. The answer is revealed only at the end.</li>
+              <li>Normal Mode only needs a legal guess. Hard Mode also keeps green letters in place, requires yellow letters, forbids putting a yellow letter where it already failed, and enforces known letter counts.</li>
+              <li>Repeated guesses are not allowed in any reported setup.</li>
             </ul>
           </article>
           <article class="card">
             <h3>Dictionaries</h3>
-            <ul class="tight-list">
-              <li>
-                <strong>English 5 (classic):</strong> 2,315 answers and 12,972 guesses, version
-                <code>classic_2022_v1</code>.
-              </li>
-              <li>
-                <strong>English multi-length:</strong> 500 answers / 7,190 guesses for length 4;
-                700 / 29,884 for length 6; 700 / 41,999 for length 7.
-              </li>
-              <li>
-                <strong>Russian 5:</strong> 500 answers and 25,647 guesses, 32-letter alphabet with
-                ё normalized to е, version <code>ru_5_2026_v1</code>.
-              </li>
-              <li>
-                Full provenance, SHA-256 hashes, and license notes live in the repository
-                manifests; the classic English lists have unclear upstream licensing and are used
-                for non-commercial research here.
-              </li>
-            </ul>
+            <div class="table-wrap" style="margin-top: 0">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Set</th>
+                    <th scope="col">Answers</th>
+                    <th scope="col">Guesses</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>English 5</td><td>2,315</td><td>12,972</td></tr>
+                  <tr><td>English 4</td><td>500</td><td>7,190</td></tr>
+                  <tr><td>English 6</td><td>700</td><td>29,884</td></tr>
+                  <tr><td>English 7</td><td>700</td><td>41,999</td></tr>
+                  <tr><td>Russian 5</td><td>500</td><td>25,647</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top: 12px">
+              Russian uses 32 letters, with ё folded into е. Versions, hashes and licenses are listed under <a href="#reproducibility">reproducibility</a>.
+            </p>
           </article>
         </div>
 
-        <div class="metric-definitions">
+        <h3 class="glossary-title">How to read the results</h3>
+        <p class="prose" style="margin-top: 8px">
+          Four measures, each answering one question. “Solved” here means won on a finite test set, not that the game is mathematically solved.
+        </p>
+        <dl class="glossary">
           <div>
-            <strong>Win rate</strong>
-            <span>Wins divided by episodes; 95% Wilson interval.</span>
+            <dt>Win rate</dt>
+            <dd>Does the solver find the answer?
+              <small>Wins divided by games, with a 95% Wilson interval.</small></dd>
           </div>
           <div>
-            <strong>Failure-penalized attempts</strong>
-            <span>A loss is encoded as <code>max_attempts + 1</code> = 7.</span>
+            <dt>Mean attempts</dt>
+            <dd>How economically does it play?
+              <small>A loss counts as 7 attempts (<code>max_attempts + 1</code>).</small></dd>
           </div>
           <div>
-            <strong>Latency</strong>
-            <span>Decision time only, not game bookkeeping; p50/p95 on one machine.</span>
+            <dt>Trajectory identity</dt>
+            <dd>Does the model really repeat the expert’s decisions?
+              <small>Share of games with the same moves from start to finish. Paired differences use a bootstrap interval on the same answers.</small></dd>
           </div>
           <div>
-            <strong>Paired comparison</strong>
-            <span>Same answers and seed; bootstrap interval over per-episode differences.</span>
+            <dt>Latency</dt>
+            <dd>How much cheaper is each decision?
+              <small>Decision time only, p50 and p95, measured on one machine.</small></dd>
           </div>
-        </div>
+        </dl>
       </section>
 
       <section class="section reveal" id="methodology">
@@ -234,207 +230,147 @@
           </div>
         </div>
 
+        <p class="prose" style="margin-bottom: 32px">
+          The whole experiment in five steps. Everything below fills in one of them.
+        </p>
+        <ol class="pipeline reveal">
+          <li>
+            <strong>Expert</strong>
+            <span>B4 picks each guess by expected entropy.</span>
+          </li>
+          <li>
+            <strong>Demonstrations</strong>
+            <span>We save its games: each state and the guess it chose.</span>
+          </li>
+          <li>
+            <strong>Training</strong>
+            <span>BC learns to pick the same guess among the legal ones.</span>
+          </li>
+          <li>
+            <strong>Frozen test</strong>
+            <span>The trained model plays answers it has never seen.</span>
+          </li>
+          <li>
+            <strong>Comparison</strong>
+            <span>Wins, attempts, matching moves and decision time.</span>
+          </li>
+        </ol>
+
         <div class="subsection">
-          <h3>3.1 Data splits and leakage control</h3>
+          <h3><span class="num">3.1</span>Data splits and leakage control</h3>
           <p class="prose">
-            The classic English split is 70 / 15 / 15 with seed 42: 1,620 training answers, 347
-            validation answers, and 348 test answers. BC trajectories are generated only from the
-            training split; checkpoint selection uses only the validation split. The test split is
-            evaluated once with frozen models. The multi-length model is trained on lengths 4 and 6;
-            length 7 is held out entirely and used only for the transfer evaluation.
+            The point of the split is simple: the test answers were never used to generate training examples, to choose a checkpoint, or to tune anything. The classic English answers are split 70 / 15 / 15 with seed 42, giving 1,620 training, 347 validation and 348 test answers. The multi-length model trains on lengths 4 and 6, and length 7 is held out for transfer only.
           </p>
           <div class="table-wrap">
             <table>
               <caption>
-                Frozen evaluation sets used in this note. “Answers” is the number of episodes on
-                that split.
+                Frozen evaluation sets. The first row is the main experiment; the others are smaller side checks.
               </caption>
               <thead>
                 <tr>
                   <th scope="col">Configuration</th>
-                  <th scope="col">Answers / guesses</th>
                   <th scope="col">Split</th>
-                  <th scope="col">Answers</th>
+                  <th scope="col">Games</th>
                   <th scope="col">Use</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td><code>en_5_normal</code></td>
-                  <td>2,315 / 12,972</td>
-                  <td>test, seed 42</td>
-                  <td>348</td>
-                  <td>Main comparison</td>
-                </tr>
-                <tr>
-                  <td><code>en_5_normal</code></td>
-                  <td>2,315 / 12,972</td>
-                  <td>validation</td>
-                  <td>347</td>
-                  <td>Checkpoint selection</td>
-                </tr>
-                <tr>
-                  <td><code>en_4_normal</code></td>
-                  <td>500 / 7,190</td>
-                  <td>test</td>
-                  <td>60</td>
-                  <td>Length generalization</td>
-                </tr>
-                <tr>
-                  <td><code>en_6_normal</code></td>
-                  <td>700 / 29,884</td>
-                  <td>test</td>
-                  <td>40</td>
-                  <td>Length generalization</td>
-                </tr>
-                <tr>
-                  <td><code>en_7_normal</code></td>
-                  <td>700 / 41,999</td>
-                  <td>test</td>
-                  <td>40</td>
-                  <td>Zero-shot / few-shot transfer</td>
-                </tr>
-                <tr>
-                  <td><code>en_5_hard</code></td>
-                  <td>2,315 / 12,972</td>
-                  <td>60 shared test answers</td>
-                  <td>60</td>
-                  <td>Normal vs Hard Mode</td>
-                </tr>
-                <tr>
-                  <td><code>ru_5_normal</code></td>
-                  <td>500 / 25,647</td>
-                  <td>test</td>
-                  <td>75</td>
-                  <td>Russian replication</td>
-                </tr>
+                <tr class="highlight-row"><td><code>en_5_normal</code></td><td>test, seed 42</td><td>348</td><td>Main comparison</td></tr>
+                <tr class="muted-row"><td><code>en_5_normal</code></td><td>validation</td><td>347</td><td>Checkpoint selection</td></tr>
+                <tr class="muted-row"><td><code>en_4_normal</code></td><td>test</td><td>60</td><td>Length generalization</td></tr>
+                <tr class="muted-row"><td><code>en_6_normal</code></td><td>test</td><td>40</td><td>Length generalization</td></tr>
+                <tr class="muted-row"><td><code>en_7_normal</code></td><td>test</td><td>40</td><td>Zero-shot / few-shot transfer</td></tr>
+                <tr class="muted-row"><td><code>en_5_hard</code></td><td>60 shared test answers</td><td>60</td><td>Normal vs Hard Mode</td></tr>
+                <tr class="muted-row"><td><code>ru_5_normal</code></td><td>test</td><td>75</td><td>Russian replication</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="subsection">
-          <h3>3.2 Baselines B0–B4</h3>
+          <h3><span class="num">3.2</span>Baselines</h3>
           <p class="prose">
-            All baselines are deterministic apart from B0 and B1, which sample uniformly from legal
-            guesses and remaining candidates respectively. B4 is the BC teacher.
+            Five hand-built solvers, B0 to B4, give the comparison some context. Two matter most: <strong>B4, the entropy expert</strong> that BC copies, and <strong>B3</strong>, the closest strong alternative, which uses the same entropy idea without B4’s tie-break toward possible answers.
           </p>
-          <div class="table-wrap">
-            <table>
-              <caption>
-                Baseline definitions and English five-letter test results (n = 348, seed 42). Mean
-                attempts are failure-penalized.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">ID</th>
-                  <th scope="col">Policy</th>
-                  <th scope="col">Win rate</th>
-                  <th scope="col">Mean attempts</th>
-                  <th scope="col">Role</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>B0</td>
-                  <td>Uniform random legal guess</td>
-                  <td>0.0%</td>
-                  <td>7.000</td>
-                  <td>Floor</td>
-                </tr>
-                <tr>
-                  <td>B1</td>
-                  <td>Uniform random remaining candidate</td>
-                  <td>97.1%</td>
-                  <td>4.167</td>
-                  <td>Candidate baseline</td>
-                </tr>
-                <tr>
-                  <td>B2</td>
-                  <td>Letter and position frequency heuristic</td>
-                  <td>98.9%</td>
-                  <td>3.753</td>
-                  <td>Heuristic baseline</td>
-                </tr>
-                <tr>
-                  <td>B3</td>
-                  <td>Greedy expected entropy, lexical tie-break</td>
-                  <td>100%</td>
-                  <td>3.693</td>
-                  <td>Entropy baseline</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>B4</td>
-                  <td>Greedy entropy + candidate tie-break</td>
-                  <td>100%</td>
-                  <td>3.491</td>
-                  <td>Expert / BC teacher</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <details>
+            <summary>All baselines, B0–B4 <small>reference</small></summary>
+            <div class="details-body">
+              <div class="table-wrap">
+                <table>
+                  <caption>
+                    English five-letter test results (n = 348, seed 42). Mean attempts are failure-penalized. B0 and B1 sample at random; the rest are deterministic.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Policy</th>
+                      <th scope="col">Win rate</th>
+                      <th scope="col">Mean attempts</th>
+                      <th scope="col">Role</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>B0</td><td>Uniform random legal guess</td><td>0.0%</td><td>7.000</td><td>Floor</td></tr>
+                    <tr><td>B1</td><td>Uniform random remaining candidate</td><td>97.1%</td><td>4.167</td><td>Candidate baseline</td></tr>
+                    <tr><td>B2</td><td>Letter and position frequency heuristic</td><td>98.9%</td><td>3.753</td><td>Heuristic baseline</td></tr>
+                    <tr><td>B3</td><td>Greedy expected entropy, lexical tie-break</td><td>100%</td><td>3.693</td><td>Entropy baseline</td></tr>
+                    <tr class="highlight-row"><td>B4</td><td>Greedy entropy + candidate tie-break</td><td>100%</td><td>3.491</td><td>Expert / BC teacher</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="subsection">
-          <h3>3.3 The expert: B4 and its trajectories</h3>
-          <div class="prose-grid">
-            <div class="prose">
-              <p>
-                For each legal guess <em>g</em> and the current candidate set <em>C</em>, B4
-                computes the expected information
-                <code>H(g | C) = −Σ p(pattern) log₂ p(pattern)</code>. It picks the highest-entropy
-                guess, breaking ties toward a remaining candidate answer and then lexically. When
-                exactly one candidate remains, it guesses that candidate.
+          <h3><span class="num">3.3</span>The expert: B4</h3>
+          <div class="split">
+            <div>
+              <p class="prose">
+                For every legal guess <em>g</em> and the current set of possible answers <em>C</em>, B4 computes the expected information <code>H(g | C) = −Σ p(pattern) log₂ p(pattern)</code>. It plays the guess with the highest value, preferring a word that could still be the answer, then the alphabetically first. With one candidate left, it plays that candidate.
               </p>
-              <p>
-                BC does not receive the entropy formula. It receives a solver-visible observation of
-                the state and a list of legal actions. The expert label is the action B4 chose. On
-                the training split this produced 1,620 episodes and 5,594 state–action decisions;
-                validation produced 1,213 decisions from 347 episodes.
+              <p class="prose">
+                BC never sees this formula. It gets an observation of the game state and the list of legal guesses, and the label is the guess B4 made. The training split gave 1,620 games and 5,594 decisions; validation gave 1,213 decisions from 347 games.
               </p>
             </div>
             <aside class="callout">
-              <p class="eyebrow">Expert cost</p>
+              <p class="eyebrow">What the expert costs</p>
               <p>
-                B4’s p95 decision time on the test set is <strong>426.6 ms</strong> (median 125.45
-                ms, 1,215 decisions). Most of the cost is scoring every legal guess against every
-                remaining candidate. BC replaces that sweep with one forward pass.
+                B4’s p95 decision time on the test set is <strong>426.6 ms</strong> (median 125.45 ms, 1,215 decisions). Most of it goes to scoring every legal guess against every remaining candidate. BC swaps that sweep for one forward pass.
               </p>
             </aside>
           </div>
         </div>
 
         <div class="subsection">
-          <h3>3.4 Behavioral cloning objective</h3>
+          <h3><span class="num">3.4</span>What BC learns</h3>
           <p class="prose">
-            The BC model is a candidate scorer, not a fixed 12,972-way classifier. A word encoder
-            maps the observation into a state representation; each legal candidate is encoded with
-            relation features; a scoring head returns one logit per legal action. Training minimises
-            cross-entropy between the scorer’s distribution over legal actions and the expert’s
-            action, with the legal-action mask applied throughout. At inference the model takes the
-            argmax over legal actions. There is no roll-out, tree search, or lookahead.
+            The model gets the game state and the list of legal words, gives each word a score, and plays the highest. It does no lookahead or tree search and never computes B4’s entropy. Training pushes its scores toward the expert’s choice, with illegal words masked out throughout.
           </p>
-          <div class="spec-grid">
-            <div><span>Observation</span><strong>1,345 features + 35 relation features</strong></div>
-            <div><span>Parameters</span><strong>233,443</strong></div>
-            <div><span>Hidden / embedding</span><strong>128 / 32</strong></div>
-            <div><span>Conv / relation hidden</span><strong>64 / 32</strong></div>
-            <div><span>Training decisions</span><strong>5,594 from 1,620 episodes</strong></div>
-            <div><span>Optimisation</span><strong>30 epochs max, batch 32, lr 1e-3, seed 42</strong></div>
-            <div><span>Best checkpoint</span><strong>Epoch 28 · validation loss 0.0634</strong></div>
-            <div><span>Validation top-1</span><strong>98.1% · top-5 99.9%</strong></div>
-          </div>
+          <details>
+            <summary>Architecture and training details <small>reference</small></summary>
+            <div class="details-body">
+              <p class="prose">
+                A word encoder maps the observation into a state vector, each legal candidate gets relation features, and a scoring head returns one logit per legal action. The loss is cross-entropy over legal actions. This is a candidate scorer, not a fixed 12,972-way classifier.
+              </p>
+              <div class="spec-grid">
+                <div><span>Observation</span><strong>1,345 + 35 relation features</strong></div>
+                <div><span>Parameters</span><strong>233,443</strong></div>
+                <div><span>Hidden / embedding</span><strong>128 / 32</strong></div>
+                <div><span>Conv / relation hidden</span><strong>64 / 32</strong></div>
+                <div><span>Training decisions</span><strong>5,594 / 1,620 games</strong></div>
+                <div><span>Optimisation</span><strong>≤ 30 epochs, batch 32, lr 1e-3, seed 42</strong></div>
+                <div><span>Best checkpoint</span><strong>epoch 28, val. loss 0.0634</strong></div>
+                <div><span>Validation top-1 / top-5</span><strong>98.1% / 99.9%</strong></div>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="subsection">
-          <h3>3.5 Evaluation protocol</h3>
+          <h3><span class="num">3.5</span>Evaluation protocol</h3>
           <p class="prose">
-            Every episode uses the same locked answer order and seed. We report win rate with a 95%
-            Wilson interval, mean attempts with a loss penalty of seven, median and worst attempts,
-            and decision latency. For BC versus B4 we use a paired bootstrap over per-episode
-            attempt differences and also compare the full action trajectories. All test numbers in
-            this note come from the frozen JSON artifacts listed in the
-            <a href="#reproducibility">reproducibility section</a>.
+            Every game uses the same locked answer order and seed. For BC against B4 we compare attempts game by game with a paired bootstrap and also compare the full move sequences. All test numbers in this note come from the frozen JSON files listed in <a href="#reproducibility">reproducibility</a>.
           </p>
         </div>
       </section>
@@ -444,227 +380,509 @@
           <span class="section-number">04</span>
           <div>
             <p class="eyebrow">Experiments &amp; results</p>
-            <h2>The main comparison</h2>
+            <h2>Does BC keep up with its teacher?</h2>
           </div>
         </div>
 
-        <div class="context-box">
-          <strong>Context.</strong> English · five letters · Normal Mode · <code>en_5_normal</code>
-          · locked test split · seed 42 · n = 348 answers · comparators B0–B4 and PPO. Test answers
-          were not used for BC generation, checkpoint selection, or tuning.
+        <ul class="meta-line" aria-label="Setup">
+          <li>English</li><li>5 letters</li><li>Normal Mode</li><li>frozen test</li><li>n = 348</li><li>en_5_normal</li>
+        </ul>
+        <p class="lead">
+          This is the main experiment. B4 and BC play the same 348 answers that were never used for training data, checkpoint choice or tuning.
+        </p>
+
+        <div class="versus reveal">
+          <div>
+            <h3><i></i>B4, the expert</h3>
+            <dl>
+              <dt>Wins</dt><dd>348 / 348</dd>
+              <dt>Mean attempts</dt><dd>3.491</dd>
+              <dt>Median / worst</dt><dd>3 / 5</dd>
+              <dt>p95 decision time</dt><dd>426.61 ms</dd>
+            </dl>
+          </div>
+          <div class="bc">
+            <h3><i></i>BC, the imitator</h3>
+            <dl>
+              <dt>Wins</dt><dd>348 / 348</dd>
+              <dt>Mean attempts</dt><dd>3.497</dd>
+              <dt>Median / worst</dt><dd>3 / 5</dd>
+              <dt>p95 decision time</dt><dd>37.53 ms</dd>
+            </dl>
+          </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <caption>
-              English five-letter Normal Mode test results (n = 348). Win-rate intervals are 95%
-              Wilson; mean attempts are failure-penalized; p95 is decision latency.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Solver</th>
-                <th scope="col">Wins / N</th>
-                <th scope="col">Win rate (95% CI)</th>
-                <th scope="col">Mean attempts</th>
-                <th scope="col">Median / worst</th>
-                <th scope="col">p95 latency</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>B4 entropy + tie-break</td>
-                <td>348 / 348</td>
-                <td>100.0% (98.9–100.0)</td>
-                <td>3.491</td>
-                <td>3 / 5</td>
-                <td>426.61 ms</td>
-              </tr>
-              <tr class="highlight-row">
-                <td>BC candidate scorer</td>
-                <td>348 / 348</td>
-                <td>100.0% (98.9–100.0)</td>
-                <td>3.497</td>
-                <td>3 / 5</td>
-                <td>37.53 ms</td>
-              </tr>
-              <tr>
-                <td>B3 greedy entropy</td>
-                <td>348 / 348</td>
-                <td>100.0% (98.9–100.0)</td>
-                <td>3.693</td>
-                <td>4 / —</td>
-                <td>423.28 ms</td>
-              </tr>
-              <tr>
-                <td>B2 frequency</td>
-                <td>344 / 348</td>
-                <td>98.9% (97.1–99.6)</td>
-                <td>3.753</td>
-                <td>4 / —</td>
-                <td>22.81 ms</td>
-              </tr>
-              <tr>
-                <td>B1 random candidate</td>
-                <td>338 / 348</td>
-                <td>97.1% (94.8–98.4)</td>
-                <td>4.167</td>
-                <td>4 / —</td>
-                <td>1.39 ms</td>
-              </tr>
-              <tr>
-                <td>B0 random guess</td>
-                <td>0 / 348</td>
-                <td>0.0% (0.0–1.1)</td>
-                <td>7.000</td>
-                <td>7 / —</td>
-                <td>0.004 ms</td>
-              </tr>
-              <tr>
-                <td>PPO MaskablePPO</td>
-                <td>1 / 348</td>
-                <td>0.3% (0.1–1.6)</td>
-                <td>6.986</td>
-                <td>7 / 6</td>
-                <td>2.75 ms</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="card-grid two">
+        <div class="card-grid">
           <article class="card">
-            <h3>BC vs B4 is a statistical tie on attempts</h3>
-            <p class="prose">
-              The paired mean difference is <strong>+0.0057 attempts</strong> in favour of B4, with
-              a 95% bootstrap interval of <strong>−0.0144 to +0.0259</strong>. BC is better on 5
-              episodes, B4 is better on 7, and 336 of 348 episodes are tied. Both solvers win every
-              game.
+            <h3>No detectable difference in mean attempts</h3>
+            <p>
+              The paired mean difference is <strong>+0.0057 attempts</strong> in B4’s favour, with a 95% bootstrap interval of <strong>−0.0144 to +0.0259</strong>. The interval contains zero. BC is better in 5 games, B4 in 7, and 336 of 348 are tied. Both win every game.
+            </p>
+            <p style="margin-top: 10px">
+              This says the test could not separate them. It does not prove they are equivalent.
             </p>
           </article>
           <article class="card">
-            <h3>The behaviour is almost identical</h3>
-            <p class="prose">
-              BC chooses the same first guess as B4 in <strong>348 / 348</strong> episodes. The
-              complete trajectory is identical in <strong>335 / 348 (96.3%)</strong>. The mean first
-              divergence step is 3.15, so differences appear late, usually between competing
-              candidates.
+            <h3>Faster by an order of magnitude</h3>
+            <p>
+              At p95, one decision takes 37.5 ms for BC and 426.6 ms for B4, which is <strong>11.4×</strong> lower. Throughput is 9.46 games per second against 1.58. The time covers choosing a guess only, not the whole game.
             </p>
           </article>
+        </div>
+
+        <div class="trajectory reveal">
+          <div class="trajectory-head">
+            <div class="big">
+              96.3%
+              <small>of games are identical, move for move, from first guess to last</small>
+            </div>
+            <div>
+              <ul class="cells" role="img" aria-label="348 squares, one per test game. 335 are green (identical trajectory) and 13 are yellow (the trajectories diverge).">
+                <li style="--d: 0ms"></li>
+                <li style="--d: 3ms"></li>
+                <li style="--d: 6ms"></li>
+                <li style="--d: 9ms"></li>
+                <li style="--d: 12ms"></li>
+                <li style="--d: 15ms"></li>
+                <li style="--d: 18ms"></li>
+                <li style="--d: 21ms"></li>
+                <li style="--d: 24ms"></li>
+                <li style="--d: 27ms"></li>
+                <li style="--d: 30ms"></li>
+                <li style="--d: 33ms"></li>
+                <li class="diff" style="--d: 36ms"></li>
+                <li style="--d: 39ms"></li>
+                <li style="--d: 42ms"></li>
+                <li style="--d: 45ms"></li>
+                <li style="--d: 48ms"></li>
+                <li style="--d: 51ms"></li>
+                <li style="--d: 54ms"></li>
+                <li style="--d: 57ms"></li>
+                <li style="--d: 60ms"></li>
+                <li style="--d: 63ms"></li>
+                <li style="--d: 66ms"></li>
+                <li style="--d: 69ms"></li>
+                <li style="--d: 72ms"></li>
+                <li style="--d: 75ms"></li>
+                <li style="--d: 78ms"></li>
+                <li style="--d: 81ms"></li>
+                <li style="--d: 84ms"></li>
+                <li style="--d: 87ms"></li>
+                <li style="--d: 90ms"></li>
+                <li style="--d: 93ms"></li>
+                <li style="--d: 96ms"></li>
+                <li style="--d: 99ms"></li>
+                <li style="--d: 102ms"></li>
+                <li style="--d: 105ms"></li>
+                <li style="--d: 108ms"></li>
+                <li style="--d: 111ms"></li>
+                <li style="--d: 114ms"></li>
+                <li style="--d: 117ms"></li>
+                <li style="--d: 120ms"></li>
+                <li style="--d: 123ms"></li>
+                <li style="--d: 126ms"></li>
+                <li style="--d: 129ms"></li>
+                <li class="diff" style="--d: 132ms"></li>
+                <li style="--d: 135ms"></li>
+                <li style="--d: 138ms"></li>
+                <li style="--d: 141ms"></li>
+                <li style="--d: 144ms"></li>
+                <li style="--d: 147ms"></li>
+                <li style="--d: 150ms"></li>
+                <li style="--d: 153ms"></li>
+                <li class="diff" style="--d: 156ms"></li>
+                <li style="--d: 159ms"></li>
+                <li style="--d: 162ms"></li>
+                <li style="--d: 165ms"></li>
+                <li style="--d: 168ms"></li>
+                <li class="diff" style="--d: 171ms"></li>
+                <li style="--d: 174ms"></li>
+                <li style="--d: 177ms"></li>
+                <li style="--d: 180ms"></li>
+                <li style="--d: 183ms"></li>
+                <li style="--d: 186ms"></li>
+                <li style="--d: 189ms"></li>
+                <li style="--d: 192ms"></li>
+                <li style="--d: 195ms"></li>
+                <li style="--d: 198ms"></li>
+                <li style="--d: 201ms"></li>
+                <li style="--d: 204ms"></li>
+                <li style="--d: 207ms"></li>
+                <li style="--d: 210ms"></li>
+                <li class="diff" style="--d: 213ms"></li>
+                <li style="--d: 216ms"></li>
+                <li style="--d: 219ms"></li>
+                <li style="--d: 222ms"></li>
+                <li style="--d: 225ms"></li>
+                <li style="--d: 228ms"></li>
+                <li style="--d: 231ms"></li>
+                <li style="--d: 234ms"></li>
+                <li style="--d: 237ms"></li>
+                <li style="--d: 240ms"></li>
+                <li style="--d: 243ms"></li>
+                <li style="--d: 246ms"></li>
+                <li style="--d: 249ms"></li>
+                <li style="--d: 252ms"></li>
+                <li style="--d: 255ms"></li>
+                <li style="--d: 258ms"></li>
+                <li style="--d: 261ms"></li>
+                <li style="--d: 264ms"></li>
+                <li style="--d: 267ms"></li>
+                <li style="--d: 270ms"></li>
+                <li style="--d: 273ms"></li>
+                <li style="--d: 276ms"></li>
+                <li style="--d: 279ms"></li>
+                <li style="--d: 282ms"></li>
+                <li style="--d: 285ms"></li>
+                <li style="--d: 288ms"></li>
+                <li style="--d: 291ms"></li>
+                <li style="--d: 294ms"></li>
+                <li style="--d: 297ms"></li>
+                <li style="--d: 300ms"></li>
+                <li style="--d: 303ms"></li>
+                <li style="--d: 306ms"></li>
+                <li style="--d: 309ms"></li>
+                <li style="--d: 312ms"></li>
+                <li style="--d: 315ms"></li>
+                <li style="--d: 318ms"></li>
+                <li style="--d: 321ms"></li>
+                <li style="--d: 324ms"></li>
+                <li style="--d: 327ms"></li>
+                <li style="--d: 330ms"></li>
+                <li style="--d: 333ms"></li>
+                <li style="--d: 336ms"></li>
+                <li style="--d: 339ms"></li>
+                <li class="diff" style="--d: 342ms"></li>
+                <li style="--d: 345ms"></li>
+                <li style="--d: 348ms"></li>
+                <li style="--d: 351ms"></li>
+                <li style="--d: 354ms"></li>
+                <li style="--d: 357ms"></li>
+                <li style="--d: 360ms"></li>
+                <li style="--d: 363ms"></li>
+                <li style="--d: 366ms"></li>
+                <li style="--d: 369ms"></li>
+                <li style="--d: 372ms"></li>
+                <li class="diff" style="--d: 375ms"></li>
+                <li style="--d: 378ms"></li>
+                <li style="--d: 381ms"></li>
+                <li style="--d: 384ms"></li>
+                <li style="--d: 387ms"></li>
+                <li style="--d: 390ms"></li>
+                <li style="--d: 393ms"></li>
+                <li style="--d: 396ms"></li>
+                <li style="--d: 399ms"></li>
+                <li style="--d: 402ms"></li>
+                <li style="--d: 405ms"></li>
+                <li style="--d: 408ms"></li>
+                <li style="--d: 411ms"></li>
+                <li style="--d: 414ms"></li>
+                <li style="--d: 417ms"></li>
+                <li class="diff" style="--d: 420ms"></li>
+                <li style="--d: 423ms"></li>
+                <li style="--d: 426ms"></li>
+                <li style="--d: 429ms"></li>
+                <li style="--d: 432ms"></li>
+                <li style="--d: 435ms"></li>
+                <li style="--d: 438ms"></li>
+                <li style="--d: 441ms"></li>
+                <li style="--d: 444ms"></li>
+                <li style="--d: 447ms"></li>
+                <li style="--d: 450ms"></li>
+                <li style="--d: 453ms"></li>
+                <li style="--d: 456ms"></li>
+                <li style="--d: 459ms"></li>
+                <li style="--d: 462ms"></li>
+                <li style="--d: 465ms"></li>
+                <li style="--d: 468ms"></li>
+                <li style="--d: 471ms"></li>
+                <li style="--d: 474ms"></li>
+                <li style="--d: 477ms"></li>
+                <li style="--d: 480ms"></li>
+                <li style="--d: 483ms"></li>
+                <li style="--d: 486ms"></li>
+                <li style="--d: 489ms"></li>
+                <li style="--d: 492ms"></li>
+                <li style="--d: 495ms"></li>
+                <li style="--d: 498ms"></li>
+                <li style="--d: 501ms"></li>
+                <li style="--d: 504ms"></li>
+                <li style="--d: 507ms"></li>
+                <li style="--d: 510ms"></li>
+                <li style="--d: 513ms"></li>
+                <li style="--d: 516ms"></li>
+                <li style="--d: 519ms"></li>
+                <li style="--d: 522ms"></li>
+                <li style="--d: 525ms"></li>
+                <li style="--d: 528ms"></li>
+                <li style="--d: 531ms"></li>
+                <li style="--d: 534ms"></li>
+                <li style="--d: 537ms"></li>
+                <li style="--d: 540ms"></li>
+                <li style="--d: 543ms"></li>
+                <li style="--d: 546ms"></li>
+                <li style="--d: 549ms"></li>
+                <li style="--d: 552ms"></li>
+                <li style="--d: 555ms"></li>
+                <li style="--d: 558ms"></li>
+                <li style="--d: 561ms"></li>
+                <li style="--d: 564ms"></li>
+                <li style="--d: 567ms"></li>
+                <li style="--d: 570ms"></li>
+                <li style="--d: 573ms"></li>
+                <li style="--d: 576ms"></li>
+                <li style="--d: 579ms"></li>
+                <li style="--d: 582ms"></li>
+                <li style="--d: 585ms"></li>
+                <li style="--d: 588ms"></li>
+                <li style="--d: 591ms"></li>
+                <li style="--d: 594ms"></li>
+                <li style="--d: 597ms"></li>
+                <li style="--d: 600ms"></li>
+                <li style="--d: 603ms"></li>
+                <li style="--d: 606ms"></li>
+                <li style="--d: 609ms"></li>
+                <li style="--d: 612ms"></li>
+                <li style="--d: 615ms"></li>
+                <li style="--d: 618ms"></li>
+                <li style="--d: 621ms"></li>
+                <li style="--d: 624ms"></li>
+                <li style="--d: 627ms"></li>
+                <li style="--d: 630ms"></li>
+                <li style="--d: 633ms"></li>
+                <li style="--d: 636ms"></li>
+                <li style="--d: 639ms"></li>
+                <li style="--d: 642ms"></li>
+                <li style="--d: 645ms"></li>
+                <li class="diff" style="--d: 648ms"></li>
+                <li style="--d: 651ms"></li>
+                <li style="--d: 654ms"></li>
+                <li style="--d: 657ms"></li>
+                <li style="--d: 660ms"></li>
+                <li style="--d: 663ms"></li>
+                <li style="--d: 666ms"></li>
+                <li style="--d: 669ms"></li>
+                <li style="--d: 672ms"></li>
+                <li style="--d: 675ms"></li>
+                <li style="--d: 678ms"></li>
+                <li style="--d: 681ms"></li>
+                <li style="--d: 684ms"></li>
+                <li style="--d: 687ms"></li>
+                <li style="--d: 690ms"></li>
+                <li style="--d: 693ms"></li>
+                <li style="--d: 696ms"></li>
+                <li style="--d: 699ms"></li>
+                <li style="--d: 702ms"></li>
+                <li style="--d: 705ms"></li>
+                <li style="--d: 708ms"></li>
+                <li style="--d: 711ms"></li>
+                <li style="--d: 714ms"></li>
+                <li style="--d: 717ms"></li>
+                <li style="--d: 720ms"></li>
+                <li style="--d: 723ms"></li>
+                <li style="--d: 726ms"></li>
+                <li style="--d: 729ms"></li>
+                <li style="--d: 732ms"></li>
+                <li style="--d: 735ms"></li>
+                <li style="--d: 738ms"></li>
+                <li style="--d: 741ms"></li>
+                <li style="--d: 744ms"></li>
+                <li style="--d: 747ms"></li>
+                <li style="--d: 750ms"></li>
+                <li style="--d: 753ms"></li>
+                <li style="--d: 756ms"></li>
+                <li style="--d: 759ms"></li>
+                <li style="--d: 762ms"></li>
+                <li style="--d: 765ms"></li>
+                <li style="--d: 768ms"></li>
+                <li style="--d: 771ms"></li>
+                <li style="--d: 774ms"></li>
+                <li style="--d: 777ms"></li>
+                <li style="--d: 780ms"></li>
+                <li style="--d: 783ms"></li>
+                <li style="--d: 786ms"></li>
+                <li style="--d: 789ms"></li>
+                <li style="--d: 792ms"></li>
+                <li style="--d: 795ms"></li>
+                <li style="--d: 798ms"></li>
+                <li style="--d: 801ms"></li>
+                <li style="--d: 804ms"></li>
+                <li style="--d: 807ms"></li>
+                <li style="--d: 810ms"></li>
+                <li style="--d: 813ms"></li>
+                <li style="--d: 816ms"></li>
+                <li style="--d: 819ms"></li>
+                <li style="--d: 822ms"></li>
+                <li style="--d: 825ms"></li>
+                <li style="--d: 828ms"></li>
+                <li style="--d: 831ms"></li>
+                <li style="--d: 834ms"></li>
+                <li class="diff" style="--d: 837ms"></li>
+                <li style="--d: 840ms"></li>
+                <li style="--d: 843ms"></li>
+                <li style="--d: 846ms"></li>
+                <li style="--d: 849ms"></li>
+                <li style="--d: 852ms"></li>
+                <li style="--d: 855ms"></li>
+                <li style="--d: 858ms"></li>
+                <li style="--d: 861ms"></li>
+                <li style="--d: 864ms"></li>
+                <li style="--d: 867ms"></li>
+                <li style="--d: 870ms"></li>
+                <li style="--d: 873ms"></li>
+                <li style="--d: 876ms"></li>
+                <li style="--d: 879ms"></li>
+                <li style="--d: 882ms"></li>
+                <li style="--d: 885ms"></li>
+                <li style="--d: 888ms"></li>
+                <li style="--d: 891ms"></li>
+                <li style="--d: 894ms"></li>
+                <li style="--d: 897ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+              </ul>
+              <p class="cells-key">
+                <span><i></i>335 identical</span>
+                <span><i class="diff"></i>13 diverge</span>
+                <span>one square per game; their order carries no meaning</span>
+              </p>
+            </div>
+          </div>
+          <dl class="trajectory-facts">
+            <div><dt>Same first guess</dt><dd>348 / 348</dd></div>
+            <div><dt>Identical full trajectory</dt><dd>335 / 348</dd></div>
+            <div><dt>Mean first divergence step</dt><dd>3.15</dd></div>
+          </dl>
+          <p class="prose" style="margin-top: 18px">
+            BC reproduces nearly the whole sequence of decisions, not just the outcome. That is what makes this behavioral cloning rather than a model with a similar win rate. The differences show up late, usually between competing candidates.
+          </p>
         </div>
 
         <div class="chart-layout">
           <figure class="chart-card reveal">
             <figcaption>
               <span class="chart-eyebrow">Attempt distribution</span>
-              <strong>How many guesses each solver needed</strong>
-              <span class="chart-note">en_5_normal · test · n = 348 · counts above bars</span>
+              <strong>The two distributions nearly overlap</strong>
+              <span class="chart-note">A mean can hide differences in shape; the bars show there are almost none. Counts above bars, n = 348.</span>
             </figcaption>
             <div
               class="bar-chart"
               role="img"
               aria-label="Grouped bar chart of attempt counts for B4 and BC. B4: 0, 7, 179, 146, 16, 0 for attempts 1 to 6. BC: 0, 7, 175, 152, 14, 0."
             >
-              <div class="bar-group">
-                <span class="bar-label">1</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 1%"><span>0</span></span>
-                  <span class="bar bar-bc" style="--h: 1%"><span>0</span></span>
-                </div>
-              </div>
-              <div class="bar-group">
-                <span class="bar-label">2</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 3.9%"><span>7</span></span>
-                  <span class="bar bar-bc" style="--h: 3.9%"><span>7</span></span>
-                </div>
-              </div>
-              <div class="bar-group">
-                <span class="bar-label">3</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 100%"><span>179</span></span>
-                  <span class="bar bar-bc" style="--h: 97.8%"><span>175</span></span>
-                </div>
-              </div>
-              <div class="bar-group">
-                <span class="bar-label">4</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 81.6%"><span>146</span></span>
-                  <span class="bar bar-bc" style="--h: 84.9%"><span>152</span></span>
-                </div>
-              </div>
-              <div class="bar-group">
-                <span class="bar-label">5</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 8.9%"><span>16</span></span>
-                  <span class="bar bar-bc" style="--h: 7.8%"><span>14</span></span>
-                </div>
-              </div>
-              <div class="bar-group">
-                <span class="bar-label">6</span>
-                <div class="bars">
-                  <span class="bar bar-b4" style="--h: 1%"><span>0</span></span>
-                  <span class="bar bar-bc" style="--h: 1%"><span>0</span></span>
-                </div>
-              </div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 1%"><span>0</span></span><span class="bar bar-bc" style="--h: 1%"><span>0</span></span></div><span class="bar-label">1</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 3.9%"><span>7</span></span><span class="bar bar-bc" style="--h: 3.9%"><span>7</span></span></div><span class="bar-label">2</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 85%"><span>179</span></span><span class="bar bar-bc" style="--h: 83.2%"><span>175</span></span></div><span class="bar-label">3</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 69.4%"><span>146</span></span><span class="bar bar-bc" style="--h: 72.2%"><span>152</span></span></div><span class="bar-label">4</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 7.6%"><span>16</span></span><span class="bar bar-bc" style="--h: 6.7%"><span>14</span></span></div><span class="bar-label">5</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 1%"><span>0</span></span><span class="bar bar-bc" style="--h: 1%"><span>0</span></span></div><span class="bar-label">6</span></div>
             </div>
             <div class="legend">
               <span><i class="swatch swatch-b4"></i> B4</span>
               <span><i class="swatch swatch-bc"></i> BC</span>
             </div>
-            <p class="chart-fallback">
-              B4 counts: 0, 7, 179, 146, 16, 0. BC counts: 0, 7, 175, 152, 14, 0. Zero counts are
-              shown at the baseline.
-            </p>
           </figure>
 
           <figure class="chart-card reveal">
             <figcaption>
-              <span class="chart-eyebrow">Decision latency</span>
-              <strong>One forward pass vs an entropy sweep</strong>
-              <span class="chart-note">en_5_normal · test · p50 and p95 decision time</span>
+              <span class="chart-eyebrow">Decision time</span>
+              <strong>Fast is only useful if it wins</strong>
+              <span class="chart-note">PPO is the fastest and wins 0.3% of games, so win rate sits beside every bar. Decision time on one machine, not whole-game time.</span>
             </figcaption>
-            <div class="hbar-chart" role="img" aria-label="Horizontal bars: B4 p50 125.45 ms, B4 p95 426.61 ms, BC p50 28.66 ms, BC p95 37.53 ms, PPO p95 2.75 ms.">
-              <div class="hbar-row">
-                <span>B4 · p50</span>
-                <div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 29.4%"></span></div>
-                <strong>125.45 ms</strong>
-              </div>
-              <div class="hbar-row">
-                <span>B4 · p95</span>
-                <div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div>
-                <strong>426.61 ms</strong>
-              </div>
-              <div class="hbar-row">
-                <span>BC · p50</span>
-                <div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 6.7%"></span></div>
-                <strong>28.66 ms</strong>
-              </div>
-              <div class="hbar-row">
-                <span>BC · p95</span>
-                <div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 8.8%"></span></div>
-                <strong>37.53 ms</strong>
-              </div>
-              <div class="hbar-row">
-                <span>PPO · p95</span>
-                <div class="hbar-track"><span class="hbar-fill bar-ppo" style="--w: 0.7%"></span></div>
-                <strong>2.75 ms</strong>
-              </div>
+            <div class="hbar-chart" role="img" aria-label="Horizontal bars: B4 p50 125.45 ms and p95 426.61 ms at 100% wins; BC p50 28.66 ms and p95 37.53 ms at 100% wins; PPO p95 2.75 ms at 0.3% wins.">
+              <div class="hbar-row"><span>B4 · p50</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 29.4%"></span></div><strong>125.45 ms<em>100% wins</em></strong></div>
+              <div class="hbar-row"><span>B4 · p95</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>426.61 ms<em>100% wins</em></strong></div>
+              <div class="hbar-row"><span>BC · p50</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 6.7%"></span></div><strong>28.66 ms<em>100% wins</em></strong></div>
+              <div class="hbar-row"><span>BC · p95</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 8.8%"></span></div><strong>37.53 ms<em>100% wins</em></strong></div>
+              <div class="hbar-row"><span>PPO · p95</span><div class="hbar-track"><span class="hbar-fill bar-ppo" style="--w: 0.7%"></span></div><strong>2.75 ms<em>0.3% wins</em></strong></div>
             </div>
-            <p class="chart-fallback">
-              Throughput: BC 9.46 episodes/s vs B4 1.58 episodes/s. PPO is faster but wins 0.3% of
-              games. Decision time excludes game bookkeeping and is measured on one machine.
-            </p>
+            <div class="legend">
+              <span><i class="swatch swatch-b4"></i> B4</span>
+              <span><i class="swatch swatch-bc"></i> BC</span>
+              <span><i class="swatch" style="background: var(--c-ppo)"></i> PPO</span>
+            </div>
           </figure>
         </div>
 
-        <div class="callout wide">
-          <p class="eyebrow">Validation check</p>
-          <p>
-            On the 347-answer validation split, B4 averages 3.496 attempts and BC averages 3.501,
-            both at 100% win rate. PPO wins 1.4% on validation and 0.3% on test. The test result is
-            therefore consistent with validation rather than a lucky test-only outcome.
-          </p>
-        </div>
+        <details>
+          <summary>Baseline context: B0–B3 and PPO <small>full table</small></summary>
+          <div class="details-body">
+            <div class="table-wrap">
+              <table>
+                <caption>
+                  Same test set (n = 348). Win-rate intervals are 95% Wilson; mean attempts are failure-penalized; p95 is decision time.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Solver</th>
+                    <th scope="col">Wins / N</th>
+                    <th scope="col">Win rate (95% CI)</th>
+                    <th scope="col">Mean attempts</th>
+                    <th scope="col">Median / worst</th>
+                    <th scope="col">p95</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>B3 greedy entropy</td><td>348 / 348</td><td>100.0% (98.9–100.0)</td><td>3.693</td><td>4 / —</td><td>423.28 ms</td></tr>
+                  <tr><td>B2 frequency</td><td>344 / 348</td><td>98.9% (97.1–99.6)</td><td>3.753</td><td>4 / —</td><td>22.81 ms</td></tr>
+                  <tr><td>B1 random candidate</td><td>338 / 348</td><td>97.1% (94.8–98.4)</td><td>4.167</td><td>4 / —</td><td>1.39 ms</td></tr>
+                  <tr><td>B0 random guess</td><td>0 / 348</td><td>0.0% (0.0–1.1)</td><td>7.000</td><td>7 / —</td><td>0.004 ms</td></tr>
+                  <tr><td>PPO MaskablePPO</td><td>1 / 348</td><td>0.3% (0.1–1.6)</td><td>6.986</td><td>7 / 6</td><td>2.75 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <p class="prose" style="margin-top: 28px">
+          <strong>Validation agrees.</strong> On the 347 validation answers B4 averages 3.496 attempts and BC 3.501, both at 100% wins, so the test result is not a lucky draw. PPO wins 1.4% on validation and 0.3% on test.
+        </p>
       </section>
 
       <section class="section reveal" id="generalization">
@@ -672,23 +890,74 @@
           <span class="section-number">05</span>
           <div>
             <p class="eyebrow">Generalization</p>
-            <h2>New lengths, new rules, new language</h2>
+            <h2>Where does BC stop copying the expert?</h2>
           </div>
         </div>
 
-        <div class="subsection">
-          <h3>5.1 Word length</h3>
-          <div class="context-box">
-            <strong>Context.</strong> One multi-length BC checkpoint trained on lengths 4 and 6;
-            evaluated on the test splits of <code>en_4_normal</code> (n = 60) and
-            <code>en_6_normal</code> (n = 40). B4 is evaluated on the same answers. Normal Mode,
-            English, seed 42.
+        <p class="lead">
+          Four checks push the model away from the setup it was trained on: other word lengths, a length it never saw, Hard Mode, and Russian. Here is the whole picture before the details.
+        </p>
+
+        <ul class="takeaways">
+          <li class="ok"><b>6 letters</b>Same win rate as B4, 13.6× faster at p95.</li>
+          <li class="warn"><b>4 letters</b>A clear loss: 5 of 60 games lost.</li>
+          <li class="ok"><b>7 letters, zero-shot</b>40 / 40 on a length it never saw.</li>
+          <li class="warn"><b>Hard Mode</b>93.3% wins, down from 95.0% in Normal.</li>
+          <li class="warn"><b>Russian</b>96.0% wins with a separately trained model.</li>
+        </ul>
+
+        <figure class="chart-card wide reveal" style="margin-top: 24px">
+          <figcaption>
+            <span class="chart-eyebrow">Win-rate map</span>
+            <strong>Where BC matches B4, and where it does not</strong>
+            <span class="chart-note">Test splits only. Bar length is win rate; the label adds mean attempts.</span>
+          </figcaption>
+          <div class="summary-bars" role="img" aria-label="Win rates: en_4 B4 100 percent, BC 91.7; en_6 B4 100, BC 100; en_7 B4 100, BC zero-shot 100, BC few-shot 100; en_5 Hard B4 100, BC 93.3; ru_5 B4 100, BC 96.0.">
+            <div class="summary-group">
+              <span class="summary-label">en_4 · 60</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.517</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 91.7%"></span></div><strong>91.7% · 4.117</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_6 · 40</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.675</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.900</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_7 · 40</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.400</strong></div>
+              <div class="summary-row"><span>BC zero</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.825</strong></div>
+              <div class="summary-row"><span>BC few-5</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.525</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_5 Hard · 60</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.567</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 93.3%"></span></div><strong>93.3% · 3.783</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">ru_5 · 75</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.973</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 96%"></span></div><strong>96.0% · 3.293</strong></div>
+            </div>
           </div>
+          <div class="legend">
+            <span><i class="swatch swatch-b4"></i> B4</span>
+            <span><i class="swatch swatch-bc"></i> BC</span>
+          </div>
+        </figure>
+
+        <div class="subsection">
+          <h3><span class="num">5.1</span>Word length</h3>
+          <p class="lead">
+            Can a model trained on lengths 4 and 6 keep up with the expert on those same lengths?
+          </p>
+          <ul class="meta-line">
+            <li>one multi-length checkpoint</li><li>en_4 n = 60</li><li>en_6 n = 40</li><li>Normal Mode</li><li>seed 42</li>
+          </ul>
           <div class="table-wrap">
             <table>
               <caption>
-                Multi-length test results. Mean attempts are failure-penalized; p95 is decision
-                latency.
+                Multi-length test results. Mean attempts are failure-penalized; p95 is decision time.
               </caption>
               <thead>
                 <tr>
@@ -696,62 +965,34 @@
                   <th scope="col">Solver</th>
                   <th scope="col">Win rate (95% CI)</th>
                   <th scope="col">Mean attempts</th>
-                  <th scope="col">p95 latency</th>
+                  <th scope="col">p95</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td rowspan="2">4 letters · 60 test</td>
-                  <td>B4 entropy</td>
-                  <td>100.0% (94.0–100.0)</td>
-                  <td>3.517</td>
-                  <td>48.5 ms</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>Multi-length BC</td>
-                  <td>91.7% (81.9–96.4)</td>
-                  <td>4.117</td>
-                  <td>21.1 ms</td>
-                </tr>
-                <tr>
-                  <td rowspan="2">6 letters · 40 test</td>
-                  <td>B4 entropy</td>
-                  <td>100.0% (91.2–100.0)</td>
-                  <td>2.675</td>
-                  <td>1,455.4 ms</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>Multi-length BC</td>
-                  <td>100.0% (91.2–100.0)</td>
-                  <td>2.900</td>
-                  <td>106.9 ms</td>
-                </tr>
+                <tr><td rowspan="2">4 letters · 60 test</td><td>B4</td><td>100.0% (94.0–100.0)</td><td>3.517</td><td>48.5 ms</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>91.7% (81.9–96.4)</td><td>4.117</td><td>21.1 ms</td></tr>
+                <tr><td rowspan="2">6 letters · 40 test</td><td>B4</td><td>100.0% (91.2–100.0)</td><td>2.675</td><td>1,455.4 ms</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>100.0% (91.2–100.0)</td><td>2.900</td><td>106.9 ms</td></tr>
               </tbody>
             </table>
           </div>
           <p class="prose">
-            The six-letter result preserves the win rate and costs 0.225 extra attempts. The
-            four-letter result does not: BC loses 5 of 60 games and needs 0.600 extra attempts. The
-            confidence interval for BC (81.9–96.4%) does not overlap B4’s point estimate, so this is
-            a real weakness rather than noise. BC is 2.3× faster at p95 on length 4 and 13.6×
-            faster at p95 on length 6.
+            Six letters holds the win rate and costs 0.225 extra attempts. Four letters does not hold: BC loses 5 of 60 games and needs 0.600 more attempts. Its interval (81.9–96.4%) stays below B4’s 100%, so this is a real weakness and not noise. At p95, BC is 2.3× faster on length 4 and 13.6× on length 6.
           </p>
         </div>
 
         <div class="subsection">
-          <h3>5.2 Zero-shot and few-shot transfer to length 7</h3>
-          <div class="context-box">
-            <strong>Context.</strong> Target <code>en_7_normal</code> (700 answers / 41,999 guesses),
-            held out from training. The source checkpoint saw lengths 4 and 6 only and never saw a
-            seven-letter word. Adaptation uses 50 training answers (116 expert decisions) from
-            <code>adapt_pool</code>; evaluation uses 40 test answers. Few-shot training runs 8
-            epochs with at most 8 batches per epoch, learning rate 5e-4, seed 42.
-          </div>
+          <h3><span class="num">5.2</span>Length 7, never seen</h3>
+          <p class="lead">
+            What happens when the model meets seven-letter words that were completely absent from its training data?
+          </p>
+          <ul class="meta-line">
+            <li>en_7_normal</li><li>700 / 41,999</li><li>evaluation n = 40</li><li>adaptation: 50 answers, 116 decisions</li><li>8 epochs, lr 5e-4</li>
+          </ul>
           <div class="table-wrap">
             <table>
               <caption>
-                Length-7 transfer on the 40-answer test split. “Direct scratch” trains a fresh model
-                on the same 50 adaptation episodes. All rows use Normal Mode.
+                Length-7 transfer on the 40-answer test split, Normal Mode. “Direct scratch” trains a fresh model on the same 50 adaptation episodes.
               </caption>
               <thead>
                 <tr>
@@ -759,85 +1000,40 @@
                   <th scope="col">Training signal</th>
                   <th scope="col">Win rate</th>
                   <th scope="col">Mean attempts</th>
-                  <th scope="col">p95 latency</th>
+                  <th scope="col">p95</th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="highlight-row">
-                  <td>BC zero-shot</td>
-                  <td>Lengths 4 + 6, no length 7</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.825</td>
-                  <td>145.10 ms</td>
-                </tr>
-                <tr>
-                  <td>BC few-shot 5</td>
-                  <td>5 adaptation episodes</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.525</td>
-                  <td>139.24 ms</td>
-                </tr>
-                <tr>
-                  <td>BC few-shot 10</td>
-                  <td>10 adaptation episodes</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.550</td>
-                  <td>136.86 ms</td>
-                </tr>
-                <tr>
-                  <td>BC few-shot 25</td>
-                  <td>25 adaptation episodes</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.675</td>
-                  <td>138.04 ms</td>
-                </tr>
-                <tr>
-                  <td>BC few-shot 50</td>
-                  <td>50 adaptation episodes</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.625</td>
-                  <td>135.06 ms</td>
-                </tr>
-                <tr>
-                  <td>Direct scratch 50</td>
-                  <td>50 episodes, no pretraining</td>
-                  <td>5.0% (2 / 40)</td>
-                  <td>6.925</td>
-                  <td>127.76 ms</td>
-                </tr>
-                <tr>
-                  <td>B4 entropy</td>
-                  <td>None (algorithmic expert)</td>
-                  <td>100.0% (40 / 40)</td>
-                  <td>2.400</td>
-                  <td>4,530.57 ms</td>
-                </tr>
+                <tr class="highlight-row"><td>BC zero-shot</td><td>Lengths 4 + 6, no length 7</td><td>100.0% (40 / 40)</td><td>2.825</td><td>145.10 ms</td></tr>
+                <tr><td>BC few-shot 5</td><td>5 adaptation episodes</td><td>100.0% (40 / 40)</td><td>2.525</td><td>139.24 ms</td></tr>
+                <tr><td>BC few-shot 10</td><td>10 adaptation episodes</td><td>100.0% (40 / 40)</td><td>2.550</td><td>136.86 ms</td></tr>
+                <tr><td>BC few-shot 25</td><td>25 adaptation episodes</td><td>100.0% (40 / 40)</td><td>2.675</td><td>138.04 ms</td></tr>
+                <tr><td>BC few-shot 50</td><td>50 adaptation episodes</td><td>100.0% (40 / 40)</td><td>2.625</td><td>135.06 ms</td></tr>
+                <tr><td>Direct scratch 50</td><td>50 episodes, no pretraining</td><td>5.0% (2 / 40)</td><td>6.925</td><td>127.76 ms</td></tr>
+                <tr><td>B4 entropy</td><td>None (algorithmic expert)</td><td>100.0% (40 / 40)</td><td>2.400</td><td>4,530.57 ms</td></tr>
               </tbody>
             </table>
           </div>
           <p class="prose">
-            This is transfer within English and within the same alphabet, not transfer to a new
-            script or language. The zero-shot result shows that the observation and scorer are
-            length-agnostic enough to run on a length they never saw. Five demonstrations give the
-            best attempt average (2.525); more data does not improve it monotonically. Direct
-            scratch training on 50 episodes collapses to 5.0%, which isolates the value of the
-            multi-length pretraining rather than the adaptation budget alone.
+            The model wins all 40 games on a length it has never seen. The observation and the scorer are not tied to one word length. Among the tested budgets, five demonstrations gave the lowest mean attempts (2.525), and adding more did not improve the result steadily. The same 50 episodes without pretraining collapse to 5.0%, which shows the multi-length pretraining is what carries the result.
+          </p>
+          <p class="prose">
+            This is transfer within English and one alphabet, not to a new script or language.
           </p>
         </div>
 
         <div class="subsection">
-          <h3>5.3 Hard Mode</h3>
-          <div class="context-box">
-            <strong>Context.</strong> English five-letter Normal and Hard Mode on the same 60 test
-            answers from the Normal split, seed 42. Normal and Hard checkpoints are separate BC
-            models trained on the corresponding mode; B4 is the algorithmic comparator. Hard Mode
-            uses <code>hard_v1</code>.
-          </div>
+          <h3><span class="num">5.3</span>Hard Mode</h3>
+          <p class="lead">
+            Does the imitation stay reliable when the rules limit which guesses are allowed?
+          </p>
+          <ul class="meta-line">
+            <li>en_5</li><li>60 shared test answers</li><li>hard_v1</li><li>separate Normal and Hard checkpoints</li>
+          </ul>
           <div class="table-wrap">
             <table>
               <caption>
-                Normal vs Hard Mode on 60 shared test answers. Win rate and failure-penalized mean
-                attempts.
+                Normal vs Hard Mode on 60 shared test answers. Win rate and failure-penalized mean attempts.
               </caption>
               <thead>
                 <tr>
@@ -849,51 +1045,29 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td rowspan="2">Normal</td>
-                  <td>B4</td>
-                  <td>60 / 60</td>
-                  <td>100.0%</td>
-                  <td>3.400</td>
-                </tr>
-                <tr>
-                  <td>BC</td>
-                  <td>57 / 60</td>
-                  <td>95.0%</td>
-                  <td>3.750</td>
-                </tr>
-                <tr>
-                  <td rowspan="2">Hard</td>
-                  <td>B4</td>
-                  <td>60 / 60</td>
-                  <td>100.0%</td>
-                  <td>3.567</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>BC</td>
-                  <td>56 / 60</td>
-                  <td>93.3%</td>
-                  <td>3.783</td>
-                </tr>
+                <tr><td rowspan="2">Normal</td><td>B4</td><td>60 / 60</td><td>100.0%</td><td>3.400</td></tr>
+                <tr><td>BC</td><td>57 / 60</td><td>95.0%</td><td>3.750</td></tr>
+                <tr><td rowspan="2">Hard</td><td>B4</td><td>60 / 60</td><td>100.0%</td><td>3.567</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>56 / 60</td><td>93.3%</td><td>3.783</td></tr>
               </tbody>
             </table>
           </div>
           <p class="prose">
-            Hard Mode shifts the mean-attempt penalty by only +0.167 for B4 and +0.033 for BC, but
-            it exposes a win-rate gap: BC drops from 95.0% to 93.3% and loses four games. The
-            action-space constraints are the plausible mechanism: a model trained on Normal Mode
-            trajectories must now respect fixed greens, yellow-letter requirements, and multiplicity
-            bounds.
+            Hard Mode adds only +0.167 attempts for B4 and +0.033 for BC, but it opens a win-rate gap: BC goes from 95.0% to 93.3% and loses four games. The likely cause is the tighter action space, where the model must now respect fixed greens, required yellows and letter counts.
           </p>
         </div>
 
         <div class="subsection">
-          <h3>5.4 Russian five-letter</h3>
-          <div class="context-box">
-            <strong>Context.</strong> <code>ru_5_normal</code>, 75 test answers, seed 42. Separate
-            Russian BC checkpoint; 32-letter alphabet with ё normalized to е. This is not a
-            cross-lingual transfer experiment: the model is trained on Russian data and evaluated on
-            Russian data.
+          <h3><span class="num">5.4</span>Russian five-letter</h3>
+          <p class="lead">
+            Does the same approach copy an expert when it is trained on another language and dictionary?
+          </p>
+          <ul class="meta-line">
+            <li>ru_5_normal</li><li>75 test answers</li><li>32-letter alphabet</li><li>seed 42</li>
+          </ul>
+          <div class="callout calm">
+            <strong>Not cross-lingual transfer.</strong>
+            The Russian model is trained on Russian data and tested on Russian data.
           </div>
           <div class="table-wrap">
             <table>
@@ -909,87 +1083,18 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>B4 entropy</td>
-                  <td>75 / 75</td>
-                  <td>100.0% (95.1–100.0)</td>
-                  <td>2.973</td>
-                </tr>
-                <tr class="highlight-row">
-                  <td>Russian BC</td>
-                  <td>72 / 75</td>
-                  <td>96.0% (88.9–98.6)</td>
-                  <td>3.293</td>
-                </tr>
-                <tr>
-                  <td>B3 greedy entropy</td>
-                  <td>75 / 75</td>
-                  <td>100.0% (95.1–100.0)</td>
-                  <td>3.120</td>
-                </tr>
-                <tr>
-                  <td>B2 frequency</td>
-                  <td>75 / 75</td>
-                  <td>100.0% (95.1–100.0)</td>
-                  <td>3.107</td>
-                </tr>
-                <tr>
-                  <td>B1 random candidate</td>
-                  <td>75 / 75</td>
-                  <td>100.0% (95.1–100.0)</td>
-                  <td>3.800</td>
-                </tr>
+                <tr><td>B4 entropy</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>2.973</td></tr>
+                <tr class="highlight-row"><td>Russian BC</td><td>72 / 75</td><td>96.0% (88.9–98.6)</td><td>3.293</td></tr>
+                <tr><td>B3 greedy entropy</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.120</td></tr>
+                <tr><td>B2 frequency</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.107</td></tr>
+                <tr><td>B1 random candidate</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.800</td></tr>
               </tbody>
             </table>
           </div>
           <p class="prose">
-            Russian is harder for this BC configuration than English: 72 / 75 wins and 3.293
-            attempts versus B4’s 2.973. The result is useful precisely because it is not a success
-            story. It shows that the same scorer architecture and training recipe do not
-            automatically reproduce a different dictionary’s expert, even when the model is trained
-            on that dictionary.
+            Russian is harder for this recipe: 72 / 75 wins and 3.293 attempts against B4’s 2.973. The result is useful because it is not a success story. The same architecture and training recipe do not automatically reproduce a different dictionary’s expert, even when trained on that dictionary.
           </p>
         </div>
-
-        <figure class="chart-card reveal wide">
-          <figcaption>
-            <span class="chart-eyebrow">Win-rate summary</span>
-            <strong>Where BC matches B4, and where it does not</strong>
-            <span class="chart-note">Test splits only · bars show win rate · labels show mean attempts</span>
-          </figcaption>
-          <div class="summary-bars" role="img" aria-label="Win rates: en_4 B4 100 percent, BC 91.7; en_6 B4 100, BC 100; en_7 B4 100, BC zero-shot 100, BC few-shot 100; en_5 Hard B4 100, BC 93.3; ru_5 B4 100, BC 96.0.">
-            <div class="summary-group">
-              <span class="summary-label">en_4 · 60</span>
-              <div class="summary-row"><span class="summary-solver">B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.517</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 91.7%"></span></div><strong>91.7% · 4.117</strong></div>
-            </div>
-            <div class="summary-group">
-              <span class="summary-label">en_6 · 40</span>
-              <div class="summary-row"><span class="summary-solver">B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.675</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.900</strong></div>
-            </div>
-            <div class="summary-group">
-              <span class="summary-label">en_7 · 40</span>
-              <div class="summary-row"><span class="summary-solver">B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.400</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC zero</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.825</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC few-5</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.525</strong></div>
-            </div>
-            <div class="summary-group">
-              <span class="summary-label">en_5 Hard · 60</span>
-              <div class="summary-row"><span class="summary-solver">B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.567</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 93.3%"></span></div><strong>93.3% · 3.783</strong></div>
-            </div>
-            <div class="summary-group">
-              <span class="summary-label">ru_5 · 75</span>
-              <div class="summary-row"><span class="summary-solver">B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.973</strong></div>
-              <div class="summary-row"><span class="summary-solver">BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 96%"></span></div><strong>96.0% · 3.293</strong></div>
-            </div>
-          </div>
-          <div class="legend">
-            <span><i class="swatch swatch-b4"></i> B4</span>
-            <span><i class="swatch swatch-bc"></i> BC</span>
-          </div>
-        </figure>
       </section>
 
       <section class="section reveal" id="limitations">
@@ -1001,168 +1106,91 @@
           </div>
         </div>
 
-        <div class="subsection">
-          <h3>6.1 PPO is a documented negative result</h3>
-          <div class="context-box">
-            <strong>Context.</strong> MaskablePPO, warm-started from the BC policy and fine-tuned
-            with masked updates on <code>en_5_normal</code>. Test n = 348, validation n = 347. The
-            archived best checkpoint reproduces the validation metrics.
-          </div>
-          <div class="table-wrap">
-            <table>
-              <caption>
-                PPO outcomes and diagnostics. The diagnostic columns come from the test split.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Metric</th>
-                  <th scope="col">Test</th>
-                  <th scope="col">Validation</th>
-                  <th scope="col">Reading</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Win rate</td>
-                  <td>0.3% (1 / 348)</td>
-                  <td>1.4% (5 / 347)</td>
-                  <td>Far below BC and B4</td>
-                </tr>
-                <tr>
-                  <td>Mean attempts (penalty)</td>
-                  <td>6.986</td>
-                  <td>6.948</td>
-                  <td>Almost every episode is a loss</td>
-                </tr>
-                <tr>
-                  <td>Candidate-guess share</td>
-                  <td>0.000</td>
-                  <td>—</td>
-                  <td>Never guesses a remaining answer</td>
-                </tr>
-                <tr>
-                  <td>Mean chosen / max entropy</td>
-                  <td>0.549</td>
-                  <td>—</td>
-                  <td>Chooses low-information actions</td>
-                </tr>
-                <tr>
-                  <td>Losses with one final candidate</td>
-                  <td>225 / 347</td>
-                  <td>—</td>
-                  <td>Often reaches one candidate but does not play it</td>
-                </tr>
-                <tr>
-                  <td>Answer still a candidate at the end</td>
-                  <td>347 / 347 losses</td>
-                  <td>—</td>
-                  <td>The information was available; the policy did not use it</td>
-                </tr>
-                <tr>
-                  <td>First guess</td>
-                  <td><code>soare</code> in 348 / 348</td>
-                  <td>—</td>
-                  <td>Collapsed exploration</td>
-                </tr>
-                <tr>
-                  <td>Observed TensorBoard steps</td>
-                  <td>110,592</td>
-                  <td>—</td>
-                  <td>Recorded run claims 200,000; final model not archived</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="prose">
-            The failure is behavioural, not merely a low score. PPO systematically avoids the
-            remaining candidates and chooses actions with roughly half the available entropy. This
-            is consistent with an update that optimises a proxy reward without preserving the
-            candidate-selection behaviour it inherited. The result is reported as a negative
-            finding; no test-set tuning was performed to rescue it.
+        <div class="subsection" style="margin-top: 0">
+          <h3><span class="num">6.1</span>PPO failed, and we kept the result</h3>
+          <ul class="meta-line">
+            <li>MaskablePPO</li><li>warm-started from BC</li><li>en_5_normal</li><li>test n = 348</li><li>validation n = 347</li>
+          </ul>
+          <p class="lead">
+            PPO was not merely less accurate. Its behaviour drifted away from the candidate-selection logic that made BC effective.
           </p>
+          <p class="prose">
+            It never plays a word that could still be the answer, picks guesses with roughly half the available entropy, and opens with the same word in every game. The table shows how that looks in the numbers. No test-set tuning was done to rescue it.
+          </p>
+          <details open>
+            <summary>PPO outcomes and diagnostics <small>test + validation</small></summary>
+            <div class="details-body">
+              <div class="table-wrap">
+                <table>
+                  <caption>
+                    The archived best checkpoint reproduces the validation metrics. Diagnostic rows come from the test split.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Metric</th>
+                      <th scope="col">Test</th>
+                      <th scope="col">Validation</th>
+                      <th scope="col">Reading</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Win rate</td><td>0.3% (1 / 348)</td><td>1.4% (5 / 347)</td><td>Far below BC and B4</td></tr>
+                    <tr><td>Mean attempts (penalty)</td><td>6.986</td><td>6.948</td><td>Almost every game is a loss</td></tr>
+                    <tr><td>Candidate-guess share</td><td>0.000</td><td>—</td><td>Never guesses a remaining answer</td></tr>
+                    <tr><td>Mean chosen / max entropy</td><td>0.549</td><td>—</td><td>Chooses low-information actions</td></tr>
+                    <tr><td>Losses with one final candidate</td><td>225 / 347</td><td>—</td><td>Often reaches one candidate but does not play it</td></tr>
+                    <tr><td>Answer still a candidate at the end</td><td>347 / 347 losses</td><td>—</td><td>The information was there; the policy did not use it</td></tr>
+                    <tr><td>First guess</td><td><code>soare</code> in 348 / 348</td><td>—</td><td>Collapsed exploration</td></tr>
+                    <tr><td>Observed TensorBoard steps</td><td>110,592</td><td>—</td><td>Recorded run claims 200,000; final model not archived</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="subsection">
-          <h3>6.2 Sample size and intervals</h3>
-          <p class="prose">
-            The main English result has 348 episodes, but several generalization results are much
-            smaller: 60 for length 4, 40 for length 6, 40 for length 7, 60 shared for Hard Mode, and
-            75 for Russian. The intervals in the tables are wide. The four-letter BC interval
-            (81.9–96.4%) is the clearest example: it supports a real gap, but it cannot pin down the
-            exact gap size. Treat the en_6 zero-difference result as “no detected difference on 40
-            games”, not as proof of equivalence.
-          </p>
-        </div>
+          <h3><span class="num">6.2</span>What the numbers can support</h3>
+          <p class="group-title">Experimental scope</p>
+          <ul class="note-list">
+            <li><b>Sample size</b><span>The main result has 348 games, but side checks are small: 60 for length 4, 40 for lengths 6 and 7, 60 for Hard Mode, 75 for Russian. Intervals are wide. The four-letter interval (81.9–96.4%) supports a real gap but cannot pin down its size. Read the length-6 result as “no difference detected in 40 games”, not as equivalence.</span></li>
+            <li><b>Distribution shift</b><span>BC is bounded by its teacher and by the states the teacher visits. The four-letter drop (91.7%), the Hard Mode gap (93.3%) and the Russian gap (96.0%) share one reading: when the action distribution or the dictionary changes, a small imitator can lose the expert’s last few percent. Stronger observations, more expert data or a different objective are the things to try next.</span></li>
+            <li><b>Seeds and variance</b><span>The main BC model has one training seed. The seed experiment varies inference seeds 43–45 and does not replace several training runs. Across those seeds BC stays at 100% with 3.489 to 3.497 mean attempts, and PPO stays between 0.0% and 0.3%.</span></li>
+            <li><b>Timing</b><span>Decision time comes from one machine and is not hardware-normalised. The relative gap is large; the absolute milliseconds will differ elsewhere.</span></li>
+          </ul>
 
-        <div class="subsection">
-          <h3>6.3 Distribution shift</h3>
-          <p class="prose">
-            BC is bounded by its teacher and by the states the teacher visits. The length-4 regression
-            (91.7%), the Hard Mode gap (93.3%), and the Russian gap (96.0%) all point to the same
-            limitation: when the action distribution or the dictionary changes, a small imitator can
-            lose the expert’s last few percent. This is exactly where a stronger observation, more
-            expert data, or a different training objective would need to be tested next.
-          </p>
-        </div>
+          <p class="group-title">Artifact and run-record caveats</p>
+          <ul class="note-list">
+            <li><b>Local paths</b><span>The transfer summary records absolute Windows checkpoint paths. The metrics are valid; the paths are local and not portable.</span></li>
+            <li><b>PPO history</b><span>The log ends at 110,592 environment steps while the run description claims 200,000. The archived best checkpoint reproduces the validation metrics; the final 200k model was not kept.</span></li>
+            <li><b>Russian JSON</b><span>The Russian summary has a garbled alphabet field (mojibake). The manifest, the evaluation code and the numeric metrics are intact; this is an encoding defect in the artifact, not a change to the data.</span></li>
+          </ul>
 
-        <div class="subsection">
-          <h3>6.4 Seeds and variance</h3>
-          <p class="prose">
-            The main BC model has one training seed; the reported seed-variability experiment varies
-            inference seeds 43–45 and is not a substitute for multiple training runs. Across those
-            inference seeds BC stays at 100% with mean attempts between 3.489 and 3.497; PPO stays
-            between 0.0% and 0.3%. A full training-seed study remains future work.
-          </p>
-        </div>
-
-        <div class="subsection">
-          <h3>6.5 Timing, artifacts, and data licensing</h3>
-          <ul class="tight-list">
-            <li>
-              Latency is decision time on one machine and is not hardware-normalised. The relative
-              gap is large, but the absolute milliseconds will differ elsewhere.
-            </li>
-            <li>
-              The transfer summary records absolute Windows checkpoint paths. The metrics are valid;
-              the paths are not portable and should be read as local artifacts.
-            </li>
-            <li>
-              The PPO history ends at 110,592 environment steps while the run description claims
-              200,000. The archived best checkpoint reproduces the recorded validation metrics, but
-              the final 200k model was not preserved.
-            </li>
-            <li>
-              The Russian summary JSON contains a mojibake alphabet field. The manifest, the
-              evaluation code, and the numeric metrics are intact; the field is an artifact
-              encoding defect, not a data change.
-            </li>
-            <li>
-              The classic English word lists have unclear upstream licensing. They are used here for
-              non-commercial research and education; redistribution requires review. The
-              multi-length and Russian sources are permissively licensed (MIT / Unlicense) with
-              attribution retained in the manifests.
-            </li>
+          <p class="group-title">Data provenance and licensing</p>
+          <ul class="note-list">
+            <li><b>Classic English lists</b><span>Upstream licensing is unclear. They are used for non-commercial research and education here, and redistribution needs review.</span></li>
+            <li><b>Multi-length and Russian</b><span>Permissively licensed (MIT / Unlicense), with attribution kept in the manifests.</span></li>
           </ul>
         </div>
 
         <div class="subsection">
-          <h3>6.6 What this note does not claim</h3>
+          <h3><span class="num">6.3</span>What this study claims, and what it does not</h3>
           <div class="claim-grid">
-            <div class="claim no">
-              <strong>Not a new state of the art</strong>
-              <span>BC matches B4; it does not beat it on attempts.</span>
+            <div class="claim-col no">
+              <h4>Does not claim</h4>
+              <ul>
+                <li>A new state of the art. BC matches B4 and does not beat it on attempts.</li>
+                <li>Cross-lingual transfer. Russian uses a separate model.</li>
+                <li>A solved game. The test set is finite and the intervals are not zero.</li>
+              </ul>
             </div>
-            <div class="claim no">
-              <strong>Not cross-lingual transfer</strong>
-              <span>Russian uses a separate Russian checkpoint and observations.</span>
-            </div>
-            <div class="claim no">
-              <strong>Not a solved game</strong>
-              <span>The test set is finite and the intervals are not zero.</span>
-            </div>
-            <div class="claim yes">
-              <strong>A compact, faithful imitator</strong>
-              <span>96.3% identical trajectories and an 11.4× latency reduction.</span>
+            <div class="claim-col yes">
+              <h4>Does show</h4>
+              <ul>
+                <li>A compact model reproduces 96.3% of B4’s trajectories on the main test.</li>
+                <li>On that test it decides about 11× faster at p95.</li>
+                <li>Generalization works in some conditions and fails in others.</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -1178,52 +1206,13 @@
         </div>
 
         <p class="prose">
-          The project targets Python 3.11 or 3.12 and Node 22. The BC checkpoints ship with the
-          repository; CPU PyTorch is sufficient for inference. All evaluation artifacts are plain
-          JSON and CSV files. The commands below reproduce the main English pipeline; the
-          configuration files pin the seeds, splits, and training hyperparameters.
+          The project targets Python 3.11 or 3.12. The BC checkpoints ship with the repository and CPU PyTorch is enough for inference. All evaluation artifacts are plain JSON and CSV, and the config files pin seeds, splits and training settings.
         </p>
-
-        <div class="code-grid">
-          <div class="code-card">
-            <h3>Environment</h3>
-            <pre><code>python -m venv .venv
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev,ml]"</code></pre>
-          </div>
-          <div class="code-card">
-            <h3>Train and evaluate BC</h3>
-            <pre><code>python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split train
-python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split validation
-python main.py bc-train --experiment configs/experiments/bc_en5.yaml \
-  --dataset data/bc/en_5_normal/train.npz \
-  --validation-dataset data/bc/en_5_normal/validation.npz
-python main.py evaluate --kind bc --model models/bc_en5/bc_model.pt \
-  --config configs/games/en_5_normal.yaml --split test</code></pre>
-          </div>
-          <div class="code-card">
-            <h3>Re-run the baseline</h3>
-            <pre><code>python main.py benchmark --config configs/games/en_5_normal.yaml \
-  --split test --solvers b4_entropy_candidate_tiebreak</code></pre>
-          </div>
-          <div class="code-card">
-            <h3>Product build</h3>
-            <pre><code>cd web
-npm ci
-npm run lint
-npm run typecheck
-npm test
-npm run build</code></pre>
-          </div>
-        </div>
 
         <div class="table-wrap">
           <table>
             <caption>
-              Primary artifacts behind the claims in this note. Paths are relative to the repository
-              root.
+              Primary artifacts behind the claims. Paths are relative to the repository root.
             </caption>
             <thead>
               <tr>
@@ -1232,56 +1221,69 @@ npm run build</code></pre>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Main BC / B4 / PPO comparison, paired intervals, latency, PPO diagnostics</td>
-                <td><code>results/analysis/stage4/metrics.json</code></td>
-              </tr>
-              <tr>
-                <td>BC training history, architecture, dataset metadata, best epoch</td>
-                <td><code>models/bc_en5/training_metrics.json</code></td>
-              </tr>
-              <tr>
-                <td>B0–B4 English baselines</td>
-                <td><code>results/baselines/en_5_normal/metrics.json</code></td>
-              </tr>
-              <tr>
-                <td>Multi-length and length-7 transfer</td>
-                <td>
-                  <code>docs/stage5_multilength.md</code>,
-                  <code>results/transfer/stage6/summary.json</code>
-                </td>
-              </tr>
-              <tr>
-                <td>Hard Mode and Russian experiments</td>
-                <td>
-                  <code>results/hard_mode/stage7/summary.json</code>,
-                  <code>results/russian/stage8/metrics.json</code>
-                </td>
-              </tr>
-              <tr>
-                <td>Dataset provenance and SHA-256 hashes</td>
-                <td>
-                  <code>data/en/classic_2022_v1/manifest.yaml</code>,
-                  <code>data/en/multi_length_v1/manifest.yaml</code>,
-                  <code>data/ru/ru_5_v1/manifest.yaml</code>
-                </td>
-              </tr>
-              <tr>
-                <td>Full narrative report</td>
-                <td><code>docs/final_report.md</code></td>
-              </tr>
+              <tr><td>Main BC / B4 / PPO comparison, paired intervals, latency, PPO diagnostics</td><td><code>results/analysis/stage4/metrics.json</code></td></tr>
+              <tr><td>BC training history, architecture, dataset metadata, best epoch</td><td><code>models/bc_en5/training_metrics.json</code></td></tr>
+              <tr><td>B0–B4 English baselines</td><td><code>results/baselines/en_5_normal/metrics.json</code></td></tr>
+              <tr><td>Multi-length and length-7 transfer</td><td><code>docs/stage5_multilength.md</code>, <code>results/transfer/stage6/summary.json</code></td></tr>
+              <tr><td>Hard Mode and Russian experiments</td><td><code>results/hard_mode/stage7/summary.json</code>, <code>results/russian/stage8/metrics.json</code></td></tr>
+              <tr><td>Dataset provenance and SHA-256 hashes</td><td><code>data/en/classic_2022_v1/manifest.yaml</code>, <code>data/en/multi_length_v1/manifest.yaml</code>, <code>data/ru/ru_5_v1/manifest.yaml</code></td></tr>
+              <tr><td>Full narrative report</td><td><code>docs/final_report.md</code></td></tr>
             </tbody>
           </table>
         </div>
 
+        <details>
+          <summary>Commands to reproduce the main English pipeline <small>copy-paste</small></summary>
+          <div class="details-body">
+            <div class="code-stack">
+              <div>
+                <h4>Environment</h4>
+                <pre><code>python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev,ml]"</code></pre>
+              </div>
+              <div>
+                <h4>Train and evaluate BC</h4>
+                <pre><code>python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split train
+python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split validation
+python main.py bc-train --experiment configs/experiments/bc_en5.yaml \
+  --dataset data/bc/en_5_normal/train.npz \
+  --validation-dataset data/bc/en_5_normal/validation.npz
+python main.py evaluate --kind bc --model models/bc_en5/bc_model.pt \
+  --config configs/games/en_5_normal.yaml --split test</code></pre>
+              </div>
+              <div>
+                <h4>Re-run the baseline</h4>
+                <pre><code>python main.py benchmark --config configs/games/en_5_normal.yaml \
+  --split test --solvers b4_entropy_candidate_tiebreak</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div class="callout wide">
-          <p class="eyebrow">Reproduction boundary</p>
-          <p>
-            Re-running training requires the optional ML stack and, for the full B4 expert
-            generation, a few tens of minutes on CPU. Fingerprints, split seeds, and dataset hashes
-            are recorded so that a different dictionary or split order is detectable rather than
-            silently changing the result.
+          <strong>Reproduction boundary.</strong>
+          Re-running training needs the optional ML stack and, for the full B4 expert generation, a few tens of minutes on CPU. Fingerprints, split seeds and dataset hashes are recorded, so a different dictionary or split order shows up instead of silently changing the result.
+        </div>
+
+        <div class="separate">
+          <p class="group-title" style="margin-top: 0">Separate from the experiment: the web app</p>
+          <p class="prose" style="margin-top: 10px">
+            The repository also holds a playable web app. Building it is not a step of the ML experiment, and the commands live here only for convenience.
           </p>
+          <details>
+            <summary>Build the web app</summary>
+            <div class="details-body">
+              <pre><code>cd web
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build</code></pre>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -1294,38 +1296,19 @@ npm run build</code></pre>
           </div>
         </div>
         <p class="prose">
-          The compact BC scorer is not a better Wordle solver than B4. It is a much faster
-          reproduction of B4 on the canonical game: the same win rate, statistically
-          indistinguishable attempt counts, and 96.3% identical trajectories. The same architecture
-          transfers zero-shot to a new word length, which is the strongest generalization result in
-          the project. The edges are equally important: four-letter words, Hard Mode, and Russian
-          each expose a gap that the current imitator does not close, and PPO fails outright. Those
-          results define the next experiment more clearly than another headline number would.
+          The compact BC scorer is not a better Wordle solver than B4. It is a much faster copy of B4 on the canonical game: the same win rate, attempts that cannot be told apart, and 96.3% identical trajectories. The same architecture runs on a word length it never saw, which is the strongest generalization result here.
+        </p>
+        <p class="prose">
+          The edges matter just as much. Four-letter words, Hard Mode and Russian each show a gap the imitator does not close, and PPO fails outright. These results point to the next checks more clearly than another headline number would: several training seeds, more expert data, and a closer look at where the state and action distributions change.
         </p>
         <div class="conclusion-actions">
-          <a
-            class="button button-primary button-hero"
-            href="https://github.com/7t33nth/WordleAI#readme"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Get the app from the repository <span aria-hidden="true">↗</span>
-            <span class="sr-only">(opens in a new tab)</span>
+          <a class="button button-primary" href="https://github.com/7t33nth/WordleAI#readme" target="_blank" rel="noopener noreferrer">
+            View source and setup instructions <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
           </a>
-          <a
-            class="button button-secondary"
-            href="https://github.com/7t33nth/WordleAI"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read the source <span aria-hidden="true">↗</span>
-            <span class="sr-only">(opens in a new tab)</span>
-          </a>
+          <a class="button button-secondary" href="#top">Back to the question <span aria-hidden="true">↑</span></a>
         </div>
         <p class="conclusion-note">
-          No verified public deployment URL ships with this build, so the primary action opens the
-          repository README, which contains the local setup and deployment steps. The research site
-          itself is static: no backend, no analytics, no trackers.
+          This site is static: no backend, no analytics, no trackers. The link above opens the README with local setup steps.
         </p>
       </section>
     </main>
@@ -1337,14 +1320,8 @@ npm run build</code></pre>
       </div>
       <div class="footer-links">
         <a href="#top">Back to top</a>
-        <a
-          href="https://github.com/7t33nth/WordleAI"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub <span aria-hidden="true">↗</span>
-          <span class="sr-only">(opens in a new tab)</span>
-        </a>
+        <a href="ru/" hreflang="ru" lang="ru">Русский</a>
+        <a href="https://github.com/7t33nth/WordleAI" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </footer>
   </body>

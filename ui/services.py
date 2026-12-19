@@ -8,6 +8,9 @@ Streamlit, so the service layer can be tested without the optional UI stack.
 
 from __future__ import annotations
 
+import contextlib
+import ctypes
+import gc
 import importlib.util
 import os
 import random
@@ -31,7 +34,8 @@ from wordle.errors import IllegalGuessError, WordleAIError
 from wordle.game import GameStateView, GameStatus, GuessRecord, StepResult, WordleGame
 from wordle.modes import legal_action_mask
 from wordle.normalize import normalize_word
-from wordle.patterns import PatternMatrix, encode_signals, pattern_str
+from wordle.patterns import PatternMatrix, encode_signals, pattern_dtype, pattern_str
+from wordle.torch_runtime import import_torch
 
 # Trained behavioral-cloning checkpoints shipped with the product.  A BC option
 # is offered only when the checkpoint exists *and* passes the compatibility and
@@ -142,12 +146,41 @@ def get_config(name: str, root: str | Path | None = None) -> GameConfig:
     return load_catalog(root).by_name(name)
 
 
-def _evict_matrices_locked() -> None:
-    while len(_MATRICES) > 1 and (
-        len(_MATRICES) > _MATRIX_CACHE_SIZE
-        or sum(matrix.memory_bytes for matrix in _MATRICES.values()) > _MATRIX_CACHE_MAX_BYTES
+def release_memory() -> None:
+    """Collect garbage and hand freed heap pages back to the OS (glibc only).
+
+    NumPy and PyTorch free large buffers into the allocator's arenas, which keeps
+    them in the process RSS.  On a 512 MB instance that held memory is what gets
+    the container killed, so it is returned after anything big is dropped.
+    """
+    gc.collect()
+    with contextlib.suppress(OSError, AttributeError):
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
+def _evict_matrices_locked(incoming_bytes: int = 0, incoming_entries: int = 0) -> None:
+    """Drop least-recently-used matrices until the cache fits its limits.
+
+    ``incoming_*`` reserve room for a matrix that is about to be built, so the
+    old ones are released before the new one is allocated and the peak stays
+    near the budget instead of old + new.
+    """
+    while _MATRICES and (
+        len(_MATRICES) + incoming_entries > _MATRIX_CACHE_SIZE
+        or sum(matrix.memory_bytes for matrix in _MATRICES.values()) + incoming_bytes
+        > _MATRIX_CACHE_MAX_BYTES
     ):
+        if incoming_entries == 0 and len(_MATRICES) == 1:
+            break  # never evict the matrix that was just stored
         _MATRICES.popitem(last=False)
+    if incoming_entries:
+        release_memory()
+
+
+def _estimated_matrix_bytes(config: GameConfig) -> int:
+    """Size of the pattern matrix: one cell per (guess, answer) pair."""
+    itemsize = pattern_dtype(config.word_length).itemsize
+    return len(config.guess_words) * len(config.answer_words) * itemsize
 
 
 def get_matrix(config: GameConfig) -> PatternMatrix:
@@ -171,6 +204,8 @@ def get_matrix(config: GameConfig) -> PatternMatrix:
                 _MATRICES.move_to_end(key)
                 return cached
 
+        with _MATRIX_GUARD:
+            _evict_matrices_locked(_estimated_matrix_bytes(config), 1)
         matrix = load_or_build_matrix(config, cache_dir=default_cache_dir())
         with _MATRIX_GUARD:
             _MATRICES[key] = matrix
@@ -191,6 +226,7 @@ def clear_runtime_cache() -> None:
         _BC_STATUS.clear()
         _BC_INFO.clear()
         _BC_SOLVERS.clear()
+        _BC_META.clear()
         _BC_KEY_LOCKS.clear()
 
 
@@ -442,13 +478,39 @@ class BCModelInfo:
 
 
 _BC_STATUS: dict[tuple[str, int, int, str], CheckpointStatus] = {}
-_BC_INFO: dict[tuple[str, int, int, str], BCModelInfo] = {}
-_BC_SOLVERS: dict[tuple[str, int, int, str], tuple[object, threading.Lock]] = {}
+# Built solvers hold the model plus its feature tables, so only the most
+# recently used configurations stay in memory.  _BC_INFO describes exactly the
+# cached solvers and is evicted together with them.
+_BC_CACHE_MAX = 2
+_BC_INFO: OrderedDict[tuple[str, int, int, str], BCModelInfo] = OrderedDict()
+_BC_SOLVERS: OrderedDict[tuple[str, int, int, str], tuple[object, threading.Lock]] = OrderedDict()
+# Metadata read straight from a checkpoint without building a solver.  Tiny, so unbounded.
+_BC_META: dict[tuple[str, int, int, str], BCModelInfo] = {}
 _BC_STATUS_LOCK = threading.RLock()
 # One lock per checkpoint key: building or verifying a model takes seconds, so
 # it must not run under the global lock that every other BC call needs.
 _BC_KEY_LOCKS: dict[tuple[str, int, int, str], threading.Lock] = {}
 _BC_UNVERIFIED_REASON = "The behavioral-cloning checkpoint has not been verified yet."
+
+
+def _bc_cache_put_locked(
+    key: tuple[str, int, int, str],
+    entry: tuple[object, threading.Lock],
+    info: BCModelInfo | None = None,
+) -> None:
+    """Insert a solver as most recently used and evict beyond ``_BC_CACHE_MAX``."""
+    _BC_SOLVERS[key] = entry
+    _BC_SOLVERS.move_to_end(key)
+    if info is not None:
+        _BC_INFO[key] = info
+        _BC_INFO.move_to_end(key)
+    evicted = False
+    while len(_BC_SOLVERS) > _BC_CACHE_MAX:
+        old, _ = _BC_SOLVERS.popitem(last=False)
+        _BC_INFO.pop(old, None)
+        evicted = True
+    if evicted:
+        release_memory()
 
 
 def _bc_key_lock(key: tuple[str, int, int, str]) -> threading.Lock:
@@ -576,7 +638,7 @@ def _validate_checkpoint(
             None,
         )
     try:
-        import torch
+        torch = import_torch()
 
         payload = torch.load(Path(path), map_location="cpu", weights_only=False)
     except Exception as exc:  # a corrupt optional model must be reported, not raised
@@ -654,6 +716,58 @@ def _validate_checkpoint(
     return CheckpointStatus(True, None, relative, parameters), info, solver
 
 
+def _inspect_checkpoint(config: GameConfig, path: Path, relative: str) -> BCModelInfo:
+    """Describe a checkpoint from its stored metadata, without building a solver.
+
+    This reads the small checkpoint file and checks that it was trained for
+    ``config``.  It does not construct the feature tables or run inference, so
+    ``available`` here means "registered and consistent"; the real inference check
+    happens the first time the model is used.
+    """
+
+    def unavailable(reason: str) -> BCModelInfo:
+        return BCModelInfo(
+            config_name=config.name, available=False, reason=reason, checkpoint=relative
+        )
+
+    if not _torch_available():
+        return unavailable(
+            "PyTorch is not installed on this server, so the trained behavioral-"
+            "cloning agent is unavailable."
+        )
+    try:
+        payload = import_torch().load(Path(path), map_location="cpu", weights_only=False)
+        metadata = dict(payload.get("metadata") or {})
+        state_dict = payload.get("state_dict") or {}
+        parameters = int(sum(int(value.numel()) for value in state_dict.values()))
+        architecture = dict(payload.get("scorer_config") or {})
+    except Exception as exc:  # a corrupt optional model must be reported, not raised
+        return unavailable(
+            "The behavioral-cloning checkpoint is corrupt or unreadable: "
+            f"{type(exc).__name__}: {exc}"
+        )
+    del payload, state_dict
+    entry = _metadata_entry(metadata, config)
+    if entry is None:
+        return unavailable(
+            "The deployed behavioral-cloning checkpoint was not trained for this configuration."
+        )
+    mismatch = _metadata_mismatch(entry, config)
+    if mismatch is not None:
+        return unavailable(mismatch)
+    return BCModelInfo(
+        config_name=config.name,
+        available=True,
+        checkpoint=relative,
+        parameters=parameters or None,
+        architecture=architecture,
+        training=dict(metadata.get("training") or {}),
+        best_epoch=metadata.get("best_epoch"),
+        best_monitor_loss=metadata.get("best_monitor_loss"),
+        observation_version=metadata.get("observation_version") or entry.get("observation_version"),
+    )
+
+
 def checkpoint_status(
     config: GameConfig,
     root: str | Path | None = None,
@@ -711,9 +825,11 @@ def checkpoint_status(
         status, info, solver = _validate_checkpoint(config, path, relative)
         with _BC_STATUS_LOCK:
             _BC_STATUS[key] = status
-            _BC_INFO[key] = info
             if solver is not None:
-                _BC_SOLVERS[key] = (solver, threading.Lock())
+                _bc_cache_put_locked(key, (solver, threading.Lock()), info)
+            else:
+                _BC_INFO.pop(key, None)
+                _BC_META[key] = info
         return status
 
 
@@ -722,14 +838,38 @@ def bc_model_info(
     root: str | Path | None = None,
     *,
     verify: bool = True,
+    metadata: bool = False,
 ) -> BCModelInfo:
-    """Return metadata about the trained agent, loading it when requested."""
+    """Return metadata about the trained agent.
+
+    ``verify=True`` builds the solver and runs an inference check.  With
+    ``verify=False, metadata=True`` the model is described from the checkpoint
+    file alone (no solver is built, nothing is kept in the solver cache).
+    """
     relative, path = _resolve_checkpoint(config, root)
     if relative is None or path is None:
         return BCModelInfo(
             config_name=config.name,
             available=False,
             reason="No behavioral-cloning checkpoint is registered for this configuration.",
+        )
+    if metadata and not verify:
+        status = checkpoint_status(config, root, verify=False)
+        if status.reason in (None, _BC_UNVERIFIED_REASON):
+            stat = path.stat()
+            key = _cache_key(path, stat, config)
+            with _BC_STATUS_LOCK:
+                info = _BC_INFO.get(key) or _BC_META.get(key)
+            if info is None:
+                info = _inspect_checkpoint(config, path, relative)
+                with _BC_STATUS_LOCK:
+                    _BC_META[key] = info
+            return info
+        return BCModelInfo(
+            config_name=config.name,
+            available=False,
+            reason=status.reason,
+            checkpoint=relative,
         )
     status = checkpoint_status(config, root, verify=verify)
     if not status.available:
@@ -753,11 +893,16 @@ def bc_model_info(
     )
 
 
-def bc_registry(root: str | Path | None = None, *, verify: bool = False) -> tuple[BCModelInfo, ...]:
+def bc_registry(
+    root: str | Path | None = None,
+    *,
+    verify: bool = False,
+    metadata: bool = False,
+) -> tuple[BCModelInfo, ...]:
     """Describe every registered BC configuration, in catalog order."""
     catalog = load_catalog(root)
     return tuple(
-        bc_model_info(config, root, verify=verify)
+        bc_model_info(config, root, verify=verify, metadata=metadata)
         for config in catalog.configs
         if config.name in BC_CHECKPOINTS
     )
@@ -806,8 +951,11 @@ def bc_solver(config: GameConfig, root: str | Path | None = None):
     key = _cache_key(path, stat, config)
     with _BC_STATUS_LOCK:
         entry = _BC_SOLVERS.get(key)
-    if entry is not None:
-        return entry
+        if entry is not None:
+            _BC_SOLVERS.move_to_end(key)
+            if key in _BC_INFO:
+                _BC_INFO.move_to_end(key)
+            return entry
     with _bc_key_lock(key):
         with _BC_STATUS_LOCK:
             entry = _BC_SOLVERS.get(key)
@@ -816,7 +964,7 @@ def bc_solver(config: GameConfig, root: str | Path | None = None):
             _smoke_test(solver, config)
             entry = (solver, threading.Lock())
             with _BC_STATUS_LOCK:
-                _BC_SOLVERS[key] = entry
+                _bc_cache_put_locked(key, entry)
         return entry
 
 
@@ -962,6 +1110,21 @@ def run_ai_game(
     root: str | Path | None = None,
 ) -> AISolveResult:
     """Let a solver play one complete game; rules stay in :class:`WordleGame`."""
+    try:
+        return _run_ai_game(config, matrix, answer, solver_key, seed=seed, root=root)
+    finally:
+        release_memory()
+
+
+def _run_ai_game(
+    config: GameConfig,
+    matrix: PatternMatrix,
+    answer: str,
+    solver_key: str,
+    *,
+    seed: int | None,
+    root: str | Path | None,
+) -> AISolveResult:
     game = WordleGame(config, matrix)
     initial = game.reset(answer)
     solver = create_solver(config, matrix, solver_key, seed=seed, root=root)

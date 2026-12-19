@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent,
+} from "react";
 import { ConfigPicker } from "../components/ConfigPicker";
 import { ErrorBox, Loading } from "../components/Feedback";
 import { Icon } from "../components/Icon";
@@ -8,6 +14,8 @@ import { api, findConfig } from "../lib/api";
 import { errorMessage } from "../lib/errors";
 import { configSummary, firstConfigName, normalizeInput } from "../lib/format";
 import type { Analyze, Config } from "../types";
+
+const SENTINEL = "\u200b";
 
 function signalClass(signal: number): string {
   return signal === 2 ? "green" : signal === 1 ? "yellow" : "grey";
@@ -40,6 +48,15 @@ export function AssistantScreen() {
 
   const config: Config | null =
     catalog && configName ? findConfig(catalog, configName) : null;
+
+  const hasConfig = Boolean(config);
+  useEffect(() => {
+    // With a mouse and keyboard the word field is ready as soon as the tab
+    // opens. On a phone it stays closed until a tile is tapped.
+    if (hasConfig && window.matchMedia?.("(pointer: fine)").matches) {
+      hiddenInput.current?.focus();
+    }
+  }, [hasConfig]);
 
   useEffect(() => {
     if (!config) return;
@@ -79,6 +96,7 @@ export function AssistantScreen() {
     setSignals(Array.from({ length: config.word_length }, () => 0));
     setSelectedTile(0);
     void runAnalysis(next);
+    hiddenInput.current?.focus();
   };
 
   const undo = () => {
@@ -90,6 +108,7 @@ export function AssistantScreen() {
     } else {
       void runAnalysis(next);
     }
+    hiddenInput.current?.focus();
   };
 
   const reset = () => {
@@ -100,6 +119,7 @@ export function AssistantScreen() {
     setWord("");
     setSignals(Array.from({ length: config.word_length }, () => 0));
     setSelectedTile(0);
+    hiddenInput.current?.focus();
   };
 
   const cycleSignal = (index: number) => {
@@ -148,16 +168,48 @@ export function AssistantScreen() {
       addFeedback();
       return;
     }
+  };
 
-    if (event.key.length === 1) {
+  // Phone keyboards report keydown as "Unidentified", so letters and
+  // Backspace are read from the input event. The field always holds one
+  // invisible sentinel character: if it disappears, that was a Backspace.
+  const onHiddenChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!config) return;
+    const raw = event.target.value;
+    if (!raw.includes(SENTINEL)) {
+      setWord((current) => [...current].slice(0, -1).join(""));
+      return;
+    }
+    const typed = raw.split(SENTINEL).join("");
+    if (!typed.trim()) return;
+    setWord((current) => {
       const next = normalizeInput(
-        word + event.key,
+        current + typed,
         config.alphabet,
         config.letter_variants,
       );
-      if ([...next].length <= config.word_length) setWord(next);
-    }
+      return [...next].length <= config.word_length ? next : current;
+    });
   };
+
+  useEffect(() => {
+    const onWindowKey = (event: globalThis.KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector(".modal-backdrop")) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.closest("input, textarea, select, [contenteditable]") ||
+          target.closest("button, a[href]"))
+      )
+        return;
+      if (event.key.length === 1 || event.key === "Backspace") {
+        hiddenInput.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onWindowKey);
+    return () => window.removeEventListener("keydown", onWindowKey);
+  }, []);
 
   if (!catalog) {
     return (
@@ -295,8 +347,9 @@ export function AssistantScreen() {
                 type="text"
                 ref={hiddenInput}
                 className="assistant-hidden-input"
-                value=""
-                onChange={() => undefined}
+                value={SENTINEL}
+                onChange={onHiddenChange}
+                enterKeyHint="done"
                 onKeyDown={onHiddenKey}
                 aria-label={t("assistant.word")}
                 autoComplete="off"

@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import torch
 
 from environment.action_scoring import (
     CandidateScorer,
@@ -18,8 +17,14 @@ from environment.action_scoring import (
 from environment.observations import LENGTH_SCALAR_FEATURES, FeatureTable
 from wordle.errors import EmptyActionMaskError
 from wordle.game import GameStateView
+from wordle.torch_runtime import import_torch
 
 from .base import Solver
+
+torch = import_torch()
+
+# Guesses scored per forward pass; bounds the transient memory of one move.
+_SCORE_CHUNK = 4096
 
 
 class CandidateScorerSolver(Solver):
@@ -119,24 +124,36 @@ class CandidateScorerSolver(Solver):
         super().reset(seed)
         self._generator = self._make_generator(seed if seed is not None else self.seed)
 
+    def _score_chunked(self, state: GameStateView, legal: np.ndarray) -> torch.Tensor:
+        """Score ``legal`` guesses in blocks of ``_SCORE_CHUNK``, returning ``(1, K)`` logits.
+
+        Every guess is scored independently of the others, so blocks give the same
+        logits as one call while keeping the temporary tensors (token ids and relation
+        features for tens of thousands of guesses) small.
+        """
+        observation = self.table.encode_observation(state)[np.newaxis, :]
+        observation_tensor = torch.as_tensor(observation, device=self.device)
+        parts: list[torch.Tensor] = []
+        with torch.inference_mode():
+            for start in range(0, legal.size, _SCORE_CHUNK):
+                block = legal[start : start + _SCORE_CHUNK]
+                token_ids = self.table.guess_token_ids[block][np.newaxis, :, :]
+                relations = self.table.candidate_relation_features(state, block)[np.newaxis, :, :]
+                parts.append(
+                    self.model.forward_candidates(
+                        observation_tensor,
+                        torch.as_tensor(token_ids, device=self.device),
+                        torch.as_tensor(relations, device=self.device),
+                    )
+                )
+        return parts[0] if len(parts) == 1 else torch.cat(parts, dim=1)
+
     def score_legal_actions(self, state: GameStateView) -> tuple[np.ndarray, np.ndarray]:
         """Return ``(legal_guess_indices, logits)`` for diagnostics."""
         legal = np.asarray(state.legal_guess_indices, dtype=np.int64)
         if legal.size == 0:
             raise EmptyActionMaskError("No legal guesses are available")
-        observation = self.table.encode_observation(state)[np.newaxis, :]
-        token_ids = self.table.guess_token_ids[legal][np.newaxis, :, :]
-        relations = self.table.candidate_relation_features(state, legal)[np.newaxis, :, :]
-
-        observation_tensor = torch.as_tensor(observation, device=self.device)
-        token_tensor = torch.as_tensor(token_ids, device=self.device)
-        relation_tensor = torch.as_tensor(relations, device=self.device)
-        with torch.inference_mode():
-            logits = self.model.forward_candidates(
-                observation_tensor,
-                token_tensor,
-                relation_tensor,
-            )
+        logits = self._score_chunked(state, legal)
         return legal, logits[0].detach().cpu().numpy()
 
     def select_guess(self, state: GameStateView) -> str:
@@ -144,19 +161,8 @@ class CandidateScorerSolver(Solver):
         if legal.size == 0:
             raise EmptyActionMaskError("No legal guesses are available")
 
-        observation = self.table.encode_observation(state)[np.newaxis, :]
-        token_ids = self.table.guess_token_ids[legal][np.newaxis, :, :]
-        relations = self.table.candidate_relation_features(state, legal)[np.newaxis, :, :]
-
-        observation_tensor = torch.as_tensor(observation, device=self.device)
-        token_tensor = torch.as_tensor(token_ids, device=self.device)
-        relation_tensor = torch.as_tensor(relations, device=self.device)
+        logits = self._score_chunked(state, legal)
         with torch.inference_mode():
-            logits = self.model.forward_candidates(
-                observation_tensor,
-                token_tensor,
-                relation_tensor,
-            )
             if self.temperature != 1.0:
                 logits = logits / self.temperature
             action = select_actions(

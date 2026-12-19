@@ -3,9 +3,12 @@ services:
     name: wordleai
     runtime: docker
     plan: free
+    branch: main
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/ready
     envVars:
+      - key: PORT
+        value: "8000"
       - key: WORDLE_ENV
         value: production
       - key: WORDLE_PROJECT_ROOT
@@ -24,6 +27,9 @@ services:
         value: "1"
       - key: WORDLE_MATRIX_CACHE_SIZE
         value: "2"
+      # ~100 MB: the free plan has 512 MB RAM, shared with torch and the BC models.
+      - key: WORDLE_MATRIX_CACHE_MAX_BYTES
+        value: "104857600"
       - key: WORDLE_MAX_BENCHMARK_EPISODES
         value: "20"
       - key: WORDLE_SESSION_TTL_DAYS

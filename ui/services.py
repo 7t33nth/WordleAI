@@ -170,7 +170,11 @@ def _evict_matrices_locked(incoming_bytes: int = 0, incoming_entries: int = 0) -
         or sum(matrix.memory_bytes for matrix in _MATRICES.values()) + incoming_bytes
         > _MATRIX_CACHE_MAX_BYTES
     ):
-        if incoming_entries == 0 and len(_MATRICES) == 1:
+        if (
+            incoming_entries == 0
+            and len(_MATRICES) == 1
+            and next(iter(_MATRICES.values())).memory_bytes <= _MATRIX_CACHE_MAX_BYTES
+        ):
             break  # never evict the matrix that was just stored
         _MATRICES.popitem(last=False)
     if incoming_entries:

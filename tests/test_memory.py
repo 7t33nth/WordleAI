@@ -118,4 +118,7 @@ def test_matrix_is_evicted_before_a_new_one_would_exceed_the_budget(monkeypatch)
         assert list(services._MATRICES) == ["b"]
         services._evict_matrices_locked(incoming_bytes=80, incoming_entries=1)
         assert not services._MATRICES
+        services._MATRICES["huge"] = Fake(500)  # larger than the whole budget
+        services._evict_matrices_locked()
+        assert not services._MATRICES
     services.clear_runtime_cache()

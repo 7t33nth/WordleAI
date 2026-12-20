@@ -112,6 +112,20 @@ test.describe("assistant typing", () => {
     await expect(page.locator(".assistant-feedback li")).toHaveCount(2);
   });
 
+  test("typing with the page focused keeps the first letter and trims a long paste", async ({
+    page,
+  }) => {
+    await page.goto("/#/assistant");
+    const tiles = page.locator(".assistant-tile");
+    await expect(tiles).toHaveCount(5);
+    await page.locator(".assistant-hidden-input").blur();
+    await page.keyboard.type("sl");
+    await expect(tiles.nth(0)).toHaveText("s");
+    await expect(tiles.nth(1)).toHaveText("l");
+    await page.keyboard.insertText("atexyz");
+    await expect(tiles.nth(4)).toHaveText("e");
+  });
+
   test("works with a phone keyboard that reports every key as Unidentified", async ({
     page,
   }) => {

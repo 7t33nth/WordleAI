@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f2e9" />
+    <meta
+      name="description"
+      content="Исследование WordleAI: модель на 233&nbsp;443 параметра учится копировать энтропийный решатель Wordle. Зафиксированные тесты, перенос на другие длины, правила и язык, отрицательные результаты и материалы для воспроизведения."
+    />
+    <title>Клонирование поведения для Wordle — исследование WordleAI</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en" href="https://7t33nth.github.io/WordleAI/" />
+    <link rel="alternate" hreflang="ru" href="https://7t33nth.github.io/WordleAI/ru/" />
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme-init.js"></script>
+    <script defer src="../app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">К содержимому</a>
+    <div class="progress" aria-hidden="true"><i></i></div>
+
+    <header class="site-header">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span>WordleAI</span>
+      </a>
+      <nav class="section-nav" aria-label="Разделы">
+        <a href="#introduction">Введение</a>
+        <a href="#problem">Задача</a>
+        <a href="#methodology">Метод</a>
+        <a href="#results">Результаты</a>
+        <a href="#generalization">Перенос</a>
+        <a href="#limitations">Ограничения</a>
+        <a href="#reproducibility">Воспроизведение</a>
+      </nav>
+      <div class="header-tools">
+        <a class="tool" href="../" hreflang="en" lang="en" title="Read in English">EN</a>
+        <button class="tool" type="button" id="theme-toggle" aria-label="Переключить тёмную тему">◐</button>
+        <a
+          class="tool"
+          href="https://github.com/7t33nth/WordleAI"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗<span class="sr-only"> (откроется в новой вкладке)</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="tiles" aria-hidden="true">
+          <span class="tile" style="--flip: 200ms"><span class="front">К</span><span class="back">К</span></span>
+          <span class="tile y" style="--flip: 320ms"><span class="front">О</span><span class="back">О</span></span>
+          <span class="tile" style="--flip: 440ms"><span class="front">П</span><span class="back">П</span></span>
+          <span class="tile g" style="--flip: 560ms"><span class="front">И</span><span class="back">И</span></span>
+          <span class="tile" style="--flip: 680ms"><span class="front">Я</span><span class="back">Я</span></span>
+        </div>
+        <h1>
+          Может ли имитатор на 233&nbsp;443 параметра сравняться с энтропийным экспертом, у которого он учился, и где он ломается?
+        </h1>
+        <p class="byline">
+          Stolbunov Nikita · v1.0.0 · ноябрь 2026 · английский 4–7 букв, русский 5, обычный и сложный режим
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#methodology">Читать метод <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#results">К результату</a>
+          <a class="button button-secondary" href="https://wordleai-8zlr.onrender.com" target="_blank" rel="noopener noreferrer">Попробовать WordleAI <span aria-hidden="true">↗</span><span class="sr-only"> (откроется в новой вкладке)</span></a>
+        </div>
+
+        <div class="intro-plain">
+          <span aria-hidden="true"></span>
+          <p class="lead">
+            Мы взяли сильный решатель Wordle, написанный вручную, и задали другой вопрос: сможет ли небольшая нейросеть научиться принимать те же решения, глядя только на примеры? Мы обучили её на партиях решателя, затем проверили, насколько точно она копирует эксперта и что происходит, когда меняются слова, правила или язык.
+          </p>
+        </div>
+
+        <dl class="kpis">
+          <div>
+            <dt>Побед на тесте</dt>
+            <dd>100%<small>348 из 348 партий. Как у эксперта.</small>
+              <small class="kpi-ctx">en_5_normal · английский, 5 букв</small></dd>
+          </div>
+          <div>
+            <dt>Среднее число попыток</dt>
+            <dd>3.497<small>Эксперт: 3.491. Различия не обнаружено.</small>
+              <small class="kpi-ctx">парная разница +0.0057</small></dd>
+          </div>
+          <div>
+            <dt>p95 времени решения</dt>
+            <dd>37.5 ms<small>Эксперт: 426.6 мс, то есть в 11.4 раза меньше.</small>
+              <small class="kpi-ctx">один ход, а не вся партия</small></dd>
+          </div>
+          <div>
+            <dt>Zero-shot, 7 букв</dt>
+            <dd>40 / 40<small>2.825 попытки на длине, которой не было в обучении.</small>
+              <small class="kpi-ctx">en_7_normal · n = 40</small></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="abstract reveal" aria-labelledby="abstract-title">
+        <p class="eyebrow" id="abstract-title">Резюме</p>
+        <p>
+          Мы обучаем оценщик кандидатов клонированием поведения (BC) на 5&nbsp;594 решениях B4, жадного энтропийного решателя с приоритетом возможных ответов при равной энтропии. На зафиксированной тестовой выборке для английских слов из пяти букв (n = 348) BC выигрывает 348 из 348 партий при среднем 3.497 попытки против 3.491 у B4. Парная разница составляет +0.0057 попытки (95% ДИ от −0.0144 до +0.0259), а 96.3% полных траекторий совпадают. p95 времени решения у BC равен 37.5 мс, у B4 — 426.6 мс. Та же архитектура без дообучения переносится на слова из семи букв (40 / 40, 2.825 попытки), хотя обучалась только на длинах 4 и 6. Границы выражены так же чётко: BC достигает 91.7% на словах из четырёх букв, 93.3% в сложном режиме и 96.0% на русском, а альтернатива на PPO выигрывает 0.3%. Мы показываем их как границы применимости, а не как сноски.
+        </p>
+      </section>
+
+      <section class="section reveal" id="introduction">
+        <div class="section-head">
+          <span class="section-number">01</span>
+          <div>
+            <p class="eyebrow">Введение</p>
+            <h2>Зачем копировать эксперта?</h2>
+          </div>
+        </div>
+
+        <div class="split">
+          <div>
+            <p class="prose">
+              Wordle — небольшая игра с большим пространством действий. В классической английской версии есть 2&nbsp;315 возможных ответов и 12&nbsp;972 допустимых слова для попытки, а на поиск загаданного слова даётся шесть попыток.
+            </p>
+            <p class="prose">
+              Сильным решателям нейросеть не нужна. B4, самый сильный из базовых алгоритмов, выбирает слово с наибольшей ожидаемой информацией, а при равенстве предпочитает слово, которое ещё может оказаться ответом. Он выигрывает все партии зафиксированного теста. Поэтому вопрос не в том, сможет ли сеть обойти B4.
+            </p>
+            <p class="prose">
+              Вопрос в том, может ли компактная сеть <strong>усвоить стратегию эксперта</strong> и заменить повторяющийся тяжёлый перебор одним дешёвым прямым проходом, и как далеко это поведение переносится, когда условия меняются.
+            </p>
+            <p class="prose">
+              Записка намеренно узкая: одно семейство моделей, одно основное зерно обучения, зафиксированные выборки и эксперименты, которые не только подтверждают, но и ослабляют вывод. Мы не заявляем о новом рекорде, решённой игре или межъязыковом переносе.
+            </p>
+          </div>
+          <aside class="research-questions" aria-labelledby="rq-title">
+            <p class="eyebrow" id="rq-title">Пять вопросов</p>
+            <ol>
+              <li>Может ли BC сравняться с энтропийным экспертом на закрытой тестовой выборке?</li>
+              <li>Повторяет ли он ходы эксперта, а не только долю побед?</li>
+              <li>Переносится ли тот же оценщик на длины слов, которых он не видел?</li>
+              <li>Что происходит в сложном режиме и на втором языке?</li>
+              <li>Почему провалилась альтернатива на обучении с подкреплением?</li>
+            </ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section reveal" id="problem">
+        <div class="section-head">
+          <span class="section-number">02</span>
+          <div>
+            <p class="eyebrow">Задача</p>
+            <h2>Правила, словари и как читать результаты</h2>
+          </div>
+        </div>
+
+        <ul class="legend-tiles">
+          <li><i>A</i> зелёный: буква верна, место верно</li>
+          <li><i class="y">B</i> жёлтый: буква есть, место другое</li>
+          <li><i class="g">C</i> серый: буквы нет или это лишний повтор</li>
+        </ul>
+
+        <div class="card-grid">
+          <article class="card">
+            <h3>Правила игры</h3>
+            <ul class="tight-list">
+              <li>Шесть попыток на партию. Ответ раскрывается только в конце.</li>
+              <li>В обычном режиме достаточно допустимого слова. В сложном режиме зелёные буквы остаются на местах, жёлтые обязательно используются, жёлтую букву нельзя ставить туда, где она уже не подошла, а известное число повторов соблюдается.</li>
+              <li>Повторять уже названные слова нельзя ни в одной из описанных конфигураций.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Словари</h3>
+            <div class="table-wrap" style="margin-top: 0">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Набор</th>
+                    <th scope="col">Ответов</th>
+                    <th scope="col">Допустимых</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Английский 5</td><td>2,315</td><td>12,972</td></tr>
+                  <tr><td>Английский 4</td><td>500</td><td>7,190</td></tr>
+                  <tr><td>Английский 6</td><td>700</td><td>29,884</td></tr>
+                  <tr><td>Английский 7</td><td>700</td><td>41,999</td></tr>
+                  <tr><td>Русский 5</td><td>500</td><td>25,647</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top: 12px">
+              В русском словаре 32 буквы, ё приведена к е. Версии, хэши и лицензии указаны в разделе <a href="#reproducibility">воспроизводимости</a>.
+            </p>
+          </article>
+        </div>
+
+        <h3 class="glossary-title">Как читать результаты</h3>
+        <p class="prose" style="margin-top: 8px">
+          Четыре показателя, каждый отвечает на свой вопрос. Слово «выигрывает» здесь означает победу на конечной тестовой выборке, а не математическое решение игры.
+        </p>
+        <dl class="glossary">
+          <div>
+            <dt>Доля побед</dt>
+            <dd>Находит ли решатель ответ?
+              <small>Победы, делённые на число партий, с 95% интервалом Уилсона.</small></dd>
+          </div>
+          <div>
+            <dt>Среднее число попыток</dt>
+            <dd>Насколько экономно он играет?
+              <small>Поражение считается за 7 попыток (<code>max_attempts + 1</code>).</small></dd>
+          </div>
+          <div>
+            <dt>Совпадение траекторий</dt>
+            <dd>Действительно ли модель повторяет решения эксперта?
+              <small>Доля партий с одинаковыми ходами от начала до конца. Парные разницы считаются с бутстрэп-интервалом на тех же ответах.</small></dd>
+          </div>
+          <div>
+            <dt>Время решения</dt>
+            <dd>Насколько дешевле каждое решение?
+              <small>Только время выбора слова, p50 и p95, на одной машине.</small></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section reveal" id="methodology">
+        <div class="section-head">
+          <span class="section-number">03</span>
+          <div>
+            <p class="eyebrow">Метод</p>
+            <h2>От партий эксперта к оценщику кандидатов</h2>
+          </div>
+        </div>
+
+        <p class="prose" style="margin-bottom: 32px">
+          Весь эксперимент в пяти шагах. Всё дальнейшее раскрывает один из них.
+        </p>
+        <ol class="pipeline reveal">
+          <li>
+            <strong>Эксперт</strong>
+            <span>B4 выбирает каждое слово по ожидаемой энтропии.</span>
+          </li>
+          <li>
+            <strong>Демонстрации</strong>
+            <span>Мы сохраняем его партии: каждое состояние и выбранное слово.</span>
+          </li>
+          <li>
+            <strong>Обучение</strong>
+            <span>BC учится выбирать то же слово среди допустимых.</span>
+          </li>
+          <li>
+            <strong>Закрытый тест</strong>
+            <span>Обученная модель играет на ответах, которых она не видела.</span>
+          </li>
+          <li>
+            <strong>Сравнение</strong>
+            <span>Победы, попытки, совпавшие ходы и время решения.</span>
+          </li>
+        </ol>
+
+        <div class="subsection">
+          <h3><span class="num">3.1</span>Разбиение данных и защита от утечки</h3>
+          <p class="prose">
+            Смысл разбиения прост: тестовые ответы не использовались ни для создания обучающих примеров, ни для выбора контрольной точки, ни для какой-либо настройки. Классические английские ответы делятся 70 / 15 / 15 с зерном 42: 1&nbsp;620 обучающих, 347 проверочных и 348 тестовых. Модель для разных длин обучается на длинах 4 и 6, а длина 7 оставлена только для проверки переноса.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Зафиксированные выборки для оценки. Первая строка — основной эксперимент, остальные — небольшие дополнительные проверки.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Конфигурация</th>
+                  <th scope="col">Выборка</th>
+                  <th scope="col">Партий</th>
+                  <th scope="col">Назначение</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row"><td><code>en_5_normal</code></td><td>тест, зерно 42</td><td>348</td><td>Основное сравнение</td></tr>
+                <tr class="muted-row"><td><code>en_5_normal</code></td><td>проверочная</td><td>347</td><td>Выбор контрольной точки</td></tr>
+                <tr class="muted-row"><td><code>en_4_normal</code></td><td>тест</td><td>60</td><td>Перенос на длину 4</td></tr>
+                <tr class="muted-row"><td><code>en_6_normal</code></td><td>тест</td><td>40</td><td>Перенос на длину 6</td></tr>
+                <tr class="muted-row"><td><code>en_7_normal</code></td><td>тест</td><td>40</td><td>Zero-shot и few-shot перенос</td></tr>
+                <tr class="muted-row"><td><code>en_5_hard</code></td><td>60 общих тестовых ответов</td><td>60</td><td>Обычный и сложный режим</td></tr>
+                <tr class="muted-row"><td><code>ru_5_normal</code></td><td>тест</td><td>75</td><td>Повторение на русском</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">3.2</span>Базовые алгоритмы</h3>
+          <p class="prose">
+            Пять решателей, написанных вручную (B0–B4), задают контекст для сравнения. Два из них важнее остальных: <strong>B4, энтропийный эксперт</strong>, которого копирует BC, и <strong>B3</strong>, ближайшая сильная альтернатива: та же идея энтропии, но без приоритета возможных ответов при равенстве.
+          </p>
+          <details>
+            <summary>Все базовые алгоритмы, B0–B4 <small>справка</small></summary>
+            <div class="details-body">
+              <div class="table-wrap">
+                <table>
+                  <caption>
+                    Результаты на английском тесте с пятью буквами (n = 348, зерно 42). Среднее число попыток со штрафом за поражение. B0 и B1 выбирают случайно, остальные детерминированы.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Стратегия</th>
+                      <th scope="col">Побед</th>
+                      <th scope="col">Попыток</th>
+                      <th scope="col">Роль</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>B0</td><td>Случайное допустимое слово</td><td>0.0%</td><td>7.000</td><td>Нижняя граница</td></tr>
+                    <tr><td>B1</td><td>Случайный из оставшихся кандидатов</td><td>97.1%</td><td>4.167</td><td>Базовый по кандидатам</td></tr>
+                    <tr><td>B2</td><td>Эвристика по частоте букв и позиций</td><td>98.9%</td><td>3.753</td><td>Эвристика</td></tr>
+                    <tr><td>B3</td><td>Жадная энтропия, равенство по алфавиту</td><td>100%</td><td>3.693</td><td>Энтропийный базовый</td></tr>
+                    <tr class="highlight-row"><td>B4</td><td>Жадная энтропия + приоритет кандидатов</td><td>100%</td><td>3.491</td><td>Эксперт, учитель BC</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">3.3</span>Эксперт: B4</h3>
+          <div class="split">
+            <div>
+              <p class="prose">
+                Для каждого допустимого слова <em>g</em> и текущего множества возможных ответов <em>C</em> B4 считает ожидаемую информацию <code>H(g | C) = −Σ p(pattern) log₂ p(pattern)</code>. Он играет слово с наибольшим значением, при равенстве предпочитает слово, которое ещё может быть ответом, затем алфавитно первое. Если остался один кандидат, он называет его.
+              </p>
+              <p class="prose">
+                BC эту формулу не видит. Он получает наблюдение за состоянием игры и список допустимых слов, а метка — это слово, выбранное B4. Обучающая выборка дала 1&nbsp;620 партий и 5&nbsp;594 решения, проверочная — 1&nbsp;213 решений из 347 партий.
+              </p>
+            </div>
+            <aside class="callout">
+              <p class="eyebrow">Цена эксперта</p>
+              <p>
+                p95 времени решения у B4 на тесте — <strong>426.6 мс</strong> (медиана 125.45 мс, 1&nbsp;215 решений). Почти всё уходит на оценку каждого допустимого слова против каждого оставшегося кандидата. BC заменяет этот перебор одним прямым проходом.
+              </p>
+            </aside>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">3.4</span>Чему учится BC</h3>
+          <p class="prose">
+            Модель получает состояние игры и список допустимых слов, оценивает каждое слово и играет лучшее. Она не заглядывает вперёд, не строит дерево поиска и не считает энтропию B4. Обучение подтягивает её оценки к выбору эксперта, причём недопустимые слова всё время закрыты маской.
+          </p>
+          <details>
+            <summary>Архитектура и параметры обучения <small>справка</small></summary>
+            <div class="details-body">
+              <p class="prose">
+                Кодировщик слов превращает наблюдение в вектор состояния, каждый допустимый кандидат получает признаки отношений, а оценивающая «голова» возвращает один логит на допустимое действие. Функция потерь — перекрёстная энтропия по допустимым действиям. Это оценщик кандидатов, а не классификатор на фиксированные 12&nbsp;972 класса.
+              </p>
+              <div class="spec-grid">
+                <div><span>Наблюдение</span><strong>1,345 + 35 признаков отношений</strong></div>
+                <div><span>Параметры</span><strong>233,443</strong></div>
+                <div><span>Скрытый слой / эмбеддинг</span><strong>128 / 32</strong></div>
+                <div><span>Свёртка / слой отношений</span><strong>64 / 32</strong></div>
+                <div><span>Обучающих решений</span><strong>5,594 / 1,620 партий</strong></div>
+                <div><span>Оптимизация</span><strong>≤ 30 эпох, batch 32, lr 1e-3, seed 42</strong></div>
+                <div><span>Лучшая точка</span><strong>эпоха 28, потери на проверке 0.0634</strong></div>
+                <div><span>Проверка top-1 / top-5</span><strong>98.1% / 99.9%</strong></div>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">3.5</span>Протокол оценки</h3>
+          <p class="prose">
+            В каждой партии используются один и тот же порядок ответов и зерно. Для BC и B4 мы сравниваем число попыток партия за партией парным бутстрэпом, а также сравниваем полные последовательности ходов. Все тестовые числа в записке взяты из зафиксированных JSON-файлов, перечисленных в разделе <a href="#reproducibility">воспроизводимости</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section reveal" id="results">
+        <div class="section-head">
+          <span class="section-number">04</span>
+          <div>
+            <p class="eyebrow">Эксперименты и результаты</p>
+            <h2>Успевает ли BC за учителем?</h2>
+          </div>
+        </div>
+
+        <ul class="meta-line" aria-label="Условия">
+          <li>английский</li><li>5 букв</li><li>обычный режим</li><li>закрытый тест</li><li>n = 348</li><li>en_5_normal</li>
+        </ul>
+        <p class="lead">
+          Это главный эксперимент. B4 и BC играют одни и те же 348 ответов, которые не использовались ни для обучающих данных, ни для выбора точки, ни для настройки.
+        </p>
+
+        <div class="versus reveal">
+          <div>
+            <h3><i></i>B4, эксперт</h3>
+            <dl>
+              <dt>Побед</dt><dd>348 / 348</dd>
+              <dt>Среднее число попыток</dt><dd>3.491</dd>
+              <dt>Медиана / худший</dt><dd>3 / 5</dd>
+              <dt>p95 времени решения</dt><dd>426.61 ms</dd>
+            </dl>
+          </div>
+          <div class="bc">
+            <h3><i></i>BC, имитатор</h3>
+            <dl>
+              <dt>Побед</dt><dd>348 / 348</dd>
+              <dt>Среднее число попыток</dt><dd>3.497</dd>
+              <dt>Медиана / худший</dt><dd>3 / 5</dd>
+              <dt>p95 времени решения</dt><dd>37.53 ms</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <article class="card">
+            <h3>Разницы в среднем числе попыток не обнаружено</h3>
+            <p>
+              Парная средняя разница — <strong>+0.0057 попытки</strong> в пользу B4, 95% бутстрэп-интервал — <strong>от −0.0144 до +0.0259</strong>. Интервал содержит ноль. BC лучше в 5 партиях, B4 — в 7, ещё 336 из 348 равны. Оба выигрывают все партии.
+            </p>
+            <p style="margin-top: 10px">
+              Это значит, что тест не смог их различить. Это не доказательство того, что они эквивалентны.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Быстрее на порядок</h3>
+            <p>
+              По p95 одно решение занимает 37.5 мс у BC и 426.6 мс у B4, то есть <strong>в 11.4 раза</strong> меньше. Пропускная способность — 9.46 партии в секунду против 1.58. Измеряется только выбор слова, а не вся партия.
+            </p>
+          </article>
+        </div>
+
+        <div class="trajectory reveal">
+          <div class="trajectory-head">
+            <div class="big">
+              96.3%
+              <small>партий идентичны ход в ход, от первого слова до последнего</small>
+            </div>
+            <div>
+              <ul class="cells" role="img" aria-label="348 квадратов, по одному на тестовую партию. 335 зелёных (траектории совпали) и 13 жёлтых (траектории разошлись).">
+                <li style="--d: 0ms"></li>
+                <li style="--d: 3ms"></li>
+                <li style="--d: 6ms"></li>
+                <li style="--d: 9ms"></li>
+                <li style="--d: 12ms"></li>
+                <li style="--d: 15ms"></li>
+                <li style="--d: 18ms"></li>
+                <li style="--d: 21ms"></li>
+                <li style="--d: 24ms"></li>
+                <li style="--d: 27ms"></li>
+                <li style="--d: 30ms"></li>
+                <li style="--d: 33ms"></li>
+                <li class="diff" style="--d: 36ms"></li>
+                <li style="--d: 39ms"></li>
+                <li style="--d: 42ms"></li>
+                <li style="--d: 45ms"></li>
+                <li style="--d: 48ms"></li>
+                <li style="--d: 51ms"></li>
+                <li style="--d: 54ms"></li>
+                <li style="--d: 57ms"></li>
+                <li style="--d: 60ms"></li>
+                <li style="--d: 63ms"></li>
+                <li style="--d: 66ms"></li>
+                <li style="--d: 69ms"></li>
+                <li style="--d: 72ms"></li>
+                <li style="--d: 75ms"></li>
+                <li style="--d: 78ms"></li>
+                <li style="--d: 81ms"></li>
+                <li style="--d: 84ms"></li>
+                <li style="--d: 87ms"></li>
+                <li style="--d: 90ms"></li>
+                <li style="--d: 93ms"></li>
+                <li style="--d: 96ms"></li>
+                <li style="--d: 99ms"></li>
+                <li style="--d: 102ms"></li>
+                <li style="--d: 105ms"></li>
+                <li style="--d: 108ms"></li>
+                <li style="--d: 111ms"></li>
+                <li style="--d: 114ms"></li>
+                <li style="--d: 117ms"></li>
+                <li style="--d: 120ms"></li>
+                <li style="--d: 123ms"></li>
+                <li style="--d: 126ms"></li>
+                <li style="--d: 129ms"></li>
+                <li class="diff" style="--d: 132ms"></li>
+                <li style="--d: 135ms"></li>
+                <li style="--d: 138ms"></li>
+                <li style="--d: 141ms"></li>
+                <li style="--d: 144ms"></li>
+                <li style="--d: 147ms"></li>
+                <li style="--d: 150ms"></li>
+                <li style="--d: 153ms"></li>
+                <li class="diff" style="--d: 156ms"></li>
+                <li style="--d: 159ms"></li>
+                <li style="--d: 162ms"></li>
+                <li style="--d: 165ms"></li>
+                <li style="--d: 168ms"></li>
+                <li class="diff" style="--d: 171ms"></li>
+                <li style="--d: 174ms"></li>
+                <li style="--d: 177ms"></li>
+                <li style="--d: 180ms"></li>
+                <li style="--d: 183ms"></li>
+                <li style="--d: 186ms"></li>
+                <li style="--d: 189ms"></li>
+                <li style="--d: 192ms"></li>
+                <li style="--d: 195ms"></li>
+                <li style="--d: 198ms"></li>
+                <li style="--d: 201ms"></li>
+                <li style="--d: 204ms"></li>
+                <li style="--d: 207ms"></li>
+                <li style="--d: 210ms"></li>
+                <li class="diff" style="--d: 213ms"></li>
+                <li style="--d: 216ms"></li>
+                <li style="--d: 219ms"></li>
+                <li style="--d: 222ms"></li>
+                <li style="--d: 225ms"></li>
+                <li style="--d: 228ms"></li>
+                <li style="--d: 231ms"></li>
+                <li style="--d: 234ms"></li>
+                <li style="--d: 237ms"></li>
+                <li style="--d: 240ms"></li>
+                <li style="--d: 243ms"></li>
+                <li style="--d: 246ms"></li>
+                <li style="--d: 249ms"></li>
+                <li style="--d: 252ms"></li>
+                <li style="--d: 255ms"></li>
+                <li style="--d: 258ms"></li>
+                <li style="--d: 261ms"></li>
+                <li style="--d: 264ms"></li>
+                <li style="--d: 267ms"></li>
+                <li style="--d: 270ms"></li>
+                <li style="--d: 273ms"></li>
+                <li style="--d: 276ms"></li>
+                <li style="--d: 279ms"></li>
+                <li style="--d: 282ms"></li>
+                <li style="--d: 285ms"></li>
+                <li style="--d: 288ms"></li>
+                <li style="--d: 291ms"></li>
+                <li style="--d: 294ms"></li>
+                <li style="--d: 297ms"></li>
+                <li style="--d: 300ms"></li>
+                <li style="--d: 303ms"></li>
+                <li style="--d: 306ms"></li>
+                <li style="--d: 309ms"></li>
+                <li style="--d: 312ms"></li>
+                <li style="--d: 315ms"></li>
+                <li style="--d: 318ms"></li>
+                <li style="--d: 321ms"></li>
+                <li style="--d: 324ms"></li>
+                <li style="--d: 327ms"></li>
+                <li style="--d: 330ms"></li>
+                <li style="--d: 333ms"></li>
+                <li style="--d: 336ms"></li>
+                <li style="--d: 339ms"></li>
+                <li class="diff" style="--d: 342ms"></li>
+                <li style="--d: 345ms"></li>
+                <li style="--d: 348ms"></li>
+                <li style="--d: 351ms"></li>
+                <li style="--d: 354ms"></li>
+                <li style="--d: 357ms"></li>
+                <li style="--d: 360ms"></li>
+                <li style="--d: 363ms"></li>
+                <li style="--d: 366ms"></li>
+                <li style="--d: 369ms"></li>
+                <li style="--d: 372ms"></li>
+                <li class="diff" style="--d: 375ms"></li>
+                <li style="--d: 378ms"></li>
+                <li style="--d: 381ms"></li>
+                <li style="--d: 384ms"></li>
+                <li style="--d: 387ms"></li>
+                <li style="--d: 390ms"></li>
+                <li style="--d: 393ms"></li>
+                <li style="--d: 396ms"></li>
+                <li style="--d: 399ms"></li>
+                <li style="--d: 402ms"></li>
+                <li style="--d: 405ms"></li>
+                <li style="--d: 408ms"></li>
+                <li style="--d: 411ms"></li>
+                <li style="--d: 414ms"></li>
+                <li style="--d: 417ms"></li>
+                <li class="diff" style="--d: 420ms"></li>
+                <li style="--d: 423ms"></li>
+                <li style="--d: 426ms"></li>
+                <li style="--d: 429ms"></li>
+                <li style="--d: 432ms"></li>
+                <li style="--d: 435ms"></li>
+                <li style="--d: 438ms"></li>
+                <li style="--d: 441ms"></li>
+                <li style="--d: 444ms"></li>
+                <li style="--d: 447ms"></li>
+                <li style="--d: 450ms"></li>
+                <li style="--d: 453ms"></li>
+                <li style="--d: 456ms"></li>
+                <li style="--d: 459ms"></li>
+                <li style="--d: 462ms"></li>
+                <li style="--d: 465ms"></li>
+                <li style="--d: 468ms"></li>
+                <li style="--d: 471ms"></li>
+                <li style="--d: 474ms"></li>
+                <li style="--d: 477ms"></li>
+                <li style="--d: 480ms"></li>
+                <li style="--d: 483ms"></li>
+                <li style="--d: 486ms"></li>
+                <li style="--d: 489ms"></li>
+                <li style="--d: 492ms"></li>
+                <li style="--d: 495ms"></li>
+                <li style="--d: 498ms"></li>
+                <li style="--d: 501ms"></li>
+                <li style="--d: 504ms"></li>
+                <li style="--d: 507ms"></li>
+                <li style="--d: 510ms"></li>
+                <li style="--d: 513ms"></li>
+                <li style="--d: 516ms"></li>
+                <li style="--d: 519ms"></li>
+                <li style="--d: 522ms"></li>
+                <li style="--d: 525ms"></li>
+                <li style="--d: 528ms"></li>
+                <li style="--d: 531ms"></li>
+                <li style="--d: 534ms"></li>
+                <li style="--d: 537ms"></li>
+                <li style="--d: 540ms"></li>
+                <li style="--d: 543ms"></li>
+                <li style="--d: 546ms"></li>
+                <li style="--d: 549ms"></li>
+                <li style="--d: 552ms"></li>
+                <li style="--d: 555ms"></li>
+                <li style="--d: 558ms"></li>
+                <li style="--d: 561ms"></li>
+                <li style="--d: 564ms"></li>
+                <li style="--d: 567ms"></li>
+                <li style="--d: 570ms"></li>
+                <li style="--d: 573ms"></li>
+                <li style="--d: 576ms"></li>
+                <li style="--d: 579ms"></li>
+                <li style="--d: 582ms"></li>
+                <li style="--d: 585ms"></li>
+                <li style="--d: 588ms"></li>
+                <li style="--d: 591ms"></li>
+                <li style="--d: 594ms"></li>
+                <li style="--d: 597ms"></li>
+                <li style="--d: 600ms"></li>
+                <li style="--d: 603ms"></li>
+                <li style="--d: 606ms"></li>
+                <li style="--d: 609ms"></li>
+                <li style="--d: 612ms"></li>
+                <li style="--d: 615ms"></li>
+                <li style="--d: 618ms"></li>
+                <li style="--d: 621ms"></li>
+                <li style="--d: 624ms"></li>
+                <li style="--d: 627ms"></li>
+                <li style="--d: 630ms"></li>
+                <li style="--d: 633ms"></li>
+                <li style="--d: 636ms"></li>
+                <li style="--d: 639ms"></li>
+                <li style="--d: 642ms"></li>
+                <li style="--d: 645ms"></li>
+                <li class="diff" style="--d: 648ms"></li>
+                <li style="--d: 651ms"></li>
+                <li style="--d: 654ms"></li>
+                <li style="--d: 657ms"></li>
+                <li style="--d: 660ms"></li>
+                <li style="--d: 663ms"></li>
+                <li style="--d: 666ms"></li>
+                <li style="--d: 669ms"></li>
+                <li style="--d: 672ms"></li>
+                <li style="--d: 675ms"></li>
+                <li style="--d: 678ms"></li>
+                <li style="--d: 681ms"></li>
+                <li style="--d: 684ms"></li>
+                <li style="--d: 687ms"></li>
+                <li style="--d: 690ms"></li>
+                <li style="--d: 693ms"></li>
+                <li style="--d: 696ms"></li>
+                <li style="--d: 699ms"></li>
+                <li style="--d: 702ms"></li>
+                <li style="--d: 705ms"></li>
+                <li style="--d: 708ms"></li>
+                <li style="--d: 711ms"></li>
+                <li style="--d: 714ms"></li>
+                <li style="--d: 717ms"></li>
+                <li style="--d: 720ms"></li>
+                <li style="--d: 723ms"></li>
+                <li style="--d: 726ms"></li>
+                <li style="--d: 729ms"></li>
+                <li style="--d: 732ms"></li>
+                <li style="--d: 735ms"></li>
+                <li style="--d: 738ms"></li>
+                <li style="--d: 741ms"></li>
+                <li style="--d: 744ms"></li>
+                <li style="--d: 747ms"></li>
+                <li style="--d: 750ms"></li>
+                <li style="--d: 753ms"></li>
+                <li style="--d: 756ms"></li>
+                <li style="--d: 759ms"></li>
+                <li style="--d: 762ms"></li>
+                <li style="--d: 765ms"></li>
+                <li style="--d: 768ms"></li>
+                <li style="--d: 771ms"></li>
+                <li style="--d: 774ms"></li>
+                <li style="--d: 777ms"></li>
+                <li style="--d: 780ms"></li>
+                <li style="--d: 783ms"></li>
+                <li style="--d: 786ms"></li>
+                <li style="--d: 789ms"></li>
+                <li style="--d: 792ms"></li>
+                <li style="--d: 795ms"></li>
+                <li style="--d: 798ms"></li>
+                <li style="--d: 801ms"></li>
+                <li style="--d: 804ms"></li>
+                <li style="--d: 807ms"></li>
+                <li style="--d: 810ms"></li>
+                <li style="--d: 813ms"></li>
+                <li style="--d: 816ms"></li>
+                <li style="--d: 819ms"></li>
+                <li style="--d: 822ms"></li>
+                <li style="--d: 825ms"></li>
+                <li style="--d: 828ms"></li>
+                <li style="--d: 831ms"></li>
+                <li style="--d: 834ms"></li>
+                <li class="diff" style="--d: 837ms"></li>
+                <li style="--d: 840ms"></li>
+                <li style="--d: 843ms"></li>
+                <li style="--d: 846ms"></li>
+                <li style="--d: 849ms"></li>
+                <li style="--d: 852ms"></li>
+                <li style="--d: 855ms"></li>
+                <li style="--d: 858ms"></li>
+                <li style="--d: 861ms"></li>
+                <li style="--d: 864ms"></li>
+                <li style="--d: 867ms"></li>
+                <li style="--d: 870ms"></li>
+                <li style="--d: 873ms"></li>
+                <li style="--d: 876ms"></li>
+                <li style="--d: 879ms"></li>
+                <li style="--d: 882ms"></li>
+                <li style="--d: 885ms"></li>
+                <li style="--d: 888ms"></li>
+                <li style="--d: 891ms"></li>
+                <li style="--d: 894ms"></li>
+                <li style="--d: 897ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+                <li class="diff" style="--d: 900ms"></li>
+                <li style="--d: 900ms"></li>
+              </ul>
+              <p class="cells-key">
+                <span><i></i>335 совпали</span>
+                <span><i class="diff"></i>13 разошлись</span>
+                <span>один квадрат — одна партия, порядок ничего не значит</span>
+              </p>
+            </div>
+          </div>
+          <dl class="trajectory-facts">
+            <div><dt>Одинаковое первое слово</dt><dd>348 / 348</dd></div>
+            <div><dt>Идентичная траектория</dt><dd>335 / 348</dd></div>
+            <div><dt>Средний шаг первого расхождения</dt><dd>3.15</dd></div>
+          </dl>
+          <p class="prose" style="margin-top: 18px">
+            BC воспроизводит почти всю последовательность решений, а не только исход. Поэтому это именно клонирование поведения, а не модель с похожей долей побед. Расхождения возникают поздно, обычно между конкурирующими кандидатами.
+          </p>
+        </div>
+
+        <div class="chart-layout">
+          <figure class="chart-card reveal">
+            <figcaption>
+              <span class="chart-eyebrow">Распределение попыток</span>
+              <strong>Два распределения почти совпадают</strong>
+              <span class="chart-note">Среднее может скрыть различия формы, а столбцы показывают, что их почти нет. Числа над столбцами, n = 348.</span>
+            </figcaption>
+            <div
+              class="bar-chart"
+              role="img"
+              aria-label="Столбчатая диаграмма числа попыток для B4 и BC. B4: 0, 7, 179, 146, 16, 0 для попыток от 1 до 6. BC: 0, 7, 175, 152, 14, 0."
+            >
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 1%"><span>0</span></span><span class="bar bar-bc" style="--h: 1%"><span>0</span></span></div><span class="bar-label">1</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 3.9%"><span>7</span></span><span class="bar bar-bc" style="--h: 3.9%"><span>7</span></span></div><span class="bar-label">2</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 85%"><span>179</span></span><span class="bar bar-bc" style="--h: 83.2%"><span>175</span></span></div><span class="bar-label">3</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 69.4%"><span>146</span></span><span class="bar bar-bc" style="--h: 72.2%"><span>152</span></span></div><span class="bar-label">4</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 7.6%"><span>16</span></span><span class="bar bar-bc" style="--h: 6.7%"><span>14</span></span></div><span class="bar-label">5</span></div>
+              <div class="bar-group"><div class="bars"><span class="bar bar-b4" style="--h: 1%"><span>0</span></span><span class="bar bar-bc" style="--h: 1%"><span>0</span></span></div><span class="bar-label">6</span></div>
+            </div>
+            <div class="legend">
+              <span><i class="swatch swatch-b4"></i> B4</span>
+              <span><i class="swatch swatch-bc"></i> BC</span>
+            </div>
+          </figure>
+
+          <figure class="chart-card reveal">
+            <figcaption>
+              <span class="chart-eyebrow">Время решения</span>
+              <strong>Быстро хорошо, только если это выигрывает</strong>
+              <span class="chart-note">PPO быстрее всех, но выигрывает 0.3% партий, поэтому доля побед стоит рядом с каждым столбцом. Время выбора слова на одной машине, а не всей партии.</span>
+            </figcaption>
+            <div class="hbar-chart" role="img" aria-label="Горизонтальные столбцы: B4 p50&nbsp;125.45 мс и p95&nbsp;426.61 мс при 100% побед; BC p50 28.66 мс и p95 37.53 мс при 100% побед; PPO p95 2.75 мс при 0.3% побед.">
+              <div class="hbar-row"><span>B4 · p50</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 29.4%"></span></div><strong>125.45 ms<em>100% побед</em></strong></div>
+              <div class="hbar-row"><span>B4 · p95</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>426.61 ms<em>100% побед</em></strong></div>
+              <div class="hbar-row"><span>BC · p50</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 6.7%"></span></div><strong>28.66 ms<em>100% побед</em></strong></div>
+              <div class="hbar-row"><span>BC · p95</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 8.8%"></span></div><strong>37.53 ms<em>100% побед</em></strong></div>
+              <div class="hbar-row"><span>PPO · p95</span><div class="hbar-track"><span class="hbar-fill bar-ppo" style="--w: 0.7%"></span></div><strong>2.75 ms<em>0.3% побед</em></strong></div>
+            </div>
+            <div class="legend">
+              <span><i class="swatch swatch-b4"></i> B4</span>
+              <span><i class="swatch swatch-bc"></i> BC</span>
+              <span><i class="swatch" style="background: var(--c-ppo)"></i> PPO</span>
+            </div>
+          </figure>
+        </div>
+
+        <details>
+          <summary>Контекст: B0–B3 и PPO <small>полная таблица</small></summary>
+          <div class="details-body">
+            <div class="table-wrap">
+              <table>
+                <caption>
+                  Та же тестовая выборка (n = 348). Интервалы доли побед — 95% Уилсона; среднее число попыток со штрафом; p95 — время решения.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Решатель</th>
+                    <th scope="col">Побед / N</th>
+                    <th scope="col">Доля побед (95% ДИ)</th>
+                    <th scope="col">Попыток</th>
+                    <th scope="col">Медиана / худший</th>
+                    <th scope="col">p95</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>B3 greedy entropy</td><td>348 / 348</td><td>100.0% (98.9–100.0)</td><td>3.693</td><td>4 / —</td><td>423.28 ms</td></tr>
+                  <tr><td>B2 frequency</td><td>344 / 348</td><td>98.9% (97.1–99.6)</td><td>3.753</td><td>4 / —</td><td>22.81 ms</td></tr>
+                  <tr><td>B1 random candidate</td><td>338 / 348</td><td>97.1% (94.8–98.4)</td><td>4.167</td><td>4 / —</td><td>1.39 ms</td></tr>
+                  <tr><td>B0 random guess</td><td>0 / 348</td><td>0.0% (0.0–1.1)</td><td>7.000</td><td>7 / —</td><td>0.004 ms</td></tr>
+                  <tr><td>PPO MaskablePPO</td><td>1 / 348</td><td>0.3% (0.1–1.6)</td><td>6.986</td><td>7 / 6</td><td>2.75 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <p class="prose" style="margin-top: 28px">
+          <strong>Проверочная выборка согласуется.</strong> На 347 проверочных ответах B4 в среднем делает 3.496 попытки, BC — 3.501, оба выигрывают 100%, так что тестовый результат не случаен. PPO выигрывает 1.4% на проверке и 0.3% на тесте.
+        </p>
+      </section>
+
+      <section class="section reveal" id="generalization">
+        <div class="section-head">
+          <span class="section-number">05</span>
+          <div>
+            <p class="eyebrow">Перенос</p>
+            <h2>Где BC перестаёт копировать эксперта?</h2>
+          </div>
+        </div>
+
+        <p class="lead">
+          Четыре проверки уводят модель от условий, в которых она училась: другие длины слов, длина, которой она не видела, сложный режим и русский язык. Вот общая картина, затем подробности.
+        </p>
+
+        <ul class="takeaways">
+          <li class="ok"><b>6 букв</b>Доля побед как у B4, в 13.6 раза быстрее по p95.</li>
+          <li class="warn"><b>4 буквы</b>Заметная потеря: 5 из 60 партий проиграно.</li>
+          <li class="ok"><b>7 букв, zero-shot</b>40 из 40 на длине, которую модель не видела.</li>
+          <li class="warn"><b>Hard Mode</b>93.3% побед, в обычном режиме было 95.0%.</li>
+          <li class="warn"><b>Русский</b>96.0% побед у отдельно обученной модели.</li>
+        </ul>
+
+        <figure class="chart-card wide reveal" style="margin-top: 24px">
+          <figcaption>
+            <span class="chart-eyebrow">Карта доли побед</span>
+            <strong>Где BC равен B4, а где нет</strong>
+            <span class="chart-note">Только тестовые выборки. Длина столбца — доля побед, в подписи — среднее число попыток.</span>
+          </figcaption>
+          <div class="summary-bars" role="img" aria-label="Доля побед: en_4 B4&nbsp;100 процентов, BC 91.7; en_6 B4&nbsp;100, BC 100; en_7 B4&nbsp;100, BC zero-shot 100, BC few-shot 100; en_5 Hard B4&nbsp;100, BC 93.3; ru_5 B4&nbsp;100, BC 96.0.">
+            <div class="summary-group">
+              <span class="summary-label">en_4 · 60</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.517</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 91.7%"></span></div><strong>91.7% · 4.117</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_6 · 40</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.675</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.900</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_7 · 40</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.400</strong></div>
+              <div class="summary-row"><span>BC zero</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.825</strong></div>
+              <div class="summary-row"><span>BC few-5</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 100%"></span></div><strong>100% · 2.525</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">en_5 Hard · 60</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 3.567</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 93.3%"></span></div><strong>93.3% · 3.783</strong></div>
+            </div>
+            <div class="summary-group">
+              <span class="summary-label">ru_5 · 75</span>
+              <div class="summary-row"><span>B4</span><div class="hbar-track"><span class="hbar-fill bar-b4" style="--w: 100%"></span></div><strong>100% · 2.973</strong></div>
+              <div class="summary-row"><span>BC</span><div class="hbar-track"><span class="hbar-fill bar-bc" style="--w: 96%"></span></div><strong>96.0% · 3.293</strong></div>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="swatch swatch-b4"></i> B4</span>
+            <span><i class="swatch swatch-bc"></i> BC</span>
+          </div>
+        </figure>
+
+        <div class="subsection">
+          <h3><span class="num">5.1</span>Длина слова</h3>
+          <p class="lead">
+            Может ли модель, обученная на длинах 4 и 6, держаться на уровне эксперта на этих же длинах?
+          </p>
+          <ul class="meta-line">
+            <li>одна модель для разных длин</li><li>en_4 n = 60</li><li>en_6 n = 40</li><li>обычный режим</li><li>зерно 42</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Результаты для разных длин на тесте. Среднее число попыток со штрафом; p95 — время решения.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Длина</th>
+                  <th scope="col">Решатель</th>
+                  <th scope="col">Доля побед (95% ДИ)</th>
+                  <th scope="col">Попыток</th>
+                  <th scope="col">p95</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td rowspan="2">4 буквы · 60 тест</td><td>B4</td><td>100.0% (94.0–100.0)</td><td>3.517</td><td>48.5 ms</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>91.7% (81.9–96.4)</td><td>4.117</td><td>21.1 ms</td></tr>
+                <tr><td rowspan="2">6 букв · 40 тест</td><td>B4</td><td>100.0% (91.2–100.0)</td><td>2.675</td><td>1,455.4 ms</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>100.0% (91.2–100.0)</td><td>2.900</td><td>106.9 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">
+            На шести буквах доля побед сохраняется, а цена — 0.225 попытки. На четырёх буквах не сохраняется: BC проигрывает 5 из 60 партий и тратит на 0.600 попытки больше. Его интервал (81.9–96.4%) лежит ниже 100% у B4, так что это настоящая слабость, а не шум. По p95 BC быстрее в 2.3 раза на длине 4 и в 13.6 раза на длине 6.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">5.2</span>Длина 7, которой не было в обучении</h3>
+          <p class="lead">
+            Что происходит, когда модель встречает слова из семи букв, которых в обучении не было вообще?
+          </p>
+          <ul class="meta-line">
+            <li>en_7_normal</li><li>700 / 41,999</li><li>оценка n = 40</li><li>адаптация: 50 ответов, 116 решений</li><li>8 эпох, lr 5e-4</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Перенос на длину 7 на тестовой выборке из 40 ответов, обычный режим. «Direct scratch» — новая модель без предобучения на тех же 50 адаптационных партиях.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Условие</th>
+                  <th scope="col">Обучающий сигнал</th>
+                  <th scope="col">Побед</th>
+                  <th scope="col">Попыток</th>
+                  <th scope="col">p95</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row"><td>BC zero-shot</td><td>Длины 4 и 6, без длины 7</td><td>100.0% (40 / 40)</td><td>2.825</td><td>145.10 ms</td></tr>
+                <tr><td>BC few-shot 5</td><td>5 адаптационных партий</td><td>100.0% (40 / 40)</td><td>2.525</td><td>139.24 ms</td></tr>
+                <tr><td>BC few-shot 10</td><td>10 адаптационных партий</td><td>100.0% (40 / 40)</td><td>2.550</td><td>136.86 ms</td></tr>
+                <tr><td>BC few-shot 25</td><td>25 адаптационных партий</td><td>100.0% (40 / 40)</td><td>2.675</td><td>138.04 ms</td></tr>
+                <tr><td>BC few-shot 50</td><td>50 адаптационных партий</td><td>100.0% (40 / 40)</td><td>2.625</td><td>135.06 ms</td></tr>
+                <tr><td>Direct scratch 50</td><td>50 партий, без предобучения</td><td>5.0% (2 / 40)</td><td>6.925</td><td>127.76 ms</td></tr>
+                <tr><td>B4 entropy</td><td>Нет (алгоритм-эксперт)</td><td>100.0% (40 / 40)</td><td>2.400</td><td>4,530.57 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">
+            Модель выигрывает все 40 партий на длине, которой она никогда не видела. Наблюдение и оценщик не привязаны к одной длине слова. Среди проверенных бюджетов пять демонстраций дали наименьшее среднее число попыток (2.525), а увеличение числа примеров не улучшало результат равномерно. Те же 50 партий без предобучения падают до 5.0%, то есть результат держится на предобучении для разных длин.
+          </p>
+          <p class="prose">
+            Это перенос внутри английского языка и одного алфавита, а не на новое письмо или другой язык.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">5.3</span>Hard Mode</h3>
+          <p class="lead">
+            Остаётся ли имитация надёжной, когда правила ограничивают допустимые слова?
+          </p>
+          <ul class="meta-line">
+            <li>en_5</li><li>60 общих тестовых ответов</li><li>hard_v1</li><li>отдельные модели для обычного и сложного режима</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Обычный и сложный режим на 60 общих тестовых ответах. Доля побед и среднее число попыток со штрафом.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Режим</th>
+                  <th scope="col">Решатель</th>
+                  <th scope="col">Побед / N</th>
+                  <th scope="col">Доля побед</th>
+                  <th scope="col">Попыток</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td rowspan="2">Обычный</td><td>B4</td><td>60 / 60</td><td>100.0%</td><td>3.400</td></tr>
+                <tr><td>BC</td><td>57 / 60</td><td>95.0%</td><td>3.750</td></tr>
+                <tr><td rowspan="2">Сложный</td><td>B4</td><td>60 / 60</td><td>100.0%</td><td>3.567</td></tr>
+                <tr class="highlight-row"><td>BC</td><td>56 / 60</td><td>93.3%</td><td>3.783</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">
+            Сложный режим добавляет всего +0.167 попытки для B4 и +0.033 для BC, но открывает разрыв в доле побед: у BC она падает с 95.0% до 93.3%, и он проигрывает четыре партии. Вероятная причина — более жёсткое пространство действий: теперь нужно соблюдать зафиксированные зелёные, обязательные жёлтые и число повторов.
+          </p>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">5.4</span>Русский, пять букв</h3>
+          <p class="lead">
+            Копирует ли тот же подход эксперта, если обучать его на другом языке и словаре?
+          </p>
+          <ul class="meta-line">
+            <li>ru_5_normal</li><li>75 тестовых ответов</li><li>алфавит из 32 букв</li><li>зерно 42</li>
+          </ul>
+          <div class="callout calm">
+            <strong>Это не межъязыковой перенос.</strong>
+            Русская модель обучена на русских данных и проверена на русских данных.
+          </div>
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Результаты на русском тесте с пятью буквами (n = 75). Среднее число попыток со штрафом.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Решатель</th>
+                  <th scope="col">Побед / N</th>
+                  <th scope="col">Доля побед (95% ДИ)</th>
+                  <th scope="col">Попыток</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>B4 entropy</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>2.973</td></tr>
+                <tr class="highlight-row"><td>BC для русского</td><td>72 / 75</td><td>96.0% (88.9–98.6)</td><td>3.293</td></tr>
+                <tr><td>B3 greedy entropy</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.120</td></tr>
+                <tr><td>B2 frequency</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.107</td></tr>
+                <tr><td>B1 random candidate</td><td>75 / 75</td><td>100.0% (95.1–100.0)</td><td>3.800</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="prose">
+            Для этого рецепта русский сложнее: 72 из 75 побед и 3.293 попытки против 2.973 у B4. Результат полезен именно тем, что это не история успеха. Та же архитектура и тот же способ обучения не воспроизводят эксперта для другого словаря автоматически, даже если обучать на этом словаре.
+          </p>
+        </div>
+      </section>
+
+      <section class="section reveal" id="limitations">
+        <div class="section-head">
+          <span class="section-number">06</span>
+          <div>
+            <p class="eyebrow">Ограничения и отрицательные результаты</p>
+            <h2>Что не сработало и чего числа не доказывают</h2>
+          </div>
+        </div>
+
+        <div class="subsection" style="margin-top: 0">
+          <h3><span class="num">6.1</span>PPO провалился, и мы оставили этот результат</h3>
+          <ul class="meta-line">
+            <li>MaskablePPO</li><li>старт с весов BC</li><li>en_5_normal</li><li>тест n = 348</li><li>проверка n = 347</li>
+          </ul>
+          <p class="lead">
+            PPO не просто был менее точным. Его поведение ушло от логики выбора кандидатов, которая делала BC эффективным.
+          </p>
+          <p class="prose">
+            Он ни разу не называет слово, которое ещё может быть ответом, выбирает слова примерно с половиной доступной энтропии и начинает каждую партию одним и тем же словом. Таблица показывает, как это выглядит в числах. Подгонять его под тест мы не пытались.
+          </p>
+          <details open>
+            <summary>Результаты и диагностика PPO <small>тест и проверка</small></summary>
+            <div class="details-body">
+              <div class="table-wrap">
+                <table>
+                  <caption>
+                    Архивная лучшая точка воспроизводит метрики на проверке. Диагностические строки взяты с тестовой выборки.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Показатель</th>
+                      <th scope="col">Тест</th>
+                      <th scope="col">Проверка</th>
+                      <th scope="col">Что это значит</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Доля побед</td><td>0.3% (1 / 348)</td><td>1.4% (5 / 347)</td><td>Намного ниже BC и B4</td></tr>
+                    <tr><td>Среднее число попыток (штраф)</td><td>6.986</td><td>6.948</td><td>Почти каждая партия проиграна</td></tr>
+                    <tr><td>Доля слов-кандидатов</td><td>0.000</td><td>—</td><td>Ни разу не называет возможный ответ</td></tr>
+                    <tr><td>Выбранная / максимальная энтропия</td><td>0.549</td><td>—</td><td>Выбирает малоинформативные ходы</td></tr>
+                    <tr><td>Поражения с одним кандидатом в конце</td><td>225 / 347</td><td>—</td><td>Часто доходит до одного кандидата, но не играет его</td></tr>
+                    <tr><td>Ответ остаётся среди кандидатов</td><td>347 / 347 поражений</td><td>—</td><td>Информация была, стратегия её не использовала</td></tr>
+                    <tr><td>Первое слово</td><td><code>soare</code> в 348 / 348</td><td>—</td><td>Исследование схлопнулось</td></tr>
+                    <tr><td>Шагов в TensorBoard</td><td>110,592</td><td>—</td><td>В описании запуска 200&nbsp;000; итоговая модель не сохранена</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">6.2</span>Что могут подтвердить числа</h3>
+          <p class="group-title">Рамки эксперимента</p>
+          <ul class="note-list">
+            <li><b>Размер выборок</b><span>В основном результате 348 партий, но дополнительные проверки малы: 60 для длины 4, по 40 для длин 6 и 7, 60 для сложного режима, 75 для русского. Интервалы широкие. Интервал для четырёх букв (81.9–96.4%) подтверждает настоящий разрыв, но не определяет его размер. Результат для шести букв читайте как «различий не обнаружено на 40 партиях», а не как эквивалентность.</span></li>
+            <li><b>Сдвиг распределения</b><span>BC ограничен учителем и теми состояниями, которые тот посещает. Падение на четырёх буквах (91.7%), разрыв в сложном режиме (93.3%) и на русском (96.0%) читаются одинаково: когда меняется распределение действий или словарь, небольшой имитатор может потерять последние проценты эксперта. Что пробовать дальше: более сильные наблюдения, больше данных эксперта или другую цель обучения.</span></li>
+            <li><b>Зёрна и разброс</b><span>У основной модели BC одно зерно обучения. Эксперимент с зёрнами меняет зёрна инференса 43–45 и не заменяет несколько обучений. На этих зёрнах BC остаётся на 100% при 3.489–3.497 среднего числа попыток, а PPO — между 0.0% и 0.3%.</span></li>
+            <li><b>Время</b><span>Время решения измерено на одной машине и не нормировано по железу. Относительный разрыв большой, а абсолютные миллисекунды на другой машине будут другими.</span></li>
+          </ul>
+
+          <p class="group-title">Оговорки об артефактах и записях запусков</p>
+          <ul class="note-list">
+            <li><b>Локальные пути</b><span>В сводке переноса записаны абсолютные пути контрольных точек Windows. Метрики верны, пути локальные и непереносимые.</span></li>
+            <li><b>История PPO</b><span>Журнал заканчивается на 110&nbsp;592 шагах среды, а в описании запуска заявлено 200&nbsp;000. Архивная лучшая точка воспроизводит метрики на проверке, итоговая модель на 200 тысяч не сохранена.</span></li>
+            <li><b>Русский JSON</b><span>В русской сводке поле алфавита повреждено (кракозябры). Манифест, код оценки и числовые метрики не затронуты: это дефект кодировки в артефакте, а не изменение данных.</span></li>
+          </ul>
+
+          <p class="group-title">Происхождение данных и лицензии</p>
+          <ul class="note-list">
+            <li><b>Классические английские списки</b><span>Лицензия первоисточника неясна. Здесь они используются для некоммерческих исследований и обучения, а для распространения нужна отдельная проверка.</span></li>
+            <li><b>Разные длины и русский</b><span>Свободные лицензии (MIT / Unlicense), атрибуция сохранена в манифестах.</span></li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <h3><span class="num">6.3</span>Что утверждает исследование, а что нет</h3>
+          <div class="claim-grid">
+            <div class="claim-col no">
+              <h4>Не утверждает</h4>
+              <ul>
+                <li>Нового рекорда. BC равен B4 и не превосходит его по числу попыток.</li>
+                <li>Межъязыкового переноса. Русский использует отдельную модель.</li>
+                <li>Решённой игры. Тестовая выборка конечна, интервалы не нулевые.</li>
+              </ul>
+            </div>
+            <div class="claim-col yes">
+              <h4>Показывает</h4>
+              <ul>
+                <li>Компактная модель воспроизводит 96.3% траекторий B4 на основном тесте.</li>
+                <li>На этом тесте она принимает решения примерно в 11 раз быстрее по p95.</li>
+                <li>Перенос работает в одних условиях и не работает в других.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="reproducibility">
+        <div class="section-head">
+          <span class="section-number">07</span>
+          <div>
+            <p class="eyebrow">Воспроизводимость и материалы</p>
+            <h2>Откуда взято каждое число</h2>
+          </div>
+        </div>
+
+        <p class="prose">
+          Проект рассчитан на Python 3.11 или 3.12. Контрольные точки BC лежат в репозитории, для инференса достаточно PyTorch на CPU. Все артефакты оценки — обычные JSON и CSV, а файлы конфигурации фиксируют зёрна, выборки и параметры обучения.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Основные артефакты, на которых держатся утверждения. Пути указаны от корня репозитория.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Утверждение</th>
+                <th scope="col">Артефакт</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Основное сравнение BC / B4 / PPO, парные интервалы, время, диагностика PPO</td><td><code>results/analysis/stage4/metrics.json</code></td></tr>
+              <tr><td>История обучения BC, архитектура, данные, лучшая эпоха</td><td><code>models/bc_en5/training_metrics.json</code></td></tr>
+              <tr><td>Английские B0–B4</td><td><code>results/baselines/en_5_normal/metrics.json</code></td></tr>
+              <tr><td>Разные длины и перенос на длину 7</td><td><code>docs/stage5_multilength.md</code>, <code>results/transfer/stage6/summary.json</code></td></tr>
+              <tr><td>Сложный режим и русский язык</td><td><code>results/hard_mode/stage7/summary.json</code>, <code>results/russian/stage8/metrics.json</code></td></tr>
+              <tr><td>Происхождение данных и хэши SHA-256</td><td><code>data/en/classic_2022_v1/manifest.yaml</code>, <code>data/en/multi_length_v1/manifest.yaml</code>, <code>data/ru/ru_5_v1/manifest.yaml</code></td></tr>
+              <tr><td>Полный отчёт</td><td><code>docs/final_report.md</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details>
+          <summary>Команды для воспроизведения основного английского эксперимента <small>копировать</small></summary>
+          <div class="details-body">
+            <div class="code-stack">
+              <div>
+                <h4>Окружение</h4>
+                <pre><code>python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev,ml]"</code></pre>
+              </div>
+              <div>
+                <h4>Обучить и оценить BC</h4>
+                <pre><code>python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split train
+python main.py bc-generate --experiment configs/experiments/bc_en5.yaml --split validation
+python main.py bc-train --experiment configs/experiments/bc_en5.yaml \
+  --dataset data/bc/en_5_normal/train.npz \
+  --validation-dataset data/bc/en_5_normal/validation.npz
+python main.py evaluate --kind bc --model models/bc_en5/bc_model.pt \
+  --config configs/games/en_5_normal.yaml --split test</code></pre>
+              </div>
+              <div>
+                <h4>Перезапустить эксперта</h4>
+                <pre><code>python main.py benchmark --config configs/games/en_5_normal.yaml \
+  --split test --solvers b4_entropy_candidate_tiebreak</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="callout wide">
+          <strong>Граница воспроизведения.</strong>
+          Повторное обучение требует необязательного ML-набора, а полная генерация данных эксперта B4 занимает несколько десятков минут на CPU. Отпечатки, зёрна разбиений и хэши данных записаны, поэтому другой словарь или порядок выборки будет замечен, а не изменит результат молча.
+        </div>
+
+        <div class="separate">
+          <p class="group-title" style="margin-top: 0">Отдельно от эксперимента: веб-приложение</p>
+          <p class="prose" style="margin-top: 10px">
+            В репозитории есть и игровое веб-приложение. Его сборка не относится к ML-эксперименту, команды приведены здесь для удобства.
+          </p>
+          <details>
+            <summary>Собрать веб-приложение</summary>
+            <div class="details-body">
+              <pre><code>cd web
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build</code></pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section conclusion reveal" id="conclusion">
+        <div class="section-head">
+          <span class="section-number">08</span>
+          <div>
+            <p class="eyebrow">Заключение</p>
+            <h2>Верный имитатор с честными границами</h2>
+          </div>
+        </div>
+        <p class="prose">
+          Компактный BC-оценщик не лучше B4 как решатель Wordle. Это гораздо более быстрая копия B4 на классической игре: та же доля побед, неразличимое число попыток и 96.3% совпавших траекторий. Та же архитектура работает на длине слов, которую она не видела, и это самый сильный результат по переносу.
+        </p>
+        <p class="prose">
+          Границы не менее важны. Слова из четырёх букв, сложный режим и русский язык показывают разрывы, которые имитатор не закрывает, а PPO проваливается совсем. Эти результаты указывают на следующие проверки яснее, чем ещё одно красивое число: несколько зёрен обучения, больше данных эксперта и более внимательный взгляд на то, где меняются распределения состояний и действий.
+        </p>
+        <div class="conclusion-actions">
+          <a class="button button-primary" href="https://wordleai-8zlr.onrender.com" target="_blank" rel="noopener noreferrer">
+            Попробовать WordleAI <span aria-hidden="true">↗</span><span class="sr-only"> (откроется в новой вкладке)</span>
+          </a>
+          <a class="button button-secondary" href="https://github.com/7t33nth/WordleAI#readme" target="_blank" rel="noopener noreferrer">
+            Исходный код и установка <span aria-hidden="true">↗</span><span class="sr-only"> (откроется в новой вкладке)</span>
+          </a>
+          <a class="button button-secondary" href="#top">Вернуться к вопросу <span aria-hidden="true">↑</span></a>
+        </div>
+        <p class="conclusion-note">
+          Приложение работает на бесплатном тарифе Render, поэтому первая загрузка после простоя может занять до минуты. Сам сайт статический: без бэкенда, аналитики и трекеров.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong>WordleAI</strong>
+        <span>Исследование клонирования поведения · v1.0.0 · ноябрь 2026</span>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Наверх</a>
+        <a href="../" hreflang="en" lang="en">English</a>
+        <a href="https://github.com/7t33nth/WordleAI" target="_blank" rel="noopener noreferrer">GitHub ↗<span class="sr-only"> (откроется в новой вкладке)</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

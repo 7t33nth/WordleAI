@@ -25,6 +25,7 @@ Files:
 * `data/en/classic_2022_v1/answers_5.txt` — possible answers.
 * `data/en/classic_2022_v1/guesses_5.txt` — all words accepted as guesses.
 * `data/en/classic_2022_v1/manifest.yaml` — provenance, counts, SHA-256 hashes.
+* `data/en/classic_2022_v1/nyt_extra_answers_5.txt` — 60 official answers (no. 1700 to 2014, to 24 December 2026) that are missing from `answers_5.txt`. Only the assistant uses them as extra candidates; games, solvers, models and results use the 2,315-word list. Source: the answer history on xfire.com, read once and not cross-checked; earlier answers were not checked.
 
 ### Sources
 

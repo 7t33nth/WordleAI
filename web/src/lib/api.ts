@@ -133,10 +133,21 @@ export const api = {
       body: { config, solvers, episodes, seed },
     }),
 
-  analyze: (config: string, guesses: { word: string; signals: number[] }[], includeHint = true) =>
+  analyze: (
+    config: string,
+    guesses: { word: string; signals: number[] }[],
+    includeHint = true,
+    activeGame?: { sessionId: string; sessionToken: string },
+  ) =>
     request<Analyze>("/api/lab/analyze", {
       method: "POST",
-      body: { config, guesses, include_hint: includeHint },
+      body: {
+        config,
+        guesses,
+        include_hint: includeHint,
+        session_id: activeGame?.sessionId,
+      },
+      sessionToken: activeGame?.sessionToken,
     }),
 };
 

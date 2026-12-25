@@ -386,3 +386,90 @@ def test_wordle_game_replay_matches_api_patterns(app: TestClient) -> None:
     session_id = _session(app, "en_5_normal", "crane")
     response = _guess(app, session_id, "eagle")
     assert response.json()["guesses"][0]["pattern"] == expected
+
+
+_MISSING_ANSWER_BOARD = [
+    {"word": "crane", "signals": [1, 0, 0, 0, 0]},
+    {"word": "sloth", "signals": [0, 0, 0, 0, 0]},
+    {"word": "midge", "signals": [1, 1, 0, 0, 0]},
+]
+
+
+def test_lab_analyze_falls_back_to_the_full_guess_list(app: TestClient) -> None:
+    """A board of a word missing from the answer list is analysed, not rejected."""
+    response = app.post(
+        "/api/lab/analyze",
+        json={
+            "config": "en_5_normal",
+            "guesses": _MISSING_ANSWER_BOARD,
+            "include_hint": True,
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["extended_dictionary"] is True
+    assert "zymic" in payload["candidates"]
+    assert payload["candidates_total"] >= 1
+    assert payload["hint"]["word"] in payload["candidates"]
+
+
+def test_lab_analyze_keeps_the_error_for_a_board_no_word_fits(app: TestClient) -> None:
+    response = app.post(
+        "/api/lab/analyze",
+        json={
+            "config": "en_5_normal",
+            "guesses": [
+                {"word": "crane", "signals": [2, 2, 2, 2, 2]},
+                {"word": "sloth", "signals": [2, 2, 2, 2, 2]},
+            ],
+            "include_hint": True,
+        },
+    )
+    assert response.status_code == 422
+
+
+def test_normal_board_does_not_use_the_fallback(app: TestClient) -> None:
+    response = app.post(
+        "/api/lab/analyze",
+        json={
+            "config": "en_5_normal",
+            "guesses": [{"word": "crane", "signals": [0, 1, 0, 0, 0]}],
+        },
+    )
+    assert response.json()["extended_dictionary"] is False
+
+
+def test_assistant_board_matching_the_game_marks_it_assisted(
+    app: TestClient, settings: Settings
+) -> None:
+    session_id = _session(app, "en_5_normal", "slate")
+    assert _guess(app, session_id, "crane").status_code == 200
+    board = [{"word": "crane", "signals": [0, 0, 2, 0, 2]}]
+    headers = _auth(settings, session_id)
+
+    other = app.post(
+        "/api/lab/analyze",
+        json={
+            "config": "en_5_normal",
+            "guesses": [{"word": "crane", "signals": [0, 1, 0, 0, 0]}],
+            "session_id": session_id,
+        },
+        headers=headers,
+    )
+    assert other.json()["marked_game_assisted"] is False
+    assert app.get(f"/api/sessions/{session_id}", headers=headers).json()["assisted"] is False
+
+    forged = app.post(
+        "/api/lab/analyze",
+        json={"config": "en_5_normal", "guesses": board, "session_id": session_id},
+        headers={"X-Session-Token": "wrong"},
+    )
+    assert forged.json()["marked_game_assisted"] is False
+
+    match = app.post(
+        "/api/lab/analyze",
+        json={"config": "en_5_normal", "guesses": board, "session_id": session_id},
+        headers=headers,
+    )
+    assert match.json()["marked_game_assisted"] is True
+    assert app.get(f"/api/sessions/{session_id}", headers=headers).json()["assisted"] is True

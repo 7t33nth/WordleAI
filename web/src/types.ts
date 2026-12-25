@@ -133,6 +133,10 @@ export interface Analyze {
   legal_guesses: number;
   hint: Hint | null;
   hint_unavailable_reason: string | null;
+  /** The answer list had no match, so the full guess list was used. */
+  extended_dictionary?: boolean;
+  /** The board matched the player's unfinished game and marked it as assisted. */
+  marked_game_assisted?: boolean;
 }
 
 export interface BCModel {

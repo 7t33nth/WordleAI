@@ -470,6 +470,12 @@ export const en = {
   "assistant.hintFallback":
     "Backup hint (B4 algorithm): the trained model is unavailable right now.",
   "assistant.hintUnavailable": "Hint unavailable",
+  "assistant.extendedNotice":
+    "This word is not in our answer list, so the hints are less precise. The official game's list changes over time, and the assistant searched all allowed words instead.",
+  "assistant.gameMarked":
+    "This board matches your unfinished game, so it is now marked as played with a hint.",
+  "assistant.gameNote":
+    "If you enter the board of your unfinished game here and get a hint, that game is marked as played with a hint.",
   "game.aiContinueComplete": "Game completed with AI",
 
   // Error keys
@@ -951,6 +957,12 @@ export const ru: Record<TranslationKey, string> = {
   "assistant.hintFallback":
     "Запасная подсказка (алгоритм B4): обученная модель сейчас недоступна.",
   "assistant.hintUnavailable": "Подсказка недоступна",
+  "assistant.extendedNotice":
+    "Этого слова нет в нашем списке ответов, поэтому подсказки менее точные. Список настоящей игры со временем меняется, и помощник искал среди всех допустимых слов.",
+  "assistant.gameMarked":
+    "Эта доска совпадает с вашей незаконченной партией, поэтому партия отмечена как игра с подсказкой.",
+  "assistant.gameNote":
+    "Если ввести сюда доску незаконченной партии и получить подсказку, эта партия будет отмечена как игра с подсказкой.",
   "game.aiContinueComplete": "Игра завершена с помощью ИИ",
   
   // Error keys

@@ -7,14 +7,17 @@ existing solver implementations in :mod:`solvers` / :mod:`ui.services`.
 
 from __future__ import annotations
 
+import math
 import random
 import time
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
 from ui.services import (
     SOLVER_LABELS,
     AssistantSession,
+    IncompatiblePatternError,
     available_solvers,
     bc_registry,
     checkpoint_status,
@@ -25,9 +28,10 @@ from ui.services import (
     torch_available,
 )
 from wordle.config import GameConfig, default_project_root
-from wordle.errors import GameOverError, WordleAIError
+from wordle.errors import GameOverError, IllegalGuessError, WordleAIError
 from wordle.game import GameStateView, GameStatus, WordleGame
-from wordle.patterns import PatternMatrix
+from wordle.normalize import normalize_word
+from wordle.patterns import PatternMatrix, compute_pattern, encode_signals, pattern_str
 
 from .schemas import (
     AISolveOut,
@@ -381,8 +385,13 @@ def analyze(
     root: str | Path | None = None,
 ) -> AnalyzeOut:
     session = AssistantSession(config, matrix, root=root)
-    for word, signals in feedback:
-        session.add_feedback(word, signals)
+    try:
+        for word, signals in feedback:
+            session.add_feedback(word, signals)
+    except IncompatiblePatternError:
+        # The answer may be missing from the bundled answer list (the official
+        # list changes over time): retry against every allowed guess.
+        return _analyze_extended(config, feedback, include_hint=include_hint)
     state = session.state
     hint: HintOut | None = None
     hint_unavailable_reason: str | None = None
@@ -414,6 +423,122 @@ def analyze(
         hint=hint,
         hint_unavailable_reason=hint_unavailable_reason,
     )
+
+
+_EXTENDED_POOL = 300
+_EXTENDED_TARGETS = 1500
+
+
+def _analyze_extended(
+    config: GameConfig,
+    feedback: list[tuple[str, list[int]]],
+    *,
+    include_hint: bool,
+) -> AnalyzeOut:
+    """Analyse a board against the full guess list instead of the answer list."""
+    length = config.word_length
+    candidates = list(config.guess_words)
+    records: list[AnalyzeRecordOut] = []
+    used: set[str] = set()
+    for word, signals in feedback:
+        if len(signals) != length:
+            raise IllegalGuessError(f"Паттерн должен содержать {length} сигналов.")
+        normalized = normalize_word(
+            word, config.language, expected_length=length, context="guess"
+        )
+        if normalized not in config.guess_index:
+            raise IllegalGuessError(
+                f"Слово {normalized!r} отсутствует в Guess dictionary ({config.n_guesses} слов)."
+            )
+        if normalized in used and not config.allow_repeat_guesses:
+            raise IllegalGuessError(f"Повторная догадка {normalized!r} запрещена.")
+        code = encode_signals(signals)
+        before = len(candidates)
+        candidates = [c for c in candidates if compute_pattern(normalized, c) == code]
+        if not candidates:
+            raise IllegalGuessError(
+                "Такой паттерн несовместим даже при полном словаре. "
+                "Проверьте цвета или начните заново."
+            )
+        used.add(normalized)
+        records.append(
+            AnalyzeRecordOut(
+                word=normalized,
+                pattern=pattern_str(code, length),
+                candidates_before=before,
+                candidates_after=len(candidates),
+            )
+        )
+    hint: HintOut | None = None
+    if include_hint:
+        word, entropy = _extended_hint(candidates, used, config.allow_repeat_guesses)
+        hint = HintOut(
+            word=word,
+            entropy=entropy,
+            candidates=len(candidates),
+            legal_guesses=len(candidates),
+            solver="entropy_full",
+            model_label="Entropy over the full guess list",
+        )
+    return AnalyzeOut(
+        config=config_out(config),
+        records=records,
+        candidates=candidates[:100],
+        candidates_total=len(candidates),
+        legal_guesses=len(candidates),
+        hint=hint,
+        extended_dictionary=True,
+    )
+
+
+def _extended_hint(
+    candidates: list[str], used: set[str], allow_repeat: bool
+) -> tuple[str, float | None]:
+    """Pick the candidate that splits the (sampled) candidates best by entropy."""
+    pool = [c for c in candidates if allow_repeat or c not in used] or candidates
+    if len(candidates) == 1:
+        return candidates[0], 0.0
+    rng = random.Random(0)
+    if len(pool) > _EXTENDED_POOL:
+        pool = rng.sample(pool, _EXTENDED_POOL)
+    targets = candidates
+    if len(targets) > _EXTENDED_TARGETS:
+        targets = rng.sample(targets, _EXTENDED_TARGETS)
+    best_word, best_entropy = pool[0], -1.0
+    for guess in pool:
+        counts = Counter(compute_pattern(guess, target) for target in targets)
+        total = len(targets)
+        entropy = -sum(n / total * math.log2(n / total) for n in counts.values())
+        if guess in targets:
+            entropy += 1.0 / total  # small bonus for a guess that can win outright
+        if entropy > best_entropy:
+            best_word, best_entropy = guess, entropy
+    return best_word, round(best_entropy, 4)
+
+
+def board_matches_game(live: LiveGame, feedback: list[tuple[str, list[int]]]) -> bool:
+    """True when the assistant board is the player's unfinished game (or extends it)."""
+    records = live.state.records
+    if live.state.status is not GameStatus.IN_PROGRESS or not records:
+        return False
+    if len(feedback) < len(records):
+        return False
+    for record, (word, signals) in zip(records, feedback, strict=False):
+        if word.strip().lower() != record.word:
+            return False
+        if "".join(str(int(signal)) for signal in signals) != record.pattern_str:
+            return False
+    return True
+
+
+def mark_assisted_if_board_matches(
+    store: SessionStore,
+    live: LiveGame,
+    feedback: list[tuple[str, list[int]]],
+) -> bool:
+    if live.assisted or not board_matches_game(live, feedback):
+        return False
+    return store.mark_assisted(live.record.id) is not None
 
 
 def overview(catalog, config: GameConfig, root: str | Path | None = None) -> OverviewOut:

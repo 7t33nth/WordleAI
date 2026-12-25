@@ -376,6 +376,28 @@ def benchmark(
     )
 
 
+def _extra_answers(config: GameConfig) -> tuple[str, ...]:
+    """Real answers of the official game that are missing from the bundled list.
+
+    Only the assistant uses them; games, solvers and models stay on the
+    original answer list.  Words that are not allowed guesses are ignored.
+    """
+    manifest = config.metadata.get("manifest_path")
+    if not manifest:
+        return ()
+    path = Path(manifest).parent / f"nyt_extra_answers_{config.word_length}.txt"
+    if not path.is_file():
+        return ()
+    answers = set(config.answer_words)
+    words = path.read_text(encoding="utf-8").split()
+    return tuple(
+        word for word in dict.fromkeys(words) if word not in answers and word in config.guess_index
+    )
+
+
+_SMALL_CANDIDATE_SET = 20
+
+
 def analyze(
     config: GameConfig,
     matrix: PatternMatrix,
@@ -384,28 +406,60 @@ def analyze(
     include_hint: bool,
     root: str | Path | None = None,
 ) -> AnalyzeOut:
+    extras = _extra_answers(config)
     session = AssistantSession(config, matrix, root=root)
     try:
         for word, signals in feedback:
             session.add_feedback(word, signals)
     except IncompatiblePatternError:
-        # The answer may be missing from the bundled answer list (the official
-        # list changes over time): retry against every allowed guess.
+        # No bundled answer fits.  Try the answers of the official game that
+        # are missing from the list, then every allowed guess.
+        if extras:
+            try:
+                return _analyze_words(
+                    config,
+                    feedback,
+                    [*config.answer_words, *extras],
+                    include_hint=include_hint,
+                    extended=False,
+                )
+            except _NoCandidatesError:
+                pass
         return _analyze_extended(config, feedback, include_hint=include_hint)
     state = session.state
+    candidates = list(session.candidate_words)
+    extras_left: list[str] = []
+    if extras:
+        extras_left = _filter_words(config, feedback, list(extras))[0]
     hint: HintOut | None = None
     hint_unavailable_reason: str | None = None
     if include_hint:
-        result = hint_with_fallback(config, state, root)
-        computed = result.hint
-        hint = HintOut(
-            word=computed.word,
-            entropy=computed.entropy,
-            candidates=computed.n_candidates,
-            legal_guesses=computed.n_legal,
-            **_hint_source(result),
-        )
-    candidates = session.candidate_words
+        if extras_left and len(candidates) <= _SMALL_CANDIDATE_SET:
+            # The trained model only knows the bundled answers; with few
+            # candidates left the missing official answers matter, so the
+            # hint comes from entropy over both groups.
+            word, entropy = _extended_hint(
+                [*candidates, *extras_left], set(session.used_guesses), config.allow_repeat_guesses
+            )
+            hint = HintOut(
+                word=word,
+                entropy=entropy,
+                candidates=len(candidates) + len(extras_left),
+                legal_guesses=int(state.legal_guess_indices.size),
+                solver="entropy_full",
+                model_label="Entropy over the answer list and recent official answers",
+            )
+        else:
+            result = hint_with_fallback(config, state, root)
+            computed = result.hint
+            hint = HintOut(
+                word=computed.word,
+                entropy=computed.entropy,
+                candidates=computed.n_candidates,
+                legal_guesses=computed.n_legal,
+                **_hint_source(result),
+            )
+    candidates = [*candidates, *extras_left]
     return AnalyzeOut(
         config=config_out(config),
         records=[
@@ -417,7 +471,7 @@ def analyze(
             )
             for record in session.records
         ],
-        candidates=list(candidates[:100]),
+        candidates=candidates[:100],
         candidates_total=len(candidates),
         legal_guesses=int(state.legal_guess_indices.size),
         hint=hint,
@@ -425,19 +479,22 @@ def analyze(
     )
 
 
+class _NoCandidatesError(IllegalGuessError):
+    """No word of the searched list fits the board."""
+
+
 _EXTENDED_POOL = 300
 _EXTENDED_TARGETS = 1500
 
 
-def _analyze_extended(
+def _filter_words(
     config: GameConfig,
     feedback: list[tuple[str, list[int]]],
-    *,
-    include_hint: bool,
-) -> AnalyzeOut:
-    """Analyse a board against the full guess list instead of the answer list."""
+    base: list[str],
+) -> tuple[list[str], list[AnalyzeRecordOut], set[str]]:
+    """Keep the words of ``base`` that fit every guess of the board."""
     length = config.word_length
-    candidates = list(config.guess_words)
+    candidates = list(base)
     records: list[AnalyzeRecordOut] = []
     used: set[str] = set()
     for word, signals in feedback:
@@ -453,11 +510,6 @@ def _analyze_extended(
         code = encode_signals(signals)
         before = len(candidates)
         candidates = [c for c in candidates if compute_pattern(normalized, c) == code]
-        if not candidates:
-            raise IllegalGuessError(
-                "Такой паттерн несовместим даже при полном словаре. "
-                "Проверьте цвета или начните заново."
-            )
         used.add(normalized)
         records.append(
             AnalyzeRecordOut(
@@ -467,6 +519,37 @@ def _analyze_extended(
                 candidates_after=len(candidates),
             )
         )
+    return candidates, records, used
+
+
+def _analyze_extended(
+    config: GameConfig,
+    feedback: list[tuple[str, list[int]]],
+    *,
+    include_hint: bool,
+) -> AnalyzeOut:
+    """Analyse a board against the full guess list instead of the answer list."""
+    try:
+        return _analyze_words(
+            config, feedback, list(config.guess_words), include_hint=include_hint, extended=True
+        )
+    except _NoCandidatesError as exc:
+        raise IllegalGuessError(
+            "Такой паттерн несовместим даже при полном словаре. Проверьте цвета или начните заново."
+        ) from exc
+
+
+def _analyze_words(
+    config: GameConfig,
+    feedback: list[tuple[str, list[int]]],
+    base: list[str],
+    *,
+    include_hint: bool,
+    extended: bool,
+) -> AnalyzeOut:
+    candidates, records, used = _filter_words(config, feedback, base)
+    if not candidates:
+        raise _NoCandidatesError("no word fits the board")
     hint: HintOut | None = None
     if include_hint:
         word, entropy = _extended_hint(candidates, used, config.allow_repeat_guesses)
@@ -476,7 +559,9 @@ def _analyze_extended(
             candidates=len(candidates),
             legal_guesses=len(candidates),
             solver="entropy_full",
-            model_label="Entropy over the full guess list",
+            model_label="Entropy over the full guess list"
+            if extended
+            else "Entropy over the answer list and recent official answers",
         )
     return AnalyzeOut(
         config=config_out(config),
@@ -485,7 +570,7 @@ def _analyze_extended(
         candidates_total=len(candidates),
         legal_guesses=len(candidates),
         hint=hint,
-        extended_dictionary=True,
+        extended_dictionary=extended,
     )
 
 

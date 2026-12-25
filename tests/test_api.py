@@ -473,3 +473,33 @@ def test_assistant_board_matching_the_game_marks_it_assisted(
     )
     assert match.json()["marked_game_assisted"] is True
     assert app.get(f"/api/sessions/{session_id}", headers=headers).json()["assisted"] is True
+
+
+def test_lab_analyze_counts_recent_official_answers_as_candidates(app: TestClient) -> None:
+    """EMOJI is not in the bundled answers, but the assistant still finds it."""
+    board = [
+        {"word": "crane", "signals": [0, 0, 0, 0, 1]},
+        {"word": "sloth", "signals": [0, 0, 2, 0, 0]},
+        {"word": "midge", "signals": [1, 1, 0, 0, 1]},
+    ]
+    response = app.post(
+        "/api/lab/analyze", json={"config": "en_5_normal", "guesses": board, "include_hint": True}
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["extended_dictionary"] is False
+    assert payload["candidates"] == ["emoji"]
+    assert payload["hint"]["word"] == "emoji"
+
+
+def test_lab_analyze_adds_official_answers_to_the_bundled_ones(app: TestClient) -> None:
+    board = [
+        {"word": "crane", "signals": [0, 0, 0, 0, 1]},
+        {"word": "sloth", "signals": [0, 0, 2, 0, 0]},
+    ]
+    response = app.post(
+        "/api/lab/analyze", json={"config": "en_5_normal", "guesses": board, "include_hint": True}
+    )
+    payload = response.json()
+    assert "emoji" in payload["candidates"]
+    assert payload["candidates_total"] > 2

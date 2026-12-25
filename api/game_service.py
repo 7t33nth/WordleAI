@@ -443,9 +443,7 @@ def _analyze_extended(
     for word, signals in feedback:
         if len(signals) != length:
             raise IllegalGuessError(f"Паттерн должен содержать {length} сигналов.")
-        normalized = normalize_word(
-            word, config.language, expected_length=length, context="guess"
-        )
+        normalized = normalize_word(word, config.language, expected_length=length, context="guess")
         if normalized not in config.guess_index:
             raise IllegalGuessError(
                 f"Слово {normalized!r} отсутствует в Guess dictionary ({config.n_guesses} слов)."

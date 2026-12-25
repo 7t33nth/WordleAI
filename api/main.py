@@ -727,11 +727,8 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             # game.  Best effort: a wrong token or an old session changes nothing.
             try:
                 live = _authorized_live(request, payload.session_id, token)
-                if (
-                    live.config.name == config.name
-                    and game_service.mark_assisted_if_board_matches(
-                        _store(request), live, feedback
-                    )
+                if live.config.name == config.name and game_service.mark_assisted_if_board_matches(
+                    _store(request), live, feedback
                 ):
                     result.marked_game_assisted = True
             except HTTPException:

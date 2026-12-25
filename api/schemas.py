@@ -172,6 +172,9 @@ class AnalyzeRequest(BaseModel):
     config: str = Field(min_length=1, max_length=64)
     guesses: list[FeedbackIn] = Field(default_factory=list, max_length=20)
     include_hint: bool = True
+    # The active game of this player; if the board matches it, the game is
+    # marked as played with a hint.  The token travels in X-Session-Token.
+    session_id: str | None = Field(default=None, max_length=64)
 
 
 class AnalyzeRecordOut(BaseModel):
@@ -189,6 +192,10 @@ class AnalyzeOut(BaseModel):
     legal_guesses: int
     hint: HintOut | None = None
     hint_unavailable_reason: str | None = None
+    # True when the answer list had no candidates and the full guess list was used.
+    extended_dictionary: bool = False
+    # True when this board matched the player's unfinished game and marked it assisted.
+    marked_game_assisted: bool = False
 
 
 class BCModelOut(BaseModel):

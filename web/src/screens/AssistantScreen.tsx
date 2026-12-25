@@ -22,8 +22,17 @@ function signalClass(signal: number): string {
 }
 
 export function AssistantScreen() {
-  const { t, locale, catalog, catalogError, reloadCatalog, bcError, reloadBC } =
-    useApp();
+  const {
+    t,
+    locale,
+    catalog,
+    catalogError,
+    reloadCatalog,
+    bcError,
+    reloadBC,
+    active,
+    toast,
+  } = useApp();
   const [configName, setConfigName] = useState("");
   const [word, setWord] = useState("");
   const [signals, setSignals] = useState<number[]>([]);
@@ -78,7 +87,13 @@ export function AssistantScreen() {
     setAnalyzeLoading(true);
     setAnalyzeError(null);
     try {
-      setAnalysis(await api.analyze(config.name, next, true));
+      const unfinished =
+        active && !active.finished && active.config === config.name
+          ? active
+          : undefined;
+      const result = await api.analyze(config.name, next, true, unfinished);
+      setAnalysis(result);
+      if (result.marked_game_assisted) toast(t("assistant.gameMarked"));
     } catch (caught) {
       setAnalyzeError(errorMessage(caught, t));
     } finally {
@@ -252,6 +267,9 @@ export function AssistantScreen() {
         <div>
           <h1>{t("assistant.heroTitle")}</h1>
           <p className="muted">{t("assistant.heroBody")}</p>
+          {active && !active.finished ? (
+            <p className="muted small">{t("assistant.gameNote")}</p>
+          ) : null}
         </div>
         {config ? (
           <button
@@ -473,6 +491,11 @@ export function AssistantScreen() {
                   n: analysis.candidates_total,
                 })}
               </p>
+              {analysis.extended_dictionary ? (
+                <p className="small hint-fallback" role="note">
+                  {t("assistant.extendedNotice")}
+                </p>
+              ) : null}
               {analysis.hint ? (
                 <div className="hint-card">
                   <p className="eyebrow">{t("assistant.hint")}</p>

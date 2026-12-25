@@ -364,7 +364,7 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
     docs_enabled = not settings.is_production
     app = FastAPI(
         title="WordleAI API",
-        version="1.0.0",
+        version="1.0.1",
         docs_url="/api/docs" if docs_enabled else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs_enabled else None,
@@ -700,12 +700,16 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
         response_model=AnalyzeOut,
         dependencies=[Depends(_rate_limit("analyze", 30, 60))],
     )
-    async def lab_analyze(payload: AnalyzeRequest, request: Request) -> AnalyzeOut:
+    async def lab_analyze(
+        payload: AnalyzeRequest,
+        request: Request,
+        token: Annotated[str | None, Depends(_session_token_header)] = None,
+    ) -> AnalyzeOut:
         settings_ = _settings(request)
         config = _game_config(payload.config, settings_.project_root)
         feedback = [(item.word, item.signals) for item in payload.guesses]
         try:
-            return await _run_ai(
+            result = await _run_ai(
                 request,
                 lambda: game_service.analyze(
                     config,
@@ -718,6 +722,18 @@ def create_app(settings: Settings | None = None, *, store: SessionStore | None =
             )
         except (IllegalGuessError, WordValidationError, WordleAIError) as exc:
             raise _guess_error(exc) from exc
+        if payload.session_id and payload.include_hint and result.hint is not None:
+            # A hint for the board of an unfinished game counts as a hint in that
+            # game.  Best effort: a wrong token or an old session changes nothing.
+            try:
+                live = _authorized_live(request, payload.session_id, token)
+                if live.config.name == config.name and game_service.mark_assisted_if_board_matches(
+                    _store(request), live, feedback
+                ):
+                    result.marked_game_assisted = True
+            except HTTPException:
+                pass
+        return result
 
     app.include_router(router)
 

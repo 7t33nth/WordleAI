@@ -314,6 +314,10 @@ class PlaySession:
         return self.answer
 
 
+class IncompatiblePatternError(IllegalGuessError):
+    """The colours leave no word in the answer list (the answer may be missing from it)."""
+
+
 @dataclass
 class AssistantSession:
     """Manual external-game feedback without a hidden answer."""
@@ -413,7 +417,7 @@ class AssistantSession:
         candidates_before = int(self._candidates.size)
         filtered = self.matrix.filter_candidates(normalized, pattern, self._candidates)
         if filtered.size == 0:
-            raise IllegalGuessError(
+            raise IncompatiblePatternError(
                 "Такой паттерн несовместим с текущими кандидатами. "
                 "Проверьте цвета или начните заново."
             )
